@@ -6,14 +6,9 @@ import {
   View,
 } from 'react-native';
 import { NewAppScreen } from '@react-native/new-app-screen';
-import SplashScreen from 'react-native-splash-screen';
 
 const App = () => {
   const isDarkMode = useColorScheme() === 'dark';
-
-useEffect(() => {
-    SplashScreen.hide();
-  }, [])
 
   return (
     <View style={styles.container}>
