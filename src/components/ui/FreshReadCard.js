@@ -1,0 +1,106 @@
+import React from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { COLORS, FONTS, Metrix } from '../../constants';
+import Button from './Button';
+
+const FreshReadCard = ({ item, onPress }) => {
+  return (
+    <View style={styles.container}>
+      <TouchableOpacity style={[styles.card, { backgroundColor: item.bgColor || COLORS.primary }]} onPress={onPress}>
+        {/* Left Text Section */}
+        <View style={styles.textContainer}>
+          <Text style={styles.description}>
+            {item.description}
+          </Text>
+          
+          <Button
+            text="Read Now"
+            onPress={onPress}
+            style={styles.readButton}
+            // textStyle={styles.readButtonText}
+          />
+        </View>
+
+        {/* Right Image with Free Tag */}
+        <View style={styles.imageContainer}>
+          <Image source={item.cover} style={styles.coverImage} resizeMode="contain" />
+          
+          <View style={styles.freeTag}>
+            <Text style={styles.freeText}>Free</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    marginBottom: Metrix.VerticalSize(25),
+    marginLeft: Metrix.HorizontalSize(20),
+    // marginRight: Metrix.HorizontalSize(4),
+  },
+  card: {
+    flexDirection: 'row',
+      borderRadius: Metrix.VerticalSize(15),
+
+    paddingTop: Metrix.VerticalSize(10),
+    paddingBottom: Metrix.VerticalSize(10),
+    paddingLeft: Metrix.HorizontalSize(20),
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: Metrix.HorizontalSize(300),
+    height: Metrix.VerticalSize(130),
+  },
+  textContainer: {
+    flex: 1.5,
+    marginRight: Metrix.HorizontalSize(10),
+  },
+  description: {
+    color: COLORS.white,
+    fontSize: Metrix.FontExtraSmall,
+    fontFamily: FONTS.GilroyRegular,
+    marginBottom: Metrix.VerticalSize(12),
+  },
+  readButton: {
+    backgroundColor: COLORS.white,
+    borderRadius: 25,
+    alignSelf: 'flex-start',
+    paddingHorizontal: Metrix.HorizontalSize(25),
+    paddingVertical: Metrix.VerticalSize(10),
+    marginBottom: 0,
+        backgroundColor: COLORS.accent,
+
+  },
+
+  imageContainer: {
+    flex: 1,
+    position: 'relative',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  coverImage: {
+    height: '100%',
+    width: '100%',
+    borderRadius: Metrix.Radius,
+  },
+  freeTag: {
+    position: 'absolute',
+    top: Metrix.VerticalSize(3),
+    right: Metrix.HorizontalSize(24),
+    backgroundColor:'#03030380',
+    borderRadius: Metrix.Radius,
+    paddingHorizontal: Metrix.HorizontalSize(10),
+    paddingVertical: Metrix.VerticalSize(4),
+  },
+  freeText: {
+    fontSize: Metrix.FontExtraSmall,
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.white,
+  },
+});
+
+export default FreshReadCard;

@@ -6,15 +6,12 @@ import {
   View,
 } from 'react-native';
 import { NewAppScreen } from '@react-native/new-app-screen';
-
+import Navigation from './src/Navigation';
 const App = () => {
   const isDarkMode = useColorScheme() === 'dark';
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.js" />
-    </View>
+    <Navigation />
   );
 };
 
