@@ -2,6 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '../screens/HomeScreen';
 import Icon from 'react-native-vector-icons/Ionicons';
+import Ebooks from '../screens/Ebooks';
 
 const Tab = createBottomTabNavigator();
 
@@ -16,7 +17,7 @@ const BottomNavigator = () => (
     })}
   >
     <Tab.Screen name="Home" component={HomeScreen} />
-    
+    <Tab.Screen name="Ebooks" component={Ebooks} />
   </Tab.Navigator>
 );
 

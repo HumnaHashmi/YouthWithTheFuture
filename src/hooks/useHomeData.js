@@ -14,21 +14,63 @@ export const useHomeData = () => {
         title: 'Youth and mental health issues',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book1.png'),
-        category: 'Education'
+        category: 'Free'
       },
       {
         id: 2,
         title: 'Youth With a Future Overcoming.....',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book2.png'),
-        category: 'Philosophy'
+        category: 'Free'
       },
       {
         id: 3,
         title: '8 Core Values Of Leadership',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book3.jpg'),
-        category: 'Politics'
+        category: 'Free'
+      },
+      {
+        id: 4,
+        title: 'Our 2018 Leadership Workshop Magazine',
+        author: 'Dr. Robert Former',
+        cover: require('../Assets/images/book4.png'),
+        category: 'Free'
+      },
+      {
+        id: 5,
+        title: 'Learning from the Past to Transform....',
+        author: 'Dr. Robert Former',
+        cover: require('../Assets/images/book5.png'),
+        category: 'Free'
+      },
+      {
+        id: 6,
+        title: 'Guidance to transformational....',
+        author: 'Dr. Robert Former',
+        cover: require('../Assets/images/book6.png'),
+        category: 'Free'
+      },
+      {
+        id: 7,
+        title: 'Youth and mental health issues',
+        author: 'Dr. Robert Former',
+        cover: require('../Assets/images/book7.jpg'),
+        category: 'Free'
+      },
+      {
+        id: 8,
+        title: 'Youth With a Future Overcoming.....',
+        author: 'Dr. Robert Former',
+        cover: require('../Assets/images/book8.png'),
+        category: 'Free'
+      },
+      {
+        id: 9,
+        title: '8 Core Values Of Leadership',
+        author: 'Dr. Robert Former',
+        cover: require('../Assets/images/book9.jpg'),
+        category: 'Paid'
       }
     ];
 

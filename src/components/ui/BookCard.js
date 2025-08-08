@@ -9,6 +9,9 @@ const BookCard = ({ book, onPress }) => {
         source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover} 
         style={styles.cover} 
       />
+       <View style={styles.freeTag}>
+                  <Text style={styles.freeText}>Free</Text>
+                </View>
       <View style={styles.info}>
         <Text style={styles.title} numberOfLines={2}>
           {book.title}
@@ -17,7 +20,9 @@ const BookCard = ({ book, onPress }) => {
           By {book.author}
         </Text>
       </View>
+      
     </TouchableOpacity>
+    
   );
 };
 
@@ -47,6 +52,20 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontExtraSmall,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.tertiaryText,
+  },
+  freeTag: {
+    position: 'absolute',
+    top: Metrix.VerticalSize(3),
+    right: Metrix.HorizontalSize(3),
+    backgroundColor:'#03030380',
+    borderRadius: Metrix.Radius,
+    paddingHorizontal: Metrix.HorizontalSize(10),
+    paddingVertical: Metrix.VerticalSize(4),
+  },
+  freeText: {
+    fontSize: Metrix.FontExtraSmall,
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.white,
   },
 });
 

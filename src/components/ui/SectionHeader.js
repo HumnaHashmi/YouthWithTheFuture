@@ -40,6 +40,7 @@ const styles = StyleSheet.create({
   seeMoreContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    fontFamily: FONTS.GilroyRegular,
   },
   seeMore: {
     fontSize: Metrix.FontSmall,

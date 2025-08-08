@@ -20,7 +20,7 @@ const SearchComp = ({ placeholder = "Search", onSearch, onFilter }) => {
         <TextInput
           style={styles.searchInput}
           placeholder={placeholder}
-          placeholderTextColor={COLORS.tertiaryText}
+          placeholderTextColor={COLORS.subText}
           value={searchText}
           onChangeText={setSearchText}
           onSubmitEditing={handleSearch}

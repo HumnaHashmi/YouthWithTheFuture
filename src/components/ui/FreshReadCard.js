@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Metrix.VerticalSize(25),
     marginLeft: Metrix.HorizontalSize(20),
-    // marginRight: Metrix.HorizontalSize(4),
   },
   card: {
     flexDirection: 'row',
@@ -56,7 +55,7 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flex: 1.5,
-    marginRight: Metrix.HorizontalSize(10),
+    marginRight: Metrix.HorizontalSize(20),
   },
   description: {
     color: COLORS.white,
