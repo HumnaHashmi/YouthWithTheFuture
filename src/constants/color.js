@@ -11,6 +11,11 @@ export default {
     tertiaryText: '#596171',
   subText: '#C3C7E5',
   gray: '#3B414E',
+  lightGray:'#757575',
+
   success: '#5BCF13',
   error: '#D70004',
+  lightBackground: '#F5F8FE',
+  softBlue: '#E0E9FB',
+  iconColor:"#999999"
 };

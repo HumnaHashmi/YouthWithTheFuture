@@ -4,7 +4,7 @@ import { COLORS, FONTS, Metrix } from '../../constants'
 const Greeting = ({ name }) => {
   return (
 <View style={styles.greetingContainer}>
-      <Text style={styles.greeting}>Hello, </Text>
+      <Text style={styles.greeting}>Hi, </Text>
       <Text style={styles.userName}>{name}!</Text>
     </View> 
   )
@@ -21,11 +21,15 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontLarge,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
+    fontWeight: '700'
   },
   userName: {
     fontSize: Metrix.FontLarge,
     fontFamily: FONTS.GilroyBold,
     color: COLORS.primary,
+    fontWeight: '700'
+
+    
   },
 
 })

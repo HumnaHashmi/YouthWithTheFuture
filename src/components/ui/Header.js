@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 const Header = () => {
   const navigation = useNavigation();
 
-  return (
+  return ( 
     <SafeAreaView style={styles.container}>
       <View style={styles.headerContent}>
        <View style={styles.iconStyle}>
@@ -42,28 +42,32 @@ const styles = StyleSheet.create({
     borderColor: COLORS.secondary,
     
   },
-  headerContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: Metrix.HorizontalSize(20),
-    // paddingTop: Metrix.VerticalSize(10),
-    // marginBottom: Metrix.VerticalSize(15),
-  },
-  iconStyle: {
-    height: Metrix.VerticalSize(40),
-    width: Metrix.HorizontalSize(40),
-    backgroundColor: COLORS.white,
-    borderRadius: Metrix.LightRadius,
-    alignItems: 'center',
-    shadowColor: '#673DE614',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.8,
-    shadowRadius: 2,
-  },
+headerContent: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center', // ensures both icons are vertically centered
+  paddingHorizontal: Metrix.HorizontalSize(20),
+  height: Metrix.VerticalSize(40), // force same row height
+},
+iconStyle: {
+  height: '100%', // match parent height
+  width: Metrix.HorizontalSize(40),
+  backgroundColor: COLORS.white,
+  borderRadius: Metrix.LightRadius,
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  // iOS shadow
+  shadowColor: '#673DE614',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.9,
+  shadowRadius: 6,
+
+  // Android shadow
+  elevation: 6,
+},
+
+
   iconButton: {
     padding: Metrix.VerticalSize(8),
     width: 40,

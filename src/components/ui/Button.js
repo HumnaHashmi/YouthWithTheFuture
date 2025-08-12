@@ -1,13 +1,20 @@
 // src/components/ui/Button.js
 
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet,View, Image } from 'react-native';
 import { COLORS, FONTS,Metrix } from '../../constants';
 
-const Button = ({ text, onPress, style, textStyle }) => {
+const Button = ({ text, onPress, style, textStyle ,image}) => {
   return (
     <TouchableOpacity onPress={onPress} style={[styles.button, style]}>
-      <Text style={[styles.buttonText, textStyle]}>{text}</Text>
+      <View style={styles.content}>
+        {image && (
+          <View style={styles.iconWrapper}>
+            <Image source={image} style={styles.image} />
+          </View>
+        )}
+        <Text style={[styles.buttonText, textStyle]}>{text}</Text>
+      </View>
     </TouchableOpacity>
   );
 };
@@ -15,12 +22,31 @@ const Button = ({ text, onPress, style, textStyle }) => {
 export default Button;
 
 const styles = StyleSheet.create({
-  button: {
+ button: {
     backgroundColor: COLORS.accent,
     paddingVertical: Metrix.VerticalSize(18),
     borderRadius: Metrix.Radius,
     alignItems: 'center',
     marginBottom: Metrix.VerticalSize(20),
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    
+  },
+  iconWrapper: {
+    width: Metrix.HorizontalSize(30),
+    height: Metrix.HorizontalSize(30),
+    borderRadius: Metrix.HorizontalSize(15),
+    backgroundColor: COLORS.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: Metrix.HorizontalSize(8),
+  },
+  image: {
+    width: Metrix.HorizontalSize(30),
+    height: Metrix.HorizontalSize(30),
+    resizeMode: 'contain',
   },
   buttonText: {
     color: COLORS.white,

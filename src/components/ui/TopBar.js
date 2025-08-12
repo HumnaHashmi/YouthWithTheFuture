@@ -24,6 +24,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Metrix.HorizontalSize(20),
     paddingTop: Metrix.VerticalSize(10),
     paddingBottom: Metrix.VerticalSize(5),
-    backgroundColor: COLORS.background,
+    // backgroundColor: COLORS.background,
   },
 });

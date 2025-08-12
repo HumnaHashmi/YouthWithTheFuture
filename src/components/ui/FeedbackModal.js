@@ -1,0 +1,235 @@
+import React, { useState } from 'react';
+import { 
+  View, 
+  Text, 
+  TouchableOpacity, 
+  Modal, 
+  StyleSheet, 
+  TextInput, 
+  ScrollView 
+} from 'react-native';
+import { COLORS, Metrix, FONTS } from '../../constants';
+import Button from './Button';
+const FeedbackModal = ({
+  visible,
+  onClose,
+  onSubmit,
+  book,
+}) => {
+  const [feedback, setFeedback] = useState('');
+  const [shareAsPublic, setShareAsPublic] = useState(false);
+
+  const handleSubmit = () => {
+    onSubmit(feedback, shareAsPublic);
+    setFeedback('');
+    setShareAsPublic(false);
+  };
+
+  const handleClose = () => {
+    setFeedback('');
+    setShareAsPublic(false);
+    onClose();
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent={true}
+      animationType="slide"
+      onRequestClose={handleClose}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          {/* Close button */}
+          <TouchableOpacity 
+            style={styles.closeButton}
+            onPress={handleClose}
+          >
+            <Text style={styles.closeButtonText}>×</Text>
+          </TouchableOpacity>
+
+          {/* Header */}
+          <Text style={styles.modalTitle}>Loved the Book? Speak Up!</Text>
+          <View style={styles.divider}></View>
+          {/* Book info */}
+          <Text style={styles.bookInfo}>
+            You've completed <Text style={styles.bookTitle}>"{book?.title}"!</Text>
+          </Text>
+          <Text style={styles.subtitle}>
+            What are your thoughts? You can always come back.
+          </Text>
+
+          {/* Feedback input */}
+          <TextInput
+            style={styles.textInput}
+            placeholder="Write here..."
+            placeholderTextColor={COLORS.softBlue}
+            multiline={true}
+            numberOfLines={4}
+            value={feedback}
+            onChangeText={setFeedback}
+            textAlignVertical="top"
+          />
+
+          {/* Checkbox for sharing as public */}
+          <TouchableOpacity 
+            style={styles.checkboxContainer}
+            onPress={() => setShareAsPublic(!shareAsPublic)}
+          >
+            <View style={[styles.checkbox, shareAsPublic && styles.checkboxChecked]}>
+              {shareAsPublic && (
+                <Text style={styles.checkmark}>✓</Text>
+              )}
+            </View>
+            <Text style={styles.checkboxLabel}>Share this as community story</Text>
+          </TouchableOpacity>
+
+          {/* Submit button */}
+        <Button 
+            text="Submit"
+            onPress={handleSubmit}
+            // style={{ width: '100%' }}
+          />
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: COLORS.white || '#FFFFFF',
+    borderRadius: Metrix.LightRadius,
+    padding: Metrix.HorizontalSize(25),
+    width: Metrix.HorizontalSize(340),
+    maxHeight: '80%',
+    position: 'relative',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: Metrix.VerticalSize(20),
+    right: Metrix.HorizontalSize(20),
+    width: 30,
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  closeButtonText: {
+    fontSize: 28,
+    color: COLORS.tertiaryText || '#666',
+    fontWeight: 'bold',
+    lineHeight: 30,
+  },
+  modalTitle: {
+    fontSize: Metrix.FontLarge,
+    fontFamily: FONTS.GilroyBold,
+    fontWeight: '700',
+    color: COLORS.primaryText,
+    marginTop: Metrix.VerticalSize(10),
+    marginBottom: Metrix.VerticalSize(15),
+    lineHeight: 28,
+  },
+  bookInfo: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyRegular,
+    color: COLORS.secondaryText,
+    marginBottom: Metrix.VerticalSize(5),
+    lineHeight: 20,
+        fontWeight: '700',
+
+  },
+  bookTitle: {
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.primary,
+    fontWeight: '700',
+  },
+  subtitle: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyRegular,
+    color: COLORS.secondaryText,
+    marginBottom: Metrix.VerticalSize(20),
+    lineHeight: 18,
+    fontWeight: '700',
+
+  },
+  textInput: {
+    borderWidth: 1,
+    borderColor: COLORS.softBlue,
+    borderRadius: Metrix.Radius,
+    padding: Metrix.HorizontalSize(15),
+    fontSize: Metrix.FontRegular,
+    fontFamily: FONTS.GilroyRegular,
+    color: COLORS.primaryText,
+    minHeight: Metrix.VerticalSize(100),
+    maxHeight: Metrix.VerticalSize(150),
+    marginBottom: Metrix.VerticalSize(20),
+    backgroundColor: COLORS.white,
+  },
+  checkboxContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Metrix.VerticalSize(25),
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderWidth: 2,
+    borderColor: COLORS.lightGray,
+    borderRadius: 3,
+    marginRight: Metrix.HorizontalSize(10),
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+  },
+  checkboxChecked: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  checkmark: {
+    color: COLORS.white,
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  checkboxLabel: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyRegular,
+    color: COLORS.tertiaryText,
+
+    flex: 1,
+  },
+  submitButton: {
+    backgroundColor: COLORS.accent || COLORS.primary,
+    borderRadius: Metrix.Radius,
+    paddingVertical: Metrix.VerticalSize(15),
+    paddingHorizontal: Metrix.HorizontalSize(40),
+    width: '100%',
+    alignItems: 'center',
+  },
+//   submitButtonDisabled: {
+//     backgroundColor: COLORS.lightGray,
+//   },
+  submitButtonText: {
+    fontSize: Metrix.FontMedium,
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.white,
+    fontWeight: '600',
+  },
+  submitButtonTextDisabled: {
+    color: COLORS.tertiaryText,
+  },
+   divider: {
+    height:1,
+    backgroundColor: COLORS.softBlue,
+      marginHorizontal: -Metrix.HorizontalSize(25), // pull outside padding
+    marginBottom: Metrix.VerticalSize(20),
+  },
+});
+
+export default FeedbackModal;

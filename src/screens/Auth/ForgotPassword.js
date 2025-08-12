@@ -12,6 +12,8 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 import useForm from '../../hooks/useForm';
 import Button from '../../components/ui/Button';
 import { validateForgotPassword } from '../../utils/validators';
+import GoBack from '../../components/ui/GoBack';
+
 const ForgotPassword = ({ navigation }) => {
   const initialValues = {
     email: '',
@@ -72,14 +74,7 @@ const ForgotPassword = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        {/* Back Button */}
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation?.goBack()}
-          activeOpacity={Metrix.ActiveOpacity}
-        >
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
+        <GoBack />
 
         {/* Header */}
         <View style={styles.header}>
@@ -117,7 +112,6 @@ const ForgotPassword = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
     marginTop: Metrix.VerticalSize(20),
   },
   content: {

@@ -1,10 +1,15 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ImageBackground, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
-
-const EventCard = ({ event, onPress }) => {
+import { useNavigation } from '@react-navigation/native';
+import EventDetails from '../../screens/EventDetails';
+const EventCard = ({ event }) => {
+  const navigation=useNavigation()
+  const handleEventPress=()=>{
+navigation.navigate("EventDetails", { event });
+  }
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
+    <TouchableOpacity style={styles.container} onPress={handleEventPress}>
       <ImageBackground
         source={event.image}
         style={styles.image}
@@ -23,9 +28,10 @@ const EventCard = ({ event, onPress }) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: Metrix.HorizontalSize(160),
+    width: Metrix.HorizontalSize(165),
     height: Metrix.VerticalSize(150),
-    marginRight: Metrix.HorizontalSize(15),
+    marginHorizontal: Metrix.HorizontalSize(7),
+    marginBottom:Metrix.VerticalSize(12),
     borderRadius: Metrix.LightRadius,
     overflow: 'hidden',
   },

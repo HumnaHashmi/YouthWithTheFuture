@@ -1,0 +1,334 @@
+import { View, Text, SafeAreaView, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import {React,useState} from 'react';
+import SectionHeader from '../components/ui/SectionHeader';
+import SearchComp from '../components/ui/SearchComp';
+import { useHomeData } from '../hooks/useHomeData';
+import BookCard from '../components/ui/BookCard';
+import ConfirmationModal from '../components/ui/ConfirmationModal';
+import { COLORS, Metrix, FONTS } from '../constants';
+import GoBack from '../components/ui/GoBack';
+import BookHeader from '../components/ui/CommonHeader';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import FeedbackModal from '../components/ui/FeedbackModal';
+import Ionicons from 'react-native-vector-icons/Ionicons'
+import Trash from 'react-native-vector-icons/FontAwesome'
+// Import your icon library - adjust based on what you're using
+// import Icon from 'react-native-vector-icons/MaterialIcons'; // or whatever icon library you use
+
+const MyBooks = () => {
+  const { books } = useHomeData();
+  const [completedBooks, setCompletedBooks] = useState(new Set());
+  const [showModal, setShowModal] = useState(false);
+  const [selectedBook, setSelectedBook] = useState(null);
+  const [showFeedback,setShowFeedback]=useState(false)
+  const handleMarkCompletePress = (book) => {
+    setSelectedBook(book);
+    setShowModal(true);
+  };
+
+  const confirmMarkComplete = () => {
+    if (selectedBook) {
+      setCompletedBooks(prev => new Set([...prev, selectedBook.id]));
+    }
+    setShowModal(false);
+    setSelectedBook(null);
+  };
+
+  const cancelMarkComplete = () => {
+    setShowModal(false);
+    setSelectedBook(null);
+  };
+
+  const handleRemove = (bookId) => {
+    // Add your remove logic here
+    console.log('Remove book:', bookId);
+  };
+
+  const isCompleted = (bookId) => completedBooks.has(bookId);
+
+   const handleFeedbackPress = (book) => {
+    setSelectedBook(book);
+    setShowFeedback(true);
+  };
+const closeFeedbackModal=()=>{
+  setSelectedBook(null)
+  setShowFeedback(false)
+}
+
+  const handleFeedbackSubmit = (feedback, isPublic) => {
+    // Handle feedback submission logic here
+    console.log('Feedback submitted:', {
+      book: selectedBook?.title,
+      feedback: feedback,
+      isPublic: isPublic
+    });
+    closeFeedbackModal();
+  };
+const renderBookItem = ({ item }) => {
+  const completed = isCompleted(item.id);
+
+ 
+  return (
+    <View style={styles.bookRow}>
+      {/* Book image */}
+      <View style={styles.bookCardContainer}>
+        <BookCard book={item} showInfo={false} />
+      </View>
+
+      {/* Book details */}
+      <View style={styles.bookDetails}>
+        <View style={styles.titleRow}>
+          {completed ? (
+            <TouchableOpacity style={styles.icon} onPress={()=>handleFeedbackPress(item)}>
+              <MaterialCommunityIcons
+                name="comment-question-outline"
+                size={25}
+                color={COLORS.primaryText}
+              />
+            </TouchableOpacity>
+          ):(
+            <Text style={styles.titleRow} numberOfLines={3}></Text>
+          )
+          
+          }
+          <Text style={styles.bookTitle}>{item.title}</Text>
+        </View>
+        <Text style={styles.bookAuthor}>{item.author}</Text>
+
+        {/* Completion badge */}
+        {completed && (
+          <View style={styles.completedBadge}>
+          <Ionicons
+                  name="checkmark"
+                  size={15}
+                  color={COLORS.white}
+                  style={styles.checkmarkComplete}
+                />
+            <Text style={styles.completedText}>Completed</Text>
+          </View>
+        )}
+
+        <View style={styles.actionsRow}>
+          {/* Show Mark As Complete button only if not completed */}
+       
+          {!completed && (
+            <>
+           <TouchableOpacity
+              style={styles.markCompleteBtn}
+              onPress={() => handleMarkCompletePress(item)}
+            >
+                <Ionicons
+                  name="checkmark"
+                  size={15}
+                  color={COLORS.primary}
+                  style={styles.checkmarkCircle}
+                />
+              <Text style={styles.markCompleteText}>
+                Mark As {'\n'} Complete
+              </Text>
+            </TouchableOpacity>
+
+              {/* Divider only if Mark As Complete is shown */}
+              <View style={styles.verticalDivider} />
+
+              {/* Remove button only if not completed */}
+              <TouchableOpacity
+                style={styles.removeBtn}
+                onPress={() => handleRemove(item.id)}
+              >
+                <Trash
+                name='trash'
+                size={20}
+                color={COLORS.error}
+                style={styles.trash}
+                />
+                <Text style={styles.removeText}>Remove</Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <GoBack />
+      <BookHeader title="My Books" showMyBooks={false} />
+      <SearchComp style={styles.search} />
+      <FlatList
+        data={books}
+        renderItem={renderBookItem}
+        keyExtractor={(item) => item.id.toString()}
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={styles.divider} />}
+        contentContainerStyle={styles.listContent}
+      />
+
+        <ConfirmationModal
+        visible={showModal}
+        onClose={cancelMarkComplete}
+        onConfirm={confirmMarkComplete}
+        title="Mark as Completed?"
+        message={
+          selectedBook 
+            ? (
+              <Text>Are yousure you want to mark {"\n"}
+              <Text style={{color:COLORS.primary}}>"{selectedBook.title}"</Text>
+              as completed?</Text>
+
+            ):""
+        }
+        confirmText="Yes"
+      />
+      
+    <FeedbackModal
+        visible={showFeedback}
+        onClose={closeFeedbackModal}
+        onSubmit={handleFeedbackSubmit}
+        book={selectedBook}
+      />
+
+    </SafeAreaView>
+  );
+};
+
+export default MyBooks;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: Metrix.HorizontalSize(15),
+  },
+
+  listContent: {
+    paddingBottom: Metrix.VerticalSize(20),
+  },
+  bookRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  bookCardContainer: {
+    width: Metrix.HorizontalSize(120),
+  },
+  bookDetails: {
+    flex: 1,
+    marginLeft: Metrix.HorizontalSize(15),
+    justifyContent: 'flex-start',
+        marginVertical: Metrix.VerticalSize(30),
+
+  },
+  bookTitle: {
+    fontSize: Metrix.FontRegular,
+    fontWeight:'700',
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.primaryText,
+  },
+  bookAuthor: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyRegular,
+    color: COLORS.secondaryText,
+    marginBottom: Metrix.VerticalSize(10),
+  },
+  completedBadge: {
+    justifyContent:'flex-start',
+    flexDirection:'row'
+  },
+  checkmarkComplete:{
+padding: Metrix.HorizontalSize(1), // instead of fixed width/height
+  borderRadius: Metrix.HorizontalSize(8), // Half of width/height for perfect circle
+  borderWidth: 2,
+  borderColor:COLORS.success,
+  backgroundColor:COLORS.success,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginRight: Metrix.HorizontalSize(8),
+  },
+  completedText: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.success,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  // markCompleteBtn: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+
+  //   paddingVertical: Metrix.VerticalSize(10),
+  //   paddingHorizontal: Metrix.HorizontalSize(10),
+  //   marginRight: Metrix.HorizontalSize(12),
+  // },
+  markCompleteText: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyMedium,
+    color: COLORS.primary,
+    textDecorationLine:'underline',
+  },
+  removeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Metrix.VerticalSize(6),
+    paddingHorizontal: Metrix.HorizontalSize(10),
+  },
+  removeText: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyMedium,
+    color: COLORS.error,
+    textDecorationLine:'underline'
+  },
+  buttonIcon: {
+    marginRight: Metrix.HorizontalSize(4),
+  },
+  iconPlaceholder: {
+    fontSize: 16,
+    marginRight: Metrix.HorizontalSize(4),
+  },
+  divider: {
+    height: 0.5,
+    backgroundColor: COLORS.lightGray,
+    marginVertical: Metrix.VerticalSize(15),
+  },
+  verticalDivider: {
+  width: 0.5,
+  height: '90%',
+  backgroundColor: COLORS.lightGray,
+  marginHorizontal: Metrix.HorizontalSize(8),
+},
+
+titleRow: {
+  flexDirection: 'row-reverse',
+  alignItems: 'center',
+  marginLeft:Metrix.HorizontalSize(50)
+},
+icon: {
+  width: Metrix.HorizontalSize(40),
+  height: Metrix.VerticalSize(40),
+  borderRadius: Metrix.Radius,
+  backgroundColor: COLORS.secondary,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginRight: Metrix.HorizontalSize(10),
+},
+markCompleteBtn: {
+  flexDirection: 'row',
+  alignItems: 'center',
+ 
+},
+checkmarkCircle: {
+  padding: Metrix.HorizontalSize(1), // instead of fixed width/height
+  borderRadius: Metrix.HorizontalSize(8), // Half of width/height for perfect circle
+  borderWidth: 2,
+  borderColor: COLORS.primary,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginRight: Metrix.HorizontalSize(8),
+},
+trash:{
+  marginRight:Metrix.HorizontalSize(5)
+}
+});

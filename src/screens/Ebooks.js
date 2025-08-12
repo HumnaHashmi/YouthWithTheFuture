@@ -1,8 +1,8 @@
 import { View, Text, StyleSheet } from 'react-native'
-import React from 'react'
+import {React,useState,useMemo} from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Header from '../components/ui/Header'
-import BookHeader from '../components/ui/BookHeader'
+import CommonHeader from '../components/ui/CommonHeader'
 import SearchComp from '../components/ui/SearchComp'
 import { FlatList } from 'react-native'
 import { useHomeData } from '../hooks/useHomeData'
@@ -10,10 +10,13 @@ import FreshReadCard from '../components/ui/FreshReadCard'
 import SectionHeader from '../components/ui/SectionHeader'
 import BookCard from '../components/ui/BookCard'
 import { Metrix } from '../constants'
+import FilterTabs from '../components/ui/FilterTabs'
+import { useNavigation } from '@react-navigation/native'
+
 
 const Ebooks = () => {
   const { books, freshReads, upcomingEvents, loading } = useHomeData();
-
+  const navigation=useNavigation()
   const handleReadNowPress = (item) => {
     console.log('Read now pressed:', item);
   };
@@ -22,9 +25,10 @@ const Ebooks = () => {
     console.log('Book pressed:', item);
   };
 
-  const handleShowMyBooks = (type) => {
-    console.log('Show my books:', type);
-  };
+    const handleShowMyBooks = (type) => {
+      console.log("Type:", type);
+      navigation.navigate("MyBooks", { type });
+    };
 
   const renderFreshReadItem = ({ item }) => (
     <FreshReadCard item={item} onPress={() => handleReadNowPress(item)} />
@@ -34,17 +38,50 @@ const Ebooks = () => {
     <BookCard book={item} onPress={() => handleBookPress(item)} />
   );
 
+
+   const [activeFilter, setActiveFilter] = useState('All');
+  const handleFilterChange = (filterId) => {
+    setActiveFilter(filterId);
+  };
+  const filterOptions = [
+    { id: 'All', label: 'All' },
+    { id: 'Free', label: 'Free' },
+    { id: 'Paid', label: 'Paid' },
+    { id: 'Devotionals', label: 'Devotionals' }
+  ];
+
+  // Filter books based on active filter
+  const filteredBooks = useMemo(() => {
+    if (activeFilter === 'All') return books;
+    
+    return books.filter(book => {
+      switch (activeFilter) {
+        case 'Free':
+          return book.price === 0 || book.isFree === true;
+        case 'Paid':
+          return book.price > 0 || book.isFree === false;
+        case 'Devotionals':
+          return book.category === 'devotional' || 
+                 book.genre === 'devotional' ||
+                 book.tags?.includes('devotional');
+        default:
+          return true;
+      }
+    });
+  }, [books, activeFilter]);
+
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.mainContainer}>
         {/* Fixed Header Section */}
         <View style={styles.headerSection}>
           <Header title="Ebooks" />
-          <BookHeader
-            title="Books"
-            showMyBooks={() => handleShowMyBooks('library')}
-            showSeeMore={false}
-          />
+        <CommonHeader
+        sectionTitle="Books"
+        buttonType="books"
+        showButton={true}
+        onButtonPress={() => handleShowMyBooks('library')}
+      />
           <SearchComp />
           
           <SectionHeader
@@ -62,18 +99,30 @@ const Ebooks = () => {
             contentContainerStyle={styles.freshReadList}
           />
           
-          <SectionHeader title="All Books" showSeeMore={false} />
+         <View style={{flexDirection:'row' }}>
+           <SectionHeader title="Book Library" showSeeMore={false} />
+          {/* Filter Tabs */}
+          <FilterTabs
+            options={filterOptions}
+            activeFilter={activeFilter}
+            onFilterChange={handleFilterChange}
+          />
+         </View>
+        
         </View>
 
         {/* Scrollable Books Section */}
         <View style={styles.booksContainer}>
           <FlatList
-            data={books}
+            data={filteredBooks}
             renderItem={renderBookItem}
             keyExtractor={(item) => item.id.toString()}
             numColumns={3}
             columnWrapperStyle={styles.row}
-            contentContainerStyle={styles.booksList}
+          contentContainerStyle={{
+              paddingHorizontal: Metrix.HorizontalSize(20),
+              paddingBottom: Metrix.VerticalSize(20)
+            }}
             showsVerticalScrollIndicator={true}
             scrollEnabled={true}
             removeClippedSubviews={true}
@@ -82,7 +131,6 @@ const Ebooks = () => {
             windowSize={10}
           />
         </View>
-      </View>
     </SafeAreaView>
   );
 };
@@ -90,11 +138,8 @@ const Ebooks = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
-  mainContainer: {
-    flex: 1,
-  },
+
   headerSection: {
     // This section will take only the space it needs
   },
@@ -103,15 +148,16 @@ const styles = StyleSheet.create({
   //   paddingBottom: Metrix.VerticalSize(15),
   // },
   booksContainer: {
-    flex: 1, 
+    flex: 1,    
   },
   booksList: {
-    paddingHorizontal: Metrix.HorizontalSize(23),
     paddingBottom: Metrix.VerticalSize(20),
   },
   row: {
     justifyContent: 'space-between',
     marginBottom: Metrix.VerticalSize(15),
+    // paddingRight: Metrix.HorizontalSize(23),
+
   },
 });
 

@@ -20,7 +20,7 @@ const HorizontalSize = (size = 375) => (size / 375) * width;
 
 export default {
   Radius: VerticalSize(25),
-  LightRadius: VerticalSize(6),
+  LightRadius: VerticalSize(13),
   ActiveOpacity: 0.7,
   customFontSize: normalize,
   FontRegular: normalize(16),
@@ -29,6 +29,7 @@ export default {
   FontMedium: normalize(18),
   FontLarge: normalize(22),
   FontExtraLarge: normalize(24),
+  FontTiny: normalize(10),
   VerticalSize,
   HorizontalSize,
 };

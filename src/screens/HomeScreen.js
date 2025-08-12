@@ -50,7 +50,9 @@ const HomeScreen = () => {
   }
 
   const renderBookItem = ({ item }) => (
-    <BookCard book={item} onPress={() => handleBookPress(item)} />
+    <View style={{ width: Metrix.HorizontalSize(120) }}>
+      <BookCard book={item} onPress={() => handleBookPress(item)} />
+    </View>
   );
 
   const renderEventItem = ({ item }) => (
@@ -63,7 +65,7 @@ const HomeScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header />
+      <Header  />
       <Greeting name="Adrian" />
       <SearchComp />
 
@@ -123,7 +125,6 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
   },
   loadingContainer: {
     flex: 1,
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   horizontalList: {
-    paddingHorizontal: Metrix.HorizontalSize(20),
+    paddingHorizontal: Metrix.HorizontalSize(10),
     paddingBottom: Metrix.VerticalSize(10),
   },
   freshReadList: {

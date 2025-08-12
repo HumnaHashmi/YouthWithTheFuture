@@ -4,6 +4,7 @@ export const useHomeData = () => {
   const [books, setBooks] = useState([]);
   const [freshReads, setFreshReadBooks] = useState([]);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
+  const [mentor, setMentor]=useState([])
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -14,63 +15,99 @@ export const useHomeData = () => {
         title: 'Youth and mental health issues',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book1.png'),
-        category: 'Free'
-      },
+         price: 0,
+        isFree: true, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
+            },
       {
         id: 2,
         title: 'Youth With a Future Overcoming.....',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book2.png'),
-        category: 'Free'
+        price: 14,
+        isFree: false, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
       },
       {
         id: 3,
         title: '8 Core Values Of Leadership',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book3.jpg'),
-        category: 'Free'
+         price: 0,
+        isFree: true, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
       },
       {
         id: 4,
         title: 'Our 2018 Leadership Workshop Magazine',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book4.png'),
-        category: 'Free'
+        price: 0,
+        isFree: true, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
       },
       {
         id: 5,
         title: 'Learning from the Past to Transform....',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book5.png'),
-        category: 'Free'
+        price: 0,
+        isFree: true, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
       },
       {
         id: 6,
         title: 'Guidance to transformational....',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book6.png'),
-        category: 'Free'
+         price: 0,
+        isFree: true, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
       },
       {
         id: 7,
         title: 'Youth and mental health issues',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book7.jpg'),
-        category: 'Free'
+       price: 0,
+      isFree: true, 
+      category: "devotional",
+      genre: "devotional",
+      tags: ["devotional", "spiritual"]
       },
       {
         id: 8,
         title: 'Youth With a Future Overcoming.....',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book8.png'),
-        category: 'Free'
+        price: 0,
+        isFree: true, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
       },
       {
         id: 9,
         title: '8 Core Values Of Leadership',
         author: 'Dr. Robert Former',
         cover: require('../Assets/images/book9.jpg'),
-        category: 'Paid'
+        price: 0,
+        isFree: true, 
+        category: "devotional",
+        genre: "devotional",
+        tags: ["devotional", "spiritual"]
       }
     ];
 
@@ -94,7 +131,7 @@ export const useHomeData = () => {
       {
         id: 1,
         title: 'Summer Workshop',
-        image: require('../Assets/images/upcomingevent1.jpg'),
+        upcomingEvents: require('../Assets/images/upcomingevent1.jpg'),
         date: 'Date: July 12, 2025'
       },
       {
@@ -102,13 +139,99 @@ export const useHomeData = () => {
         title: 'Leadership Workshop',
         image: require('../Assets/images/upcomingevent2.jpg'),
         date: 'Date: July 20, 2025'
-      }
-    ];
+      },
+      {
+        id:3,
+        title:'Art Workshop',
+        image:require('../Assets/images/upcomingevent3.jpg'),
+        date: 'Date: July 20, 2025'
 
+      },
+      {
+        id:4,
+        title:'Business Conference',
+        image:require('../Assets/images/upcomingevent4.jpg'),
+        date: 'Date: July 20, 2025'
+
+      },
+      {
+        id:5,
+        title:'Business Workshop',
+        image:require('../Assets/images/upcomingevent5.jpg'),
+        date: 'Date: July 20, 2025'
+
+      },
+      {
+        id:3,
+        title:'Leadership Workshop',
+        image:require('../Assets/images/upcomingevent6.jpg'),
+        date: 'Date: July 20, 2025'
+
+      }
+    
+    ];
+  const mockMentor=[
+      {
+          id:1,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      },
+            {
+          id:2,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      },
+            {
+          id:3,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      }
+      ,
+            {
+          id:4,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      },
+            {
+          id:5,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      },
+            {
+          id:6,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      },
+            {
+          id:7,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      },
+            {
+          id:8,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        description:"Professor at Harvard"
+      },
+            {
+          id:9,
+        title:"jason rybak",
+        image:require("../Assets/images/mentor1.jpg"),
+        mentor:"Professor at Harvard"
+      }
+      ]
     setTimeout(() => {
       setBooks(mockBooks);
       setFreshReadBooks(mockFreshRead);
       setUpcomingEvents(mockEvents);
+      setMentor(mockMentor)
       setLoading(false);
     }, 1000);
   }, []);
@@ -117,6 +240,7 @@ export const useHomeData = () => {
     books,
     freshReads,
     upcomingEvents,
+    mentor,
     loading
   };
 };

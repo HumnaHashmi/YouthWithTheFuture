@@ -2,37 +2,50 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 
-const BookCard = ({ book, onPress }) => {
+const BookCard = ({ book, onPress, showInfo = true }) => {
+  const isFree = book.price === 0 || book.isFree === true;
+console.log(book,'book')
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <Image 
         source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover} 
         style={styles.cover} 
       />
-       <View style={styles.freeTag}>
-                  <Text style={styles.freeText}>Free</Text>
-                </View>
-      <View style={styles.info}>
-        <Text style={styles.title} numberOfLines={2}>
-          {book.title}
-        </Text>
-        <Text style={styles.author} numberOfLines={1}>
-          By {book.author}
+      
+      {/* Price Tag */}
+      <View style={styles.priceTag}>
+        <Text style={styles.priceText}>
+          {isFree ? 'Free' : 'Paid'}
         </Text>
       </View>
-      
+
+  
+      {showInfo && (
+        <View style={styles.info}>
+          <Text style={styles.title} numberOfLines={2}>
+            {book.title}
+          </Text>
+          <Text style={styles.author} numberOfLines={1}>
+            {book.author}
+          </Text>
+          {/* {book.price > 0 && (
+            <Text style={styles.price}>
+              ${book.price.toFixed(2)}
+            </Text>
+          )} */}
+        </View>
+      )}
     </TouchableOpacity>
-    
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    width: Metrix.HorizontalSize(120),
-    marginRight: Metrix.HorizontalSize(15),
+    width: Metrix.HorizontalSize(117),
+    position: 'relative',
   },
   cover: {
-    width: '100%',
+    width: '90%',
     height: Metrix.VerticalSize(160),
     borderRadius: Metrix.LightRadius,
     marginBottom: Metrix.VerticalSize(8),
@@ -49,21 +62,44 @@ const styles = StyleSheet.create({
     marginBottom: Metrix.VerticalSize(4),
   },
   author: {
-    fontSize: Metrix.FontExtraSmall,
+    fontSize: Metrix.FontTiny,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.tertiaryText,
+    marginBottom: Metrix.VerticalSize(2),
   },
-  freeTag: {
+  price: {
+    fontSize: Metrix.FontTiny,
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.primary,
+  },
+priceTag: {
     position: 'absolute',
-    top: Metrix.VerticalSize(3),
-    right: Metrix.HorizontalSize(3),
-    backgroundColor:'#03030380',
+    top: Metrix.VerticalSize(8),
+    right: Metrix.HorizontalSize(15),
+    backgroundColor: '#03030380',
     borderRadius: Metrix.Radius,
-    paddingHorizontal: Metrix.HorizontalSize(10),
+    paddingHorizontal: Metrix.HorizontalSize(8),
     paddingVertical: Metrix.VerticalSize(4),
+    zIndex: 1,
   },
-  freeText: {
-    fontSize: Metrix.FontExtraSmall,
+  priceText: {
+    fontSize: Metrix.FontTiny,
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.white,
+  },
+
+  devotionalBadge: {
+    position: 'absolute',
+    top: Metrix.VerticalSize(40),
+    right: Metrix.HorizontalSize(15),
+    backgroundColor: '#9C27B0',
+    borderRadius: Metrix.Radius,
+    paddingHorizontal: Metrix.HorizontalSize(6),
+    paddingVertical: Metrix.VerticalSize(2),
+    zIndex: 1,
+  },
+  devotionalText: {
+    fontSize: Metrix.FontTiny - 1,
     fontFamily: FONTS.GilroyBold,
     color: COLORS.white,
   },

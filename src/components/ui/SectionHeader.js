@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: Metrix.HorizontalSize(20),
+    paddingLeft: Metrix.HorizontalSize(20),
     marginBottom: Metrix.VerticalSize(15),
   },
   title: {

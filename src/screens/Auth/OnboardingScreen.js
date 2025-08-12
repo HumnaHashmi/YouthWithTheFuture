@@ -52,7 +52,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     justifyContent: 'space-around',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
   },
   image: {
     width: width * 0.9,

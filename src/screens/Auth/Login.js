@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: Metrix.HorizontalSize(24),
     paddingTop: Metrix.VerticalSize(60),
-    backgroundColor: COLORS.background,
   },
   logo: {
     width: Metrix.HorizontalSize(160),
