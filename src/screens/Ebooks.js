@@ -1,6 +1,5 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet,SafeAreaView } from 'react-native'
 import {React,useState,useMemo} from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import Header from '../components/ui/Header'
 import CommonHeader from '../components/ui/CommonHeader'
 import SearchComp from '../components/ui/SearchComp'
@@ -33,7 +32,7 @@ const Ebooks = () => {
   const renderFreshReadItem = ({ item }) => (
     <FreshReadCard item={item} onPress={() => handleReadNowPress(item)} />
   );
-
+ 
   const renderBookItem = ({ item }) => (
     <BookCard book={item} onPress={() => handleBookPress(item)} />
   );

@@ -173,57 +173,75 @@ export const useHomeData = () => {
   const mockMentor=[
       {
           id:1,
-        title:"jason rybak",
+        title:"Jason Rybak",
         image:require("../Assets/images/mentor1.jpg"),
         description:"Professor at Harvard"
       },
             {
           id:2,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor2.jpg"),
         description:"Professor at Harvard"
       },
             {
           id:3,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor3.jpg"),
         description:"Professor at Harvard"
       }
       ,
             {
           id:4,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor4.jpg"),
         description:"Professor at Harvard"
       },
             {
           id:5,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor5.jpg"),
         description:"Professor at Harvard"
       },
             {
           id:6,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor6.jpg"),
         description:"Professor at Harvard"
       },
             {
           id:7,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor7.jpg"),
         description:"Professor at Harvard"
       },
             {
           id:8,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor8.jpg"),
         description:"Professor at Harvard"
       },
             {
           id:9,
-        title:"jason rybak",
-        image:require("../Assets/images/mentor1.jpg"),
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor9.jpg"),
+        mentor:"Professor at Harvard"
+      },
+         {
+          id:10,
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor9.jpg"),
+        mentor:"Professor at Harvard"
+      },
+         {
+          id:11,
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor9.jpg"),
+        mentor:"Professor at Harvard"
+      },
+         {
+          id:12,
+        title:"Jason Rybak",
+        image:require("../Assets/images/mentor9.jpg"),
         mentor:"Professor at Harvard"
       }
       ]

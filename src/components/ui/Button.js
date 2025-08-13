@@ -4,20 +4,25 @@ import React from 'react';
 import { TouchableOpacity, Text, StyleSheet,View, Image } from 'react-native';
 import { COLORS, FONTS,Metrix } from '../../constants';
 
-const Button = ({ text, onPress, style, textStyle ,image}) => {
+const Button = ({ text, onPress, style, textStyle, image, icon }) => {
   return (
     <TouchableOpacity onPress={onPress} style={[styles.button, style]}>
       <View style={styles.content}>
-        {image && (
+        {image ? (
           <View style={styles.iconWrapper}>
-            <Image source={image} style={styles.image} />
+            <Image source={image || icon} style={styles.image} />
           </View>
-        )}
+        ):
+        (
+          icon
+        )
+        }
         <Text style={[styles.buttonText, textStyle]}>{text}</Text>
       </View>
     </TouchableOpacity>
   );
 };
+
 
 export default Button;
 

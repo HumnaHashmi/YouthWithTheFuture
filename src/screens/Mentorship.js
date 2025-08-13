@@ -1,6 +1,5 @@
-import { View, Text,StyleSheet,FlatList} from 'react-native'
+import { View, Text,StyleSheet,FlatList,SafeAreaView} from 'react-native'
 import React from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -8,12 +7,27 @@ import CommonHeader from '../components/ui/CommonHeader'
 import MentorCard from '../components/ui/MentorCard'
 import { useHomeData } from '../hooks/useHomeData'
 import { Metrix } from '../constants'
+import { useNavigation } from '@react-navigation/native'
 const Mentorship = () => {
   const { mentor } = useHomeData();
-
+  const navigation=useNavigation()
+ 
   const renderMentorItem = ({ item }) => {
-    return <MentorCard mentor={item} />;
-  };
+  return (
+    <MentorCard 
+      mentor={item} 
+      onPress={() => handleShowMentorsaCard(item)} 
+    />
+  );
+};
+
+const handleShowMentorsaCard = (mentor) => {
+  navigation.navigate("Mentors", { mentor })
+}
+
+const handleShowMentors = (item) => {
+  navigation.navigate("MyMentor", { mentors: item })
+}
 
   return (
     <SafeAreaView style={styles.container}>
@@ -23,7 +37,7 @@ const Mentorship = () => {
           sectionTitle="Mentors"
           buttonType="mentors"
           showButton={true}
-          onButtonPress={() => handleShowMentors('mentors')}
+          onButtonPress={() => handleShowMentors('item')}
         />
         <SearchComp />
         <View style={styles.booksContainer}>
@@ -36,6 +50,8 @@ const Mentorship = () => {
             contentContainerStyle={{
               paddingHorizontal: Metrix.HorizontalSize(20),
               paddingBottom: Metrix.VerticalSize(20),
+              marginVertical:Metrix.VerticalSize(10)
+              
             }}
             showsVerticalScrollIndicator={true}
             scrollEnabled={true}
@@ -54,8 +70,10 @@ const Mentorship = () => {
 const styles=StyleSheet.create({
    container: {
     flex: 1,
-  },
 
+  },
+booksContainer:{
+}
 })
 
 export default Mentorship;

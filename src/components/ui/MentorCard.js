@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
-
-const MentorCard = ({ mentor, onPress, showInfo = true }) => {
+import { useNavigation } from '@react-navigation/native';
+const MentorCard = ({ mentor,onPress, showInfo = true }) => {
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>

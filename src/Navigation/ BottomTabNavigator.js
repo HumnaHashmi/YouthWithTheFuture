@@ -55,6 +55,7 @@ export default function BottomNavigator() {
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={Entypo} iconName="home" focused={focused} />
           ),
+      
         }}
       />
       <Tab.Screen

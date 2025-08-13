@@ -1,6 +1,5 @@
-import { View, Text,StyleSheet,FlatList} from 'react-native'
+import { View, Text,StyleSheet,FlatList,SafeAreaView} from 'react-native'
 import {React,useMemo,useState} from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
 import SectionHeader from '../components/ui/SectionHeader'

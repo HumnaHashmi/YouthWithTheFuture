@@ -27,7 +27,7 @@ const Login = ({setIsAuthenticated}) => {
     errors,
   } = useForm({ email: '', password: '' }, validateLogin, () => {
     setIsAuthenticated(true);
-    navigation.navigate('HomeScreen'); // Replace with your real home screen
+    navigation.navigate('HomeScreen');
   });
 
   return (

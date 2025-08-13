@@ -1,9 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet,SafeAreaView } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import NotificationIcon from './NotificationIcon';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Header = () => {
   const navigation = useNavigation();
