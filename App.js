@@ -5,13 +5,18 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
-import { NewAppScreen } from '@react-native/new-app-screen';
 import Navigation from './src/Navigation';
+import { COLORS } from './src/constants';
 const App = () => {
-  const isDarkMode = useColorScheme() === 'dark';
 
   return (
-    <Navigation />
+       <View style={styles.container}>
+      <StatusBar
+        backgroundColor={COLORS.lightBackground} 
+        barStyle="light-content"      
+      />
+      <Navigation />
+    </View>
   );
 };
 

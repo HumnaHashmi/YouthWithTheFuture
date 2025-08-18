@@ -7,12 +7,16 @@ import {
   StyleSheet,
   ScrollView,
   SafeAreaView,
+  KeyboardAvoidingView,
   Alert,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import useForm from '../../hooks/useForm';
 import { validateRegister } from '../../utils/validators';
 import Button from '../../components/ui/Button';
+import Octicons from 'react-native-vector-icons/Octicons';
+import Ionicons from 'react-native-vector-icons/Ionicons'
+
 const Register = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -70,11 +74,16 @@ const Register = ({ navigation }) => {
           keyboardType={keyboardType}
           autoCapitalize="none"
         />
-        {showPasswordToggle && (
-          <TouchableOpacity onPress={onTogglePassword} style={styles.eyeIcon}>
-            <Text style={styles.eyeText}>{isPasswordVisible ? '👁️' : '👁️‍🗨️'}</Text>
-          </TouchableOpacity>
-        )}
+     {showPasswordToggle && (
+  <TouchableOpacity onPress={onTogglePassword} style={styles.eyeIcon}>
+    <Octicons
+      name={isPasswordVisible ? 'eye' : 'eye-closed'}
+      size={18}
+      color={COLORS.subText}
+    />
+  </TouchableOpacity>
+)}
+
       </View>
       {error && <Text style={styles.errorText}>{error}</Text>}
     </View>
@@ -82,7 +91,10 @@ const Register = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView 
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >        <ScrollView 
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -178,7 +190,12 @@ const Register = ({ navigation }) => {
             activeOpacity={Metrix.ActiveOpacity}
           >
             <View style={[styles.checkbox, agreedToTerms && styles.checkboxChecked]}>
-              {agreedToTerms && <Text style={styles.checkmark}>✓</Text>}
+              {agreedToTerms && 
+              <Ionicons
+              name='checkmark'
+              size={15}
+              />
+              }
             </View>
             <Text style={styles.termsText}>
               By continuing, you are confirming that you have read and agree to our{' '}
@@ -202,6 +219,8 @@ const Register = ({ navigation }) => {
         </View>
         
       </ScrollView>
+      
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -256,6 +275,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroySemiBold,
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(8),
+    marginLeft:Metrix.HorizontalSize(9)
   },
   inputWrapper: {
     flexDirection: 'row',
@@ -297,19 +317,15 @@ const styles = StyleSheet.create({
   },
   checkbox: {
     width: Metrix.HorizontalSize(20),
-    height: Metrix.VerticalSize(20),
-    borderRadius: Metrix.LightRadius,
-    borderWidth: 2,
-    borderColor: COLORS.subText,
+    height: Metrix.VerticalSize(22),
+    borderRadius: Metrix.HorizontalSize(8),
+    borderWidth: 1,
     marginRight: Metrix.HorizontalSize(10),
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: Metrix.VerticalSize(2),
   },
-  checkboxChecked: {
-    backgroundColor: COLORS.accent,
-    borderColor: COLORS.accent,
-  },
+  
   checkmark: {
     color: COLORS.white,
     fontSize: Metrix.FontSmall,

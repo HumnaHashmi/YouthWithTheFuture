@@ -91,7 +91,7 @@ const HomeScreen = () => {
         {/* Fresh Read Section */}
         <SectionHeader
           title="Fresh Read"
-          onSeeMorePress={() => handleSeeMorePress('freshReads')}
+         showSeeMore={false}
         />
         <FlatList
           data={freshReads}
@@ -125,6 +125,7 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+
   },
   loadingContainer: {
     flex: 1,

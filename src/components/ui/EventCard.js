@@ -14,7 +14,7 @@ navigation.navigate("EventDetails", { event });
         source={event.image}
         style={styles.image}
         resizeMode="cover"
-        imageStyle={{ borderRadius: Metrix.LightRadius }} // keeps rounded corners
+        imageStyle={{ borderRadius: Metrix.LightRadius }}
       >
     
         <View style={styles.overlay}>

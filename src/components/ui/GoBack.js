@@ -2,6 +2,7 @@ import { View, Text,StyleSheet,TouchableOpacity } from 'react-native'
 import React from 'react'
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import FontAwesome6 from 'react-native-vector-icons/FontAwesome6'
 const GoBack = () => {
     const navigation =useNavigation()
   return (
@@ -10,15 +11,20 @@ const GoBack = () => {
            onPress={() => navigation?.goBack()}
            activeOpacity={Metrix.ActiveOpacity}
          >
-           <Text style={styles.backArrow}>←</Text>
+          <FontAwesome6
+            name='arrow-left-long'
+            color={COLORS.secondary}
+            size={20}
+            style={styles.backArrow}
+          />
          </TouchableOpacity>
   )
 }
 
 const styles = StyleSheet.create({
     backButton: {
-        width: Metrix.HorizontalSize(40),
-        height: Metrix.VerticalSize(40),
+        width: Metrix.HorizontalSize(45),
+        height: Metrix.VerticalSize(50),
         borderRadius: Metrix.LightRadius,
         alignItems: 'center',
         // justifyContent: 'center',
@@ -36,10 +42,7 @@ const styles = StyleSheet.create({
         elevation: 6,
       },
       backArrow: {
-        fontSize: Metrix.FontLarge,
-        color: COLORS.secondary,
-        fontWeight: 'bold',
-       
+       marginVertical:Metrix.VerticalSize(15)
     },
 });
 

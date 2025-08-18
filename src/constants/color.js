@@ -12,7 +12,7 @@ export default {
   subText: '#C3C7E5',
   gray: '#3B414E',
   lightGray:'#757575',
-
+  lightistGray:'#F2F2F2',
   success: '#5BCF13',
   error: '#D70004',
   lightBackground: '#F5F8FE',

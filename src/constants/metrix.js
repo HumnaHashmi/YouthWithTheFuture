@@ -19,7 +19,7 @@ const VerticalSize = (size = 812) => (size / 812) * height;
 const HorizontalSize = (size = 375) => (size / 375) * width;
 
 export default {
-  Radius: VerticalSize(25),
+  Radius: VerticalSize(30),
   LightRadius: VerticalSize(13),
   ActiveOpacity: 0.7,
   customFontSize: normalize,

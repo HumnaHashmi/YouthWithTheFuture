@@ -1,6 +1,4 @@
-// src/screens/Auth/Login.js
-
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,86 +7,137 @@ import {
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-
+import Octicons from 'react-native-vector-icons/Octicons';
 import useForm from '../../hooks/useForm';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import { validateLogin } from '../../utils/validators';
- 
-const Login = ({setIsAuthenticated}) => {
-  const navigation = useNavigation();
 
-  const {
-    values,
-    handleChange,
-    handleSubmit,
-    errors,
-  } = useForm({ email: '', password: '' }, validateLogin, () => {
-    setIsAuthenticated(true);
-    navigation.navigate('HomeScreen');
-  });
+const Login = ({ setIsAuthenticated }) => {
+  const navigation = useNavigation();
+  const [showPassword, setShowPassword] = useState(false);
+
+  const { values, handleChange, handleSubmit, errors } = useForm(
+    { email: '', password: '' },
+    validateLogin,
+    () => {
+      setIsAuthenticated(true);
+      navigation.navigate('HomeScreen');
+    }
+  );
 
   return (
     <SafeAreaView style={styles.container}>
-      <Image source={require('../../Assets/images/logo.png')} style={styles.logo} />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.content}>
+            <Image
+              source={require('../../Assets/images/logo.png')}
+              style={styles.logo}
+            />
 
-      <Text style={styles.welcomeText}>
-        Welcome Back, {'\n'} <Text style={styles.highlightText}>Future Leader!</Text>
-      </Text>
+            <Text style={styles.welcomeText}>
+              Welcome Back, {'\n'}
+              <Text style={styles.highlightText}>Future Leader!</Text>
+            </Text>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Email Address</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter your email address"
-          placeholderTextColor={COLORS.subText}
-          placeholderFontSize={Metrix.FontSmall}
-          value={values.email}
-          onChangeText={text => handleChange('email', text)}
-        />
-        {errors.email && <Text style={styles.error}>{errors.email}</Text>}
-      </View>
+            {/* Email Field */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Email Address</Text>
+              <View style={styles.inputWrapper}>
+                <Octicons
+                  name="mail"
+                  size={18}
+                  color={COLORS.primary}
+                  style={styles.icon}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your email address"
+                  placeholderTextColor={COLORS.subText}
+                  value={values.email}
+                  onChangeText={(text) => handleChange('email', text)}
+                />
+              </View>
+              {errors.email && <Text style={styles.error}>{errors.email}</Text>}
+            </View>
 
-      <View style={styles.inputContainer}>
-        <View style={styles.passwordRow}>
-          <Text style={styles.label}>Password</Text>
-          <TouchableOpacity>
-            <Text style={styles.forgot} onPress={()=>navigation.navigate('ForgotPassword')} >Forgot Password?</Text>
-          </TouchableOpacity>
-        </View>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter your password"
-          placeholderTextColor={COLORS.subText}
-          secureTextEntry
-          value={values.password}
-          onChangeText={text => handleChange('password', text)}
-        />
-        {errors.password && <Text style={styles.error}>{errors.password}</Text>}
-      </View>
+            {/* Password Field */}
+            <View style={styles.inputContainer}>
+              <View style={styles.passwordRow}>
+                <Text style={styles.label}>Password</Text>
+                <TouchableOpacity>
+                  <Text
+                    style={styles.forgot}
+                    onPress={() => navigation.navigate('ForgotPassword')}
+                  >
+                    Forgot Password?
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.inputWrapper}>
+                <Octicons
+                  name="key"
+                  size={18}
+                  color={COLORS.primary}
+                  style={styles.icon}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your password"
+                  placeholderTextColor={COLORS.subText}
+                  secureTextEntry={!showPassword}
+                  value={values.password}
+                  onChangeText={(text) => handleChange('password', text)}
+                />
+                {/* 👁️ Toggle */}
+                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                  <Octicons
+                    name={showPassword ? 'eye' : 'eye-closed'}
+                    size={18}
+                    color={COLORS.subText}
+                  />
+                </TouchableOpacity>
+              </View>
+              {errors.password && <Text style={styles.error}>{errors.password}</Text>}
+            </View>
 
-<View style={{ marginBottom: Metrix.VerticalSize(30) }}>
-  <Button text="Log In" onPress={handleSubmit} />
-</View>
+            {/* Button */}
+            <View style={{ marginBottom: Metrix.VerticalSize(30), marginTop:Metrix.VerticalSize(10) }}>
+              <Button text="Log In" onPress={handleSubmit} />
+            </View>
+          </View>
 
-
-<Text style={styles.registerPrompt}>
-  Don’t have an account?{'\n'}
-  <Text
-    style={styles.registerLink}
-    onPress={() => navigation.navigate('Register')}
-  >
-    Register Yourself
-  </Text>
-</Text>
-
+          {/* Register Link pinned at bottom */}
+          <Text style={styles.registerPrompt}>
+            Don’t have an account?{'\n'}
+            <Text
+              style={styles.registerLink}
+              onPress={() => navigation.navigate('Register')}
+            >
+              Register Yourself
+            </Text>
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
 
 export default Login;
+
 
 const styles = StyleSheet.create({
   container: {
@@ -117,21 +166,33 @@ const styles = StyleSheet.create({
     marginBottom: Metrix.VerticalSize(20),
   },
   label: {
-    fontSize:FONTS.FontExtraSmall,
+    fontSize: FONTS.FontExtraSmall,
     color: COLORS.secondaryText,
     fontFamily: FONTS.GilroySemiBold,
     fontWeight: '700',
-    marginBottom: Metrix.VerticalSize(6),
+    marginBottom: Metrix.VerticalSize(12),
   },
-  input: {
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
-    paddingVertical: Metrix.VerticalSize(14),
-    paddingHorizontal: Metrix.HorizontalSize(16),
-    fontSize: Metrix.FontMedium,
+    paddingHorizontal: Metrix.HorizontalSize(12),
+    paddingVertical:Metrix.VerticalSize(5),
+    
     elevation: 1,
-    fontSize:FONTS.FontExtraSmall,
+  },
+  icon: {
+    marginRight: Metrix.HorizontalSize(3),
+    marginLeft:Metrix.HorizontalSize(8)
+  },
+  input: {
+    flex: 1,
+    paddingVertical: Metrix.VerticalSize(13),
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
+    
   },
   error: {
     color: COLORS.error,
@@ -147,13 +208,26 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontExtraSmall,
     marginTop: Metrix.VerticalSize(2),
 
+    textDecorationLine:'underline'
   },
-  registerPrompt: {
-    textAlign: 'center',
-    color: COLORS.tertiaryText,
-    fontSize: Metrix.FontSmall,
-    marginTop: Metrix.VerticalSize(24),
-  },
+  container: {
+  flex: 1,
+  paddingHorizontal: Metrix.HorizontalSize(24),
+  paddingTop: Metrix.VerticalSize(60),
+},
+
+content: {
+  flex: 1,         
+  justifyContent: 'flex-start',
+},
+
+registerPrompt: {
+  textAlign: 'center',
+  color: COLORS.tertiaryText,
+  fontSize: Metrix.FontSmall,
+  marginBottom: Metrix.VerticalSize(60), // stays at bottom
+},
+
   registerLink: {
     color: COLORS.primary,
     fontWeight: '500',

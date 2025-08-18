@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import {COLORS} from '../constants';
+import { WebView } from 'react-native-webview';
+
 export const useHomeData = () => {
   const [books, setBooks] = useState([]);
   const [freshReads, setFreshReadBooks] = useState([]);
@@ -130,9 +132,9 @@ export const useHomeData = () => {
     const mockEvents = [
       {
         id: 1,
-        title: 'Summer Workshop',
-        upcomingEvents: require('../Assets/images/upcomingevent1.jpg'),
-        date: 'Date: July 12, 2025'
+        title: 'Leadership Workshop',
+        image: require('../Assets/images/upcomingevent2.jpg'),
+        date: 'Date: July 20, 2025'
       },
       {
         id: 2,

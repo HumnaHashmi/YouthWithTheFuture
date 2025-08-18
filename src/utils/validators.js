@@ -89,5 +89,60 @@ function validateVerifyCode(values) {
     return errors;
 }
 
-export { validateLogin, validateRegister, validateForgotPassword, validateVerifyCode };
+function validateContactUs(values) {
+  const errors = {};
+  const emailRegex = /\S+@\S+\.\S+/;
+  const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
 
+  // First Name validation
+  if (!values.firstName?.trim()) {
+    errors.firstName = 'First name is required';
+  }
+
+  // Last Name validation
+  if (!values.lastName?.trim()) {
+    errors.lastName = 'Last name is required';
+  }
+
+  // Email validation
+  if (!values.email?.trim()) {
+    errors.email = 'Email is required';
+  } else if (!emailRegex.test(values.email)) {
+    errors.email = 'Invalid email address';
+  }
+
+  // Phone validation
+  if (!values.phone?.trim()) {
+    errors.phone = 'Phone number is required';
+  } else if (!phoneRegex.test(values.phone)) {
+    errors.phone = 'Please enter a valid phone number';
+  }
+
+  // Subject validation
+  if (!values.subject?.trim()) {
+    errors.subject = 'Subject is required';
+  } else if (values.subject.trim().length < 3) {
+    errors.subject = 'Subject must be at least 3 characters';
+  } else if (values.subject.trim().length > 100) {
+    errors.subject = 'Subject must be less than 100 characters';
+  }
+
+  // Message validation
+  if (!values.message?.trim()) {
+    errors.message = 'Message is required';
+  } else if (values.message.trim().length < 10) {
+    errors.message = 'Message must be at least 10 characters';
+  } else if (values.message.trim().length > 1000) {
+    errors.message = 'Message must be less than 1000 characters';
+  }
+
+  return errors;
+}
+
+export { 
+  validateLogin, 
+  validateRegister, 
+  validateForgotPassword, 
+  validateVerifyCode, 
+  validateContactUs 
+};

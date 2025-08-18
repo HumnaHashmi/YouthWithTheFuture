@@ -47,7 +47,6 @@ const styles = StyleSheet.create({
   cover: {
     width: '90%',
     height: Metrix.VerticalSize(160),
-    borderRadius: Metrix.LightRadius,
     marginBottom: Metrix.VerticalSize(8),
   },
   info: {

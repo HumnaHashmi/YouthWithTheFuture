@@ -1,135 +1,177 @@
-import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  SafeAreaView, 
-  ScrollView, 
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  SafeAreaView,
+  ScrollView,
   Image,
   TouchableOpacity
 } from 'react-native';
-import { COLORS, FONTS, Metrix } from '../constants';
+import {COLORS, FONTS, Metrix } from '../constants';
 import GoBack from '../components/ui/GoBack';
-import { Button } from 'react-native-elements';
-
+import ConfirmSignUpModal from '../components/ui/ConfirmSignUpModal';
+import SuccessModal from '../components/ui/SuccessModal';
+import Button from '../components/ui/Button';
+import { useNavigation } from '@react-navigation/native';
 const Opportunities = () => {
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [selectedOpportunity, setSelectedOpportunity] = useState(null);
+  const navigation=useNavigation()
   const opportunities = [
     {
       id: 1,
-      image: require('../Assets/images/Opportunities1.jpg'), // Replace with actual image
+      image: require('../Assets/images/Opportunities1.jpg'),
       title: 'Provide Student Transportation to workshop events',
       date: 'Date: 20 July 2025'
     },
     {
       id: 2,
-      image: require('../Assets/images/Opportunities2.jpg'), // Replace with actual image
+      image: require('../Assets/images/Opportunities2.jpg'),
       title: 'Prepare or Serve Meals for attendees',
       date: 'Date: 20 July 2025'
     },
     {
       id: 3,
-      image: require('../Assets/images/Opportunities3.jpg'), // Replace with actual image
+      image: require('../Assets/images/Opportunities3.jpg'),
       title: 'Photography or Videography during sessions',
       date: 'Date: 20 July 2025'
     },
     {
       id: 4,
-      image: require('../Assets/images/Opportunities4.jpg'), // Replace with actual image
+      image: require('../Assets/images/Opportunities4.jpg'),
       title: 'Support Workshop Activities and planning',
       date: 'Date: 20 July 2025'
     },
     {
       id: 5,
-      image: require('../Assets/images/Opportunities5.jpg'), // Replace with actual image
+      image: require('../Assets/images/Opportunities5.jpg'),
       title: 'Social Media Development & outreach',
       date: 'Date: 20 July 2025'
     },
   ];
 
-  const handleSignUp = (id) => {
-    console.log(`Sign up pressed for opportunity ${id}`);
+ const handleSignUp = (opportunity) => {
+  console.log("Sign Up pressed for:", opportunity.title);
+  setSelectedOpportunity(opportunity);
+  setShowConfirmModal(true);
+  console.log("Modal should be visible now!");
+};
+
+
+  const handleConfirmSignUp = () => {
+    setShowConfirmModal(false);
+    setShowSuccessModal(true);
   };
 
-  const renderOpportunity = (item) => (
-    <View key={item.id} style={styles.opportunityContainer}>
-      <Image source={item.image} style={styles.opportunityImage} />
-      <View style={styles.opportunityDetails}>
-        <Text style={styles.opportunityTitle}>{item.title}</Text>
-        <Text style={styles.opportunityDate}>{item.date}</Text>
-      </View>
-      {/* <Button text ="Sign Up" 
-      textStyle={styles.signUpButton}
-    onPress={() => handleSignUp(item.id)}
+  const handleCloseModals = () => {
+    setShowConfirmModal(false);
+    setShowSuccessModal(false);
+    setSelectedOpportunity(null);
+  };
 
-      /> */}
-      <TouchableOpacity 
-        style={styles.signUpButton} 
-        onPress={() => handleSignUp(item.id)}
-      >
-        <Text style={styles.signUpButtonText}>Sign Up</Text>
-      </TouchableOpacity>
+  const handleBackToHome = () => {
+    setShowSuccessModal(false);
+    setSelectedOpportunity(null);
+    navigation.navigate('Tabs', { screen: 'Home' });
+  };
+
+const renderOpportunity = (item) => (
+  <View key={item.id} style={styles.opportunityContainer}>
+    <Image source={item.image} style={styles.opportunityImage} />
+    <View style={styles.opportunityDetails}>
+      <Text style={styles.opportunityTitle}>{item.title}</Text>
+      <Text style={styles.opportunityDate}>{item.date}</Text>
+
+      <View style={{ marginop: Metrix.VerticalSize(6) }}>
+        <Button 
+          text="Sign Up"
+          onPress={() => handleSignUp(item)}
+          style={styles.signUpButton}
+        />
+      </View>
     </View>
-  );
+  </View>
+);
+
 
   return (
-    <SafeAreaView style={styles.container}>
+  <SafeAreaView style={styles.container}>
+    <ScrollView 
+      style={styles.scrollContainer}
+      contentContainerStyle={{ paddingBottom: Metrix.VerticalSize(20) }}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.header}>
         <GoBack />
-        <Text style={styles.headerTitle}>My Opportunities</Text>
       </View>
+              <Text style={styles.headerTitle}>My Opportunities</Text>
+
       <Text style={styles.description}>
         We're looking for passionate individuals ready to contribute their time, energy, and talent to make the YWAF program a success!
       </Text>
-      <ScrollView style={styles.opportunitiesList}>
-        {opportunities.map(renderOpportunity)}
-      </ScrollView>
-    </SafeAreaView>
-  );
+
+      {opportunities.map(renderOpportunity)}
+    </ScrollView>
+
+    <ConfirmSignUpModal
+      visible={showConfirmModal}
+      onClose={handleCloseModals}
+      onConfirm={handleConfirmSignUp}
+      opportunity={selectedOpportunity}
+    />
+
+    <SuccessModal
+      visible={showSuccessModal}
+      onClose={handleCloseModals}
+      onBackToHome={handleBackToHome}
+      opportunity={selectedOpportunity}
+    />
+  </SafeAreaView>
+);
+
+  
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  scrollContainer: {
+    flex: 1,
+    paddingHorizontal: Metrix.HorizontalSize(20),
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Metrix.VerticalSize(20),
-    paddingHorizontal: Metrix.HorizontalSize(20),
-    // backgroundColor: COLORS.primary,
+    paddingTop: Metrix.VerticalSize(15),
   },
   headerTitle: {
-    fontSize: Metrix.FontMedium,
+    fontSize: Metrix.FontExtraLarge,
     fontFamily: FONTS.GilroyBold,
+    fontWeight:'700',
     color: COLORS.primaryText,
-    fontWeight:700,
     marginLeft: Metrix.HorizontalSize(10),
   },
   description: {
     fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
-    paddingHorizontal: Metrix.HorizontalSize(20),
     paddingVertical: Metrix.VerticalSize(10),
-  },
-  opportunitiesList: {
-    flex: 1,
-    paddingHorizontal: Metrix.HorizontalSize(20),
+    lineHeight: Metrix.VerticalSize(20),
   },
   opportunityContainer: {
-  marginBottom: Metrix.VerticalSize(20),
-//   borderRadius: Metrix.Radius,
-  padding: Metrix.HorizontalSize(10),
-  flexDirection: 'row',
-  alignItems: 'center',
-  shadowColor: COLORS.black,
+    marginBottom: Metrix.VerticalSize(20),
+    // padding: Metrix.HorizontalSize(10),
+    flexDirection: 'row',
+    alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0, 0, 0, 0.1)',
-
-},
-    opportunityImage: {
-    width: Metrix.HorizontalSize(80),
-    height: Metrix.HorizontalSize(80),
+  },
+  opportunityImage: {
+    width: Metrix.HorizontalSize(100),
+    height: Metrix.HorizontalSize(100),
     borderRadius: Metrix.LightRadius,
   },
   opportunityDetails: {
@@ -138,25 +180,26 @@ const styles = StyleSheet.create({
   },
   opportunityTitle: {
     fontSize: Metrix.FontSmall,
-    fontFamily: FONTS.GilroyMedium,
+    fontWeight:'700',
+    // fontFamily: FONTS.GilroyMedium,
     color: COLORS.primaryText,
+    lineHeight: Metrix.VerticalSize(18),
+    marginTop:Metrix.VerticalSize(25)
   },
   opportunityDate: {
-    fontSize: Metrix.FontTiny,
+    fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.secondaryText,
+    marginTop: Metrix.VerticalSize(4),
   },
   signUpButton: {
-    backgroundColor: COLORS.primary, // Changed to match the purple button in your image
-    paddingVertical: Metrix.VerticalSize(8),
-    paddingHorizontal: Metrix.HorizontalSize(15),
-    borderRadius: Metrix.Radius,
+    backgroundColor: COLORS.primary,
+    paddingVertical: Metrix.VerticalSize(10),
+    paddingHorizontal: Metrix.HorizontalSize(30),
+    alignSelf:'flex-start'
   },
-  signUpButtonText: {
-    fontSize: Metrix.FontSmall,
-    fontFamily: FONTS.GilroyBold,
-    color: COLORS.white,
-  },
+
 });
+
 
 export default Opportunities;

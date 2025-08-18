@@ -47,10 +47,11 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyMedium,
     color: COLORS.secondaryText,
     textDecorationLine: 'underline',
-    marginRight: Metrix.HorizontalSize(4),
+    // marginRight: Metrix.HorizontalSize(1),
   },
   icon: {
     marginTop: 1,
+        marginRight: Metrix.HorizontalSize(12),
   },
 });
 

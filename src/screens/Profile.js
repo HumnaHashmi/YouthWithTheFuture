@@ -20,9 +20,9 @@ const Profile = ({ navigation }) => {
     { id: 3, title: 'Opportunities', icon: 'star-outline', onPress: () => navigation.navigate('Opportunities') },
     { id: 4, title: 'My Mentors', icon: 'person-outline', onPress: () => navigation.navigate('MyMentors') },
     { id: 5, title: 'Donate', icon: 'heart-outline', onPress: () => navigation.navigate('Donate') },
-    { id: 6, title: 'Terms & Conditions', icon: 'document-text-outline', onPress: () => navigation.navigate('Terms') },
-    { id: 7, title: 'Privacy Policy', icon: 'shield-outline', onPress: () => navigation.navigate('Privacy') },
-    { id: 8, title: 'Contact Us', icon: 'mail-outline', onPress: () => navigation.navigate('Contact') }
+    { id: 6, title: 'Terms & Conditions', icon: 'document-text-outline', onPress: () => navigation.navigate('TermsAndCondition') },
+    { id: 7, title: 'Privacy Policy', icon: 'shield-outline', onPress: () => navigation.navigate('PrivacyPolicy') },
+    { id: 8, title: 'Contact Us', icon: 'mail-outline', onPress: () => navigation.navigate('ContactUs') }
   ];
 
   const handleLogout = () => {

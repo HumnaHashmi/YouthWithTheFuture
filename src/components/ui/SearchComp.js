@@ -49,16 +49,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
-    paddingHorizontal: Metrix.HorizontalSize(15),
-    marginRight: Metrix.HorizontalSize(10),
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    paddingHorizontal: Metrix.HorizontalSize(18),
+    paddingVertical: Metrix.HorizontalSize(3),
+    marginRight: Metrix.HorizontalSize(2),
+   shadowColor: '#673DE614',
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+    shadowRadius: 5,
+
+        // Android shadow
+     elevation: 6,
   },
   searchIcon: {
     marginRight: Metrix.HorizontalSize(10),
