@@ -1,12 +1,18 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
+import BookDetailsScreen from '../../screens/BookDetailsScreen';
 
 const BookCard = ({ book, onPress, showInfo = true }) => {
+  const navigation=useNavigation()
   const isFree = book.price === 0 || book.isFree === true;
 console.log(book,'book')
+const handleBookPress=(book)=>{
+  navigation.navigate('BookDetailsScreen',{book})
+}
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
+    <TouchableOpacity style={styles.container} onPress={()=>handleBookPress(book)}>
       <Image 
         source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover} 
         style={styles.cover} 

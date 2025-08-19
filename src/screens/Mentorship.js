@@ -1,4 +1,4 @@
-import { View, Text,StyleSheet,FlatList,SafeAreaView} from 'react-native'
+import { View, Text,StyleSheet,FlatList,SafeAreaView,ScrollView} from 'react-native'
 import React from 'react'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
@@ -31,6 +31,11 @@ const handleShowMentors = (item) => {
 
   return (
     <SafeAreaView style={styles.container}>
+        <ScrollView
+              style={styles.scrollView}
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+            >
       <View>
         <Header title="Mentors" />
         <CommonHeader
@@ -62,6 +67,7 @@ const handleShowMentors = (item) => {
           />
         </View>
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };

@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     lineHeight: Metrix.FontLarge,
   },
   modalTitle: {
-    fontSize: Metrix.FontMedium,
+    fontSize: Metrix.FontLarge,
     fontFamily: FONTS.GilroyBold,
     fontWeight:'700',
     color: COLORS.primaryText,
@@ -118,7 +118,8 @@ const styles = StyleSheet.create({
   },
   modalDescription: {
     fontSize: Metrix.FontSmall,
-    
+        fontWeight:'700',
+
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
     textAlign: 'center',
@@ -127,6 +128,8 @@ const styles = StyleSheet.create({
   modalSubDescription: {
     fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular,
+        fontWeight:'700',
+
     color: COLORS.primaryText,
     textAlign: 'center',
     marginTop: Metrix.VerticalSize(8),

@@ -1,9 +1,10 @@
 import { NavigationContainer } from '@react-navigation/native';
 import AuthNavigator from './AuthNavigator';
-import HomeNavigator from './HomeNavigator';
 import { useState,React } from 'react';
 import { StyleSheet,View } from 'react-native';
 import { COLORS } from '../constants';
+import MainStackNavigator from './MainStackNavigator';
+import DrawerStack from './DrawerNavigation';
 const Navigation = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(true);
 
@@ -11,7 +12,7 @@ const Navigation = () => {
     <NavigationContainer>
        <View style={styles.appContainer}>
    
-      {isAuthenticated ? <HomeNavigator /> : <AuthNavigator setIsAuthenticated={setIsAuthenticated} />}
+      {isAuthenticated ? <DrawerStack /> : <AuthNavigator setIsAuthenticated={setIsAuthenticated} />}
            </ View>
     </NavigationContainer>
     

@@ -17,5 +17,6 @@ export default {
   error: '#D70004',
   lightBackground: '#F5F8FE',
   softBlue: '#E0E9FB',
-  iconColor:"#999999"
+  iconColor:"#999999",
+  iconGrayColor:"#A0A0A0"
 };

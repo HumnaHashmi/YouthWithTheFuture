@@ -1,75 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  Alert,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
-import useForm from '../../hooks/useForm';
 import Button from '../../components/ui/Button';
-import { validateForgotPassword } from '../../utils/validators';
 import GoBack from '../../components/ui/GoBack';
 
 const ForgotPassword = ({ navigation }) => {
-  const initialValues = {
-    email: '',
-  };
-
-  const validateEmail = (values) => {
-    const errors = validateForgotPassword(values);
-
-    return errors;
-  };
-
-  const handleForgotPassword = () => {
-    // Handle forgot password logic here
-    // Alert.alert(
-    //   'Reset Link Sent', 
-    //   'We have sent a password reset link to your email address. Please check your inbox.',
-    //   [
-    //     { 
-    //       text: 'OK', 
-    //       onPress: () => navigation.navigate('VerifyCode')
-    //     }
-    //   ]
-    // );
-    navigation.navigate('VerifyCode'); // Navigate to VerifyCode screen
-  };
-
-  const { values, handleChange, handleSubmit, errors } = useForm(
-    initialValues,
-    validateEmail,
-    handleForgotPassword
-  );
-
-  const InputField = ({ 
-    label,
-    placeholder, 
-    value, 
-    onChangeText, 
-    error, 
-    keyboardType = 'default'
-  }) => (
-    <View style={styles.inputContainer}>
-      {label && <Text style={styles.inputLabel}>{label}</Text>}
-      <View style={[styles.inputWrapper, error && styles.inputError]}>
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.subText}
-          value={value}
-          onChangeText={onChangeText}
-          keyboardType={keyboardType}
-          autoCapitalize="none"
-        />
-      </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
-    </View>
-  );
+  const [email, setEmail] = useState('');
 
   return (
     <SafeAreaView style={styles.container}>
@@ -80,27 +22,33 @@ const ForgotPassword = ({ navigation }) => {
         <View style={styles.header}>
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.description}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            Enter your registered email address and we’ll send you instructions to reset your password.
           </Text>
         </View>
 
         {/* Form */}
         <View style={styles.form}>
           {/* Email Input */}
-          <InputField
-            label="Email Address"
-            placeholder="Enter your email address"
-            value={values.email}
-            onChangeText={(text) => handleChange('email', text)}
-            error={errors.email}
-            keyboardType="email-address"
-          />
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Email Address</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your email address"
+                placeholderTextColor={COLORS.subText}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+          </View>
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
             <Button 
               text="Next"
-              onPress={handleSubmit}
+              onPress={() => navigation.navigate('VerifyCode')}
             />
           </View>
         </View>
@@ -118,36 +66,12 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: Metrix.HorizontalSize(20),
   },
-  backButton: {
-    width: Metrix.HorizontalSize(40),
-    height: Metrix.VerticalSize(40),
-    backgroundColor: COLORS.white,
-    borderRadius: Metrix.LightRadius,
-    alignItems: 'center',
-    // justifyContent: 'center',
-    marginTop: Metrix.VerticalSize(20),
-    marginBottom: Metrix.VerticalSize(30),
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  backArrow: {
-    fontSize: Metrix.FontLarge,
-    color: COLORS.secondary,
-    fontWeight: 'bold',
-   
-},
   header: {
     marginBottom: Metrix.VerticalSize(40),
   },
   title: {
     fontSize: Metrix.FontExtraLarge,
-    fontWeight:'700',
+    fontWeight: '700',
     fontFamily: FONTS.GilroyBold,
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(15),
@@ -175,25 +99,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
     paddingHorizontal: Metrix.HorizontalSize(20),
-  paddingVertical: Metrix.VerticalSize(10),
+    paddingVertical: Metrix.VerticalSize(10),
     borderWidth: 1,
     borderColor: '#E8E8E8',
-    
-  },
-  inputError: {
-    borderColor: COLORS.error,
   },
   input: {
     fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
-  },
-  errorText: {
-    color: COLORS.error,
-    fontSize: Metrix.FontSmall,
-    fontFamily: FONTS.GilroyRegular,
-    marginTop: Metrix.VerticalSize(5),
-    marginLeft: Metrix.HorizontalSize(5),
   },
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),

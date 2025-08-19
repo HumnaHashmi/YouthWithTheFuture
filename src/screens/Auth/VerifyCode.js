@@ -1,72 +1,44 @@
-import { View, Text,SafeAreaView } from 'react-native'
-import React from 'react'
-import { validateVerifyCode } from '../../utils/validators';
-import useForm from '../../hooks/useForm';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import Button from '../../components/ui/Button';
 import { COLORS, FONTS, Metrix } from '../../constants';
-import { StyleSheet,TextInput,TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import GoBack from '../../components/ui/GoBack';
+
 const VerifyCode = () => {
-    const navigation = useNavigation();
-      const initialValues = {
-    code: '',
+  const navigation = useNavigation();
+  const [code, setCode] = useState('');
+  const [timer, setTimer] = useState(120); // 2 minutes countdown
+
+  // Countdown effect
+  useEffect(() => {
+    if (timer > 0) {
+      const interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [timer]);
+
+  // Format timer into mm:ss
+  const formatTime = (seconds) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s < 10 ? `0${s}` : s}`;
   };
-
-  const validateCode = (values) => {
-    const errors = validateVerifyCode(values);
-
-    return errors;
-  };
-
- 
-
-  const handleVerifyCode = () => {
-    // Handle verify code logic here
-    navigation.navigate('ResetPassword'); // Navigate to ResetPassword screen
-  };
-
-  const { values, handleChange, handleSubmit, errors } = useForm(
-    initialValues,
-    validateCode,
-    handleVerifyCode
-  );
-
-  const InputField = ({
-    label,
-    placeholder,
-    value, 
-    onChangeText, 
-    error, 
-    keyboardType = 'default'
-  }) => (
-    <View style={styles.inputContainer}>
-      {label && <Text style={styles.inputLabel}>{label}</Text>}
-      <View style={[styles.inputWrapper, error && styles.inputError]}>
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.subText}
-          value={value}
-          onChangeText={onChangeText}
-          keyboardType={keyboardType}
-          autoCapitalize="none"
-        />
-      </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
-    </View>
-  );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         {/* Back Button */}
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation?.goBack()}
-          activeOpacity={Metrix.ActiveOpacity}
-        >
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
+        <GoBack />
 
         {/* Header */}
         <View style={styles.header}>
@@ -78,66 +50,63 @@ const VerifyCode = () => {
 
         {/* Form */}
         <View style={styles.form}>
-          {/* Email Input */}
-          <InputField
-            label="Enter Code"
-            placeholder="Enter code"
-            value={values.code}
-            onChangeText={(text) => handleChange('code', text)}
-            error={errors.code}
-            keyboardType="numeric"
-          />
+          {/* Code Input */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Enter Code</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter code"
+                placeholderTextColor={COLORS.subText}
+                value={code}
+                onChangeText={setCode}
+                keyboardType="numeric"
+              />
+            </View>
+          </View>
+
+          {/* Resend Code */}
+         <View style={styles.resendWrapper}>
+          <Text style={styles.resendText}>Didn't Get The Code? </Text>
+          <TouchableOpacity 
+            disabled={timer > 0} // disable press until timer ends
+            onPress={() => setTimer(120)} // reset timer on resend
+          >
+            <Text 
+              style={[
+                styles.resendLink,
+                { opacity: timer > 0 ? 0.5 : 1 } // faded while disabled
+              ]}
+            >
+              Resend Code
+            </Text>
+          </TouchableOpacity>
+          {timer > 0 && (
+            <Text style={styles.timer}> {formatTime(timer)}</Text>
+          )}
+        </View>
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
-            <Button 
+            <Button
               text="Next"
-              onPress={handleSubmit}
+              onPress={() => navigation.navigate('ResetPassword')}
             />
           </View>
         </View>
       </View>
     </SafeAreaView>
   );
-
 };
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: Metrix.HorizontalSize(20),
-  },
-  backButton: {
-    width: Metrix.HorizontalSize(40),
-    height: Metrix.VerticalSize(40),
-    backgroundColor: COLORS.white,
-    borderRadius: Metrix.LightRadius,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: Metrix.VerticalSize(20),
-    marginBottom: Metrix.VerticalSize(30),
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  backArrow: {
-    fontSize: Metrix.FontLarge,
-    color: COLORS.secondary,
-    fontWeight: 'bold',
-},
-  header: {
-    marginBottom: Metrix.VerticalSize(40),
-  },
+  container: { flex: 1 },
+  content: { flex: 1, paddingHorizontal: Metrix.HorizontalSize(20) },
+  header: { marginBottom: Metrix.VerticalSize(40) },
   title: {
-    fontSize: Metrix.FontLarge,
+    fontSize: Metrix.FontExtraLarge,
     fontFamily: FONTS.GilroyBold,
+    fontWeight: '700',
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(15),
   },
@@ -147,44 +116,50 @@ const styles = StyleSheet.create({
     color: COLORS.tertiaryText,
     lineHeight: Metrix.VerticalSize(24),
   },
-  form: {
-    flex: 1,
-  },
-  inputContainer: {
-    marginBottom: Metrix.VerticalSize(12),
-  },
+  form: { flex: 1 },
+  inputContainer: { marginBottom: Metrix.VerticalSize(12) },
   inputLabel: {
     fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroySemiBold,
     color: COLORS.primaryText,
+    fontWeight: '700',
     marginBottom: Metrix.VerticalSize(8),
   },
   inputWrapper: {
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
     paddingHorizontal: Metrix.HorizontalSize(20),
-  paddingVertical: Metrix.VerticalSize(10),
+    paddingVertical: Metrix.VerticalSize(10),
     borderWidth: 1,
     borderColor: '#E8E8E8',
-    
-  },
-  inputError: {
-    borderColor: COLORS.error,
   },
   input: {
     fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
   },
-  errorText: {
-    color: COLORS.error,
+  resendWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: Metrix.VerticalSize(10),
+  },
+  resendText: {
     fontSize: Metrix.FontSmall,
+    color: COLORS.primaryText,
     fontFamily: FONTS.GilroyRegular,
-    marginTop: Metrix.VerticalSize(5),
-    marginLeft: Metrix.HorizontalSize(5),
   },
-  buttonContainer: {
-    marginTop: Metrix.VerticalSize(20),
+  resendLink: {
+    fontSize: Metrix.FontSmall,
+    color: COLORS.primaryText,
+    fontFamily: FONTS.GilroySemiBold,
+    textDecorationLine:'underline'
   },
+  timer: {
+    fontSize: Metrix.FontSmall,
+    color: COLORS.primary,
+    fontFamily: FONTS.GilroySemiBold,
+  },
+  buttonContainer: { marginTop: Metrix.VerticalSize(20) },
 });
+
 export default VerifyCode;

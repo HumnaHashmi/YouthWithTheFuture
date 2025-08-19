@@ -1,4 +1,4 @@
-import { View, Text,StyleSheet,FlatList,SafeAreaView} from 'react-native'
+import { View, Text,StyleSheet,FlatList,SafeAreaView,ScrollView} from 'react-native'
 import {React,useMemo,useState} from 'react'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
@@ -51,6 +51,11 @@ const {upcomingEvents}= useHomeData()
     };
   return (
      <SafeAreaView style={styles.container}>
+      <ScrollView
+                    style={styles.scrollView}
+                    showsVerticalScrollIndicator={false}
+                    bounces={false}
+                  >
         {/* Fixed Header Section */}
         <View>
           <Header title="Ebooks" />
@@ -90,6 +95,7 @@ const {upcomingEvents}= useHomeData()
                     />
         
           </View>
+          </ScrollView>
           </SafeAreaView>
           
   )

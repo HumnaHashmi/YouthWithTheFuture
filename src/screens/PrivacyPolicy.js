@@ -13,16 +13,17 @@ import GoBack from '../components/ui/GoBack';
 const PrivacyPolicy = () => {
   return (
     <SafeAreaView style={styles.container}>
+           <ScrollView 
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+              >
       {/* Header with Back Button */}
       <View style={styles.header}>
        <GoBack />
       </View>
 
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+   
         {/* Title */}
         <Text style={styles.title}>Privacy Policy</Text>
 
@@ -109,7 +110,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: Metrix.HorizontalSize(20),
     paddingTop: Metrix.VerticalSize(10),
     paddingBottom: Metrix.VerticalSize(5),
   },
@@ -124,9 +124,7 @@ const styles = StyleSheet.create({
     color: COLORS.primary || '#007AFF',
     fontWeight: '600',
   },
-  scrollView: {
-    flex: 1,
-  },
+
   scrollContent: {
     paddingHorizontal: Metrix.HorizontalSize(20),
     paddingBottom: Metrix.VerticalSize(30),

@@ -84,7 +84,7 @@ const renderOpportunity = (item) => (
       <Text style={styles.opportunityTitle}>{item.title}</Text>
       <Text style={styles.opportunityDate}>{item.date}</Text>
 
-      <View style={{ marginop: Metrix.VerticalSize(6) }}>
+      <View style={{ marginTop: Metrix.VerticalSize(6) }}>
         <Button 
           text="Sign Up"
           onPress={() => handleSignUp(item)}

@@ -25,6 +25,7 @@ const CommunityStories = ({ navigation }) => {
     const [addPost , setAddPost]=useState(false)
     const [createPost , setCreatePost]=useState(false)
     const [showImage, setShowImage] = useState(false)
+    const [postText, setPostText] = useState("");
 
     const handlePost =()=>{
         setCreatePost(true)
@@ -130,17 +131,34 @@ const CommunityStories = ({ navigation }) => {
       source={{ uri: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" }}
       style={styles.userAvatar}
     />
-    <TouchableOpacity
+    
+{!addPost ? (
+      <TouchableOpacity
       style={styles.inputContainer}
-      onPress={() => setAddPost(!addPost)}
+      onPress={() => setAddPost(true)}
     >
       <Text style={styles.addPostText}>Type something</Text>
     </TouchableOpacity>
+) : (
+  <Text style={styles.username}>Adrian John</Text>
+)}
   </View>
 
   {/* Expanded UI appears BELOW the first row */}
    {addPost && (
                         <>
+                          <TextInput
+  style={[styles.inputContainer, {
+    marginTop: Metrix.VerticalSize(8),
+    marginLeft: Metrix.HorizontalSize(1),
+    marginRight: Metrix.HorizontalSize(11)
+  }]}
+  placeholder="Type something"
+  placeholderTextColor={COLORS.tertiaryText}
+  value={postText}
+  onChangeText={setPostText}
+  multiline
+/>
 
                             <View style={styles.actionRow}>
                                 <TouchableOpacity
@@ -293,7 +311,7 @@ mediaButtonText: {
 },
 
 postButton:{
-    marginLeft:Metrix.HorizontalSize(130)
+    marginLeft:Metrix.HorizontalSize(120)
 },
 
 postButtonText: {
@@ -407,6 +425,12 @@ postButtonText: {
         justifyContent: 'center',
         alignItems: 'center',
     },
+    username:{
+      fontWeight:'700',
+      fontSize:Metrix.FontRegular,
+      fontFamily:FONTS.GilroyBold,
+      marginLeft:Metrix.HorizontalSize(10)
+    }
 });
 
 export default CommunityStories;

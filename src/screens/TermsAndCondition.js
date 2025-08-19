@@ -13,16 +13,17 @@ import GoBack from '../components/ui/GoBack';
 const TermsConditions = () => {
   return (
     <SafeAreaView style={styles.container}>
+         <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
       {/* Header with Back Button */}
       <View style={styles.header}>
        <GoBack />
       </View>
 
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+     
         {/* Title */}
         <Text style={styles.title}>Terms & Conditions</Text>
 
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: Metrix.HorizontalSize(20),
+    // paddingHorizontal: Metrix.HorizontalSize(20),
     paddingTop: Metrix.VerticalSize(10),
     paddingBottom: Metrix.VerticalSize(5),
   },

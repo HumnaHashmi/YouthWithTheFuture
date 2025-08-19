@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import HomeScreen from '../screens/HomeScreen';
@@ -9,23 +9,23 @@ import Mentorship from '../screens/Mentorship';
 import Profile from '../screens/Profile';
 
 import Feather from 'react-native-vector-icons/Feather';
-// import Lucide from 'react-native-vector-icons/Lucide';
 import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
 import Entypo from 'react-native-vector-icons/Entypo';
 
-import { COLORS, FONTS, Metrix } from "../constants"
+import { COLORS, FONTS, Metrix } from "../constants";
+
 const Tab = createBottomTabNavigator();
 
 const TabIcon = ({ IconComponent, iconName, focused }) => (
   <View
-  style={{
-      width: 44, // fixed size circle
+    style={{
+      width: 44,
       height: 44,
       backgroundColor: focused ? COLORS.secondary : 'transparent',
-      borderRadius: 22, // half of width/height for perfect circle
+      borderRadius: 22,
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop:focused? Metrix.VerticalSize(12): 'none',
+      marginTop: focused ? Metrix.VerticalSize(12) : 0,
     }}
   >
     <IconComponent
@@ -41,11 +41,10 @@ export default function BottomNavigator() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarShowLabel: true,
-        tabBarStyle: { height: Metrix.VerticalSize(70), paddingTop: Metrix.VerticalSize(10) },
-        tabBarActiveTintColor: COLORS.white,
-        tabBarInactiveTintColor: COLORS.gray,
-       
+        tabBarStyle: { 
+          height: Metrix.VerticalSize(70), 
+          paddingTop: Metrix.VerticalSize(10) 
+        },
       }}
     >
       <Tab.Screen
@@ -55,7 +54,17 @@ export default function BottomNavigator() {
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={Entypo} iconName="home" focused={focused} />
           ),
-      
+          tabBarLabel: ({ focused }) => (
+            <Text
+              style={{
+                fontSize: Metrix.FontExtraSmall,
+                fontFamily: FONTS.GilroyMedium,
+                color: focused ? 'transparent' : COLORS.iconGrayColor,
+              }}
+            >
+              Home
+            </Text>
+          ),
         }}
       />
       <Tab.Screen
@@ -64,6 +73,17 @@ export default function BottomNavigator() {
         options={{
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={Feather} iconName="book-open" focused={focused} />
+          ),
+          tabBarLabel: ({ focused }) => (
+            <Text
+              style={{
+                fontSize: Metrix.FontExtraSmall,
+                fontFamily: FONTS.GilroyMedium,
+                color: focused ? 'transparent' : COLORS.iconGrayColor,
+              }}
+            >
+              Ebooks
+            </Text>
           ),
         }}
       />
@@ -74,6 +94,17 @@ export default function BottomNavigator() {
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={Feather} iconName="calendar" focused={focused} />
           ),
+          tabBarLabel: ({ focused }) => (
+            <Text
+              style={{
+                fontSize: Metrix.FontExtraSmall,
+                fontFamily: FONTS.GilroyMedium,
+                color: focused ? 'transparent' : COLORS.iconGrayColor,
+              }}
+            >
+              Events
+            </Text>
+          ),
         }}
       />
       <Tab.Screen
@@ -83,6 +114,17 @@ export default function BottomNavigator() {
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={FontAwesome6} iconName="trophy" focused={focused} />
           ),
+          tabBarLabel: ({ focused }) => (
+            <Text
+              style={{
+                fontSize: Metrix.FontExtraSmall,
+                fontFamily: FONTS.GilroyMedium,
+                color: focused ? 'transparent' : COLORS.iconGrayColor,
+              }}
+            >
+              Mentorship
+            </Text>
+          ),
         }}
       />
       <Tab.Screen
@@ -91,6 +133,17 @@ export default function BottomNavigator() {
         options={{
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={FontAwesome6} iconName="user" focused={focused} />
+          ),
+          tabBarLabel: ({ focused }) => (
+            <Text
+              style={{
+                fontSize: Metrix.FontExtraSmall,
+                fontFamily: FONTS.GilroyMedium,
+                color: focused ? 'transparent' : COLORS.iconGrayColor,
+              }}
+            >
+              Profile
+            </Text>
           ),
         }}
       />

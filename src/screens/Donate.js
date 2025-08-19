@@ -11,7 +11,6 @@ const Donate = () => {
   const handleDonate = () => {
     // Handle donate button press
     console.log('Donate pressed');
-    navigation.navigate(ChooseGift)
   };
 
   return (
@@ -85,7 +84,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Metrix.HorizontalSize(20),
   },
   mainTitle: {
-    fontSize: Metrix.FontLarge || 24,
+    fontSize: Metrix.FontExtraLarge,
     fontFamily: FONTS.GilroyBold || 'System',
     fontWeight: '700',
     color: COLORS.primaryText || '#1A1A1A',
@@ -124,10 +123,10 @@ const styles = StyleSheet.create({
     marginBottom: Metrix.VerticalSize(35),
   },
   sectionTitle: {
-    fontSize: Metrix.FontMedium || 18,
-    fontFamily: FONTS.GilroyBold || 'System',
-    fontWeight: '600',
-    color: COLORS.primaryText || '#1A1A1A',
+    fontSize: Metrix.FontMedium,
+    fontWeight:'700',
+    fontFamily: FONTS.GilroyBold,
+    color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(12),
   },
   sectionText: {
@@ -135,18 +134,15 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyRegular || 'System',
     color: COLORS.tertiaryText || '#666666',
     lineHeight: Metrix.VerticalSize(22),
-    marginBottom: Metrix.VerticalSize(8),
   },
   sectionSubText: {
-    fontSize: Metrix.FontSmall || 14,
+    fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular || 'System',
     color: COLORS.tertiaryText || '#666666',
     lineHeight: Metrix.VerticalSize(22),
     marginBottom: Metrix.VerticalSize(12),
   },
-  addressContainer: {
-    paddingLeft: Metrix.HorizontalSize(10),
-  },
+  
   addressText: {
     fontSize: Metrix.FontSmall || 14,
     fontFamily: FONTS.GilroyRegular || 'System',

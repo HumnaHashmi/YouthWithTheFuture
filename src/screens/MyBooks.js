@@ -1,4 +1,4 @@
-import { View, Text, SafeAreaView, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, SafeAreaView, StyleSheet, FlatList, TouchableOpacity,ScrollView } from 'react-native';
 import {React,useState} from 'react';
 import SectionHeader from '../components/ui/SectionHeader';
 import SearchComp from '../components/ui/SearchComp';
@@ -155,6 +155,11 @@ const renderBookItem = ({ item }) => {
 
   return (
     <SafeAreaView style={styles.container}>
+         <ScrollView
+              style={styles.scrollView}
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+            >
       <GoBack />
       <BookHeader title="My Books" showMyBooks={false} />
       <SearchComp style={styles.search} />
@@ -190,7 +195,7 @@ const renderBookItem = ({ item }) => {
         onSubmit={handleFeedbackSubmit}
         book={selectedBook}
       />
-
+</ScrollView>
     </SafeAreaView>
   );
 };

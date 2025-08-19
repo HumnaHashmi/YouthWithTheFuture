@@ -1,83 +1,30 @@
-import { View, Text,SafeAreaView } from 'react-native'
-import React from 'react'
-import useForm from '../../hooks/useForm';
-import Button from '../../components/ui/Button';
-import { COLORS, FONTS, Metrix } from '../../constants';
-import { StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Feather from 'react-native-vector-icons/Feather';
+import Button from '../../components/ui/Button';
+import GoBack from '../../components/ui/GoBack';
+import { COLORS, FONTS, Metrix } from '../../constants';
+import Octicons from 'react-native-vector-icons/Octicons';
+
 const ResetPassword = () => {
-    const navigation = useNavigation();
-    const initialValues = {
-    password: '',
-    confirmPassword: '',
-  };
-
-  const validatePassword = (values) => {
-    const errors = {};
-    if (!values.password) {
-      errors.password = 'Password is required';
-    } else if (values.password.length < 6) {
-      errors.password = 'Password must be at least 6 characters';
-    }
-
-    if (!values.confirmPassword) {
-      errors.confirmPassword = 'Confirm Password is required';
-    } else if (values.confirmPassword !== values.password) {
-      errors.confirmPassword = 'Passwords do not match';
-    }
-
-    return errors;
-  };
-
- 
-
-  const handleResetPassword = () => {
-    // Handle reset password logic here
-    navigation.navigate('Login'); // Navigate to Login screen
-  };
-
-  const { values, handleChange, handleSubmit, errors } = useForm(
-    initialValues,
-    validatePassword,
-    handleResetPassword
-  );
-
-  const InputField = ({
-    label,
-    placeholder,
-    value, 
-    onChangeText, 
-    error, 
-    keyboardType = 'default'
-  }) => (
-    <View style={styles.inputContainer}>
-      {label && <Text style={styles.inputLabel}>{label}</Text>}
-      <View style={[styles.inputWrapper, error && styles.inputError]}>
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.subText}
-          value={value}
-          onChangeText={onChangeText}
-          keyboardType={keyboardType}
-          autoCapitalize="none"
-        />
-      </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
-    </View>
-  );
+  const navigation = useNavigation();
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        {/* Back Button */}
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation?.goBack()}
-          activeOpacity={Metrix.ActiveOpacity}
-        >
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
+        <GoBack />
 
         {/* Header */}
         <View style={styles.header}>
@@ -89,40 +36,69 @@ const ResetPassword = () => {
 
         {/* Form */}
         <View style={styles.form}>
-          {/* Email Input */}
-          <InputField
-            label="New Password"
-            placeholder="Enter new password"
-            value={values.password}
-            onChangeText={(text) => handleChange('password', text)}
-            error={errors.password}
-            secureTextEntry
-          />
+          {/* New Password */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>New Password</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter new password"
+                placeholderTextColor={COLORS.subText}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeIcon}
+              >
+                <Octicons
+              name={showPassword ? 'eye' : 'eye-closed'}
+                  size={18}
+                  color={COLORS.subText}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
 
-          {/* Confirm Password Input */}
-          <InputField
-            label="Confirm Password"
-            placeholder="Confirm new password"
-            value={values.confirmPassword}
-            onChangeText={(text) => handleChange('confirmPassword', text)}
-            error={errors.confirmPassword}
-            secureTextEntry
-          />
+          {/* Confirm Password */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Confirm Password</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Confirm new password"
+                placeholderTextColor={COLORS.subText}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showConfirmPassword}
+              />
+              <TouchableOpacity
+                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={styles.eyeIcon}
+              >
+                <Octicons
+                  name={showConfirmPassword ? 'eye' : 'eye-closed'}
+                  size={18}
+                  color={COLORS.subText}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
-            <Button 
+            <Button
               text="Next"
-              onPress={handleSubmit}
+              onPress={() => navigation.navigate('Login')}
             />
           </View>
         </View>
       </View>
-      
     </SafeAreaView>
   );
-
 };
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -131,35 +107,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: Metrix.HorizontalSize(20),
   },
-  backButton: {
-    width: Metrix.HorizontalSize(40),
-    height: Metrix.VerticalSize(40),
-    backgroundColor: COLORS.white,
-    borderRadius: Metrix.LightRadius,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: Metrix.VerticalSize(20),
-    marginBottom: Metrix.VerticalSize(30),
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  backArrow: {
-    fontSize: Metrix.FontLarge,
-    color: COLORS.secondary,
-    fontWeight: 'bold',
-},
   header: {
     marginBottom: Metrix.VerticalSize(40),
   },
   title: {
-    fontSize: Metrix.FontLarge,
+    fontSize: Metrix.FontExtraLarge,
     fontFamily: FONTS.GilroyBold,
+    fontWeight: '700',
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(15),
   },
@@ -178,35 +132,32 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroySemiBold,
+    fontWeight: '700',
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(8),
   },
   inputWrapper: {
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
-    paddingHorizontal: Metrix.HorizontalSize(20),
-  paddingVertical: Metrix.VerticalSize(10),
+    paddingHorizontal: Metrix.HorizontalSize(15),
+    paddingVertical: Metrix.VerticalSize(10),
     borderWidth: 1,
     borderColor: '#E8E8E8',
-    
-  },
-  inputError: {
-    borderColor: COLORS.error,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   input: {
+    flex: 1,
     fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
   },
-  errorText: {
-    color: COLORS.error,
-    fontSize: Metrix.FontSmall,
-    fontFamily: FONTS.GilroyRegular,
-    marginTop: Metrix.VerticalSize(5),
-    marginLeft: Metrix.HorizontalSize(5),
+  eyeIcon: {
+    marginLeft: Metrix.HorizontalSize(10),
   },
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
 });
+
 export default ResetPassword;

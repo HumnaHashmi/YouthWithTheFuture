@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { COLORS, Metrix, FONTS } from '../../constants';
 import Button from './Button';
+import Ionicons from 'react-native-vector-icons/Ionicons'
 const FeedbackModal = ({
   visible,
   onClose,
@@ -56,7 +57,7 @@ const FeedbackModal = ({
             You've completed <Text style={styles.bookTitle}>"{book?.title}"!</Text>
           </Text>
           <Text style={styles.subtitle}>
-            What are your thoughts? You can always come back.
+           Ready to share your thoughts? You can always come back.
           </Text>
 
           {/* Feedback input */}
@@ -78,7 +79,12 @@ const FeedbackModal = ({
           >
             <View style={[styles.checkbox, shareAsPublic && styles.checkboxChecked]}>
               {shareAsPublic && (
-                <Text style={styles.checkmark}>✓</Text>
+                     <Ionicons
+                                 name="checkmark"
+                                 size={15}
+                                 color={COLORS.white}
+                                 style={styles.checkmarkComplete}
+                               />
               )}
             </View>
             <Text style={styles.checkboxLabel}>Share this as community story</Text>

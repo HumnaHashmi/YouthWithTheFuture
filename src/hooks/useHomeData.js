@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import {COLORS} from '../constants';
-import { WebView } from 'react-native-webview';
 
 export const useHomeData = () => {
   const [books, setBooks] = useState([]);
@@ -21,7 +20,8 @@ export const useHomeData = () => {
         isFree: true, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
             },
       {
         id: 2,
@@ -32,7 +32,9 @@ export const useHomeData = () => {
         isFree: false, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       },
       {
         id: 3,
@@ -43,7 +45,9 @@ export const useHomeData = () => {
         isFree: true, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       },
       {
         id: 4,
@@ -54,7 +58,9 @@ export const useHomeData = () => {
         isFree: true, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       },
       {
         id: 5,
@@ -65,7 +71,9 @@ export const useHomeData = () => {
         isFree: true, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       },
       {
         id: 6,
@@ -76,7 +84,9 @@ export const useHomeData = () => {
         isFree: true, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       },
       {
         id: 7,
@@ -87,7 +97,9 @@ export const useHomeData = () => {
       isFree: true, 
       category: "devotional",
       genre: "devotional",
-      tags: ["devotional", "spiritual"]
+      tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       },
       {
         id: 8,
@@ -98,7 +110,9 @@ export const useHomeData = () => {
         isFree: true, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       },
       {
         id: 9,
@@ -109,7 +123,9 @@ export const useHomeData = () => {
         isFree: true, 
         category: "devotional",
         genre: "devotional",
-        tags: ["devotional", "spiritual"]
+        tags: ["devotional", "spiritual"],
+        url: "https://www.gutenberg.org/files/1342/1342-h/1342-h.htm",
+  
       }
     ];
 

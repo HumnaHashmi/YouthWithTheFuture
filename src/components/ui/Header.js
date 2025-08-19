@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation,DrawerActions } from '@react-navigation/native';
 import NotificationIcon from './NotificationIcon';
 
 const Header = () => {
@@ -12,6 +12,36 @@ const Header = () => {
     console.log("click on the notification")
     navigation.navigate('Notifications'); 
   };
+ const handleDrawerPress = () => {
+    try {
+      // Method 1: Try opening drawer
+      navigation.dispatch(DrawerActions.openDrawer());
+    } catch (error) {
+      console.log('Drawer not available, trying alternative approaches...');
+      
+      try {
+        // Method 2: Try direct navigation to a drawer screen
+        navigation.navigate('Notifications');
+      } catch (navError) {
+        console.log('Direct navigation also failed:', navError);
+        
+        // Method 3: Try navigating back to root and then to drawer
+        try {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'MainStack' }],
+          });
+          setTimeout(() => {
+            navigation.dispatch(DrawerActions.openDrawer());
+          }, 100);
+        } catch (resetError) {
+          console.log('All methods failed:', resetError);
+        }
+      }
+    }
+  };
+
+
 
   return ( 
     <SafeAreaView style={styles.container}>
@@ -19,7 +49,7 @@ const Header = () => {
        <View style={styles.iconStyle}>
          <TouchableOpacity 
           style={styles.iconButton} 
-          onPress={() => navigation.toggleDrawer()}
+          onPress={handleDrawerPress}
         >
           <View style={styles.drawerIcon}>
             <View style={styles.line} />

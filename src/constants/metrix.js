@@ -28,7 +28,7 @@ export default {
   FontSmall: normalize(14),
   FontMedium: normalize(18),
   FontLarge: normalize(22),
-  FontExtraLarge: normalize(24),
+  FontExtraLarge: normalize(30),
   FontTiny: normalize(10),
   VerticalSize,
   HorizontalSize,

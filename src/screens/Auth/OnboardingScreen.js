@@ -46,11 +46,13 @@ export const OnboardingScreen = () => {
   style={styles.startButton}
   text={
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <Text style={{ color: COLORS.white, fontFamily: FONTS.GilroyBold, fontSize: Metrix.FontSmall }}>
+      <Text style={styles.buttonText}>
         Get Started
       </Text>
       <Arrow name="arrowright" size={20} color={COLORS.white} style={{ marginLeft: Metrix.HorizontalSize(8) }} />
     </View>
+
+   
   }
 />
 
@@ -107,4 +109,5 @@ circleImage: {
     paddingHorizontal: Metrix.HorizontalSize(120),
     marginTop: Metrix.VerticalSize(40),
   },
+  buttonText:{ color: COLORS.white, fontFamily: FONTS.GilroyBold, fontSize: Metrix.FontRegular,fontWeight:'700' }
 });

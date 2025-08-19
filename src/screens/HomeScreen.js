@@ -65,15 +65,16 @@ const HomeScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header  />
-      <Greeting name="Adrian" />
-      <SearchComp />
-
-      <ScrollView
+       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
+      <Header  />
+      <Greeting name="Adrian" />
+      <SearchComp />
+
+     
         {/* Book Library Section */}
         <SectionHeader
           title="Book Library"

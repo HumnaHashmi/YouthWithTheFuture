@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white || '#FFFFFF',
     borderRadius: Metrix.LightRadius,
     padding: Metrix.HorizontalSize(20),
-    width: Metrix.HorizontalSize(320),
+    width: Metrix.HorizontalSize(300),
     alignItems: 'center',
     position: 'relative',
   },

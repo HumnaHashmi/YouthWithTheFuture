@@ -32,11 +32,11 @@ navigation.navigate('Tabs', { screen: 'Home' });
 
   return (
     <SafeAreaView style={styles.container}>
+            <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
         <GoBack />
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Profile Section */}
         <View style={styles.profileSection}>
           <Image source={mentor?.image} style={styles.profileImage} />
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     flex: 1, 
   },
   header: { 
-    paddingHorizontal: Metrix.HorizontalSize(20), 
+    // paddingHorizontal: Metrix.HorizontalSize(20), 
     paddingTop: Metrix.VerticalSize(5),
   },
   content: {

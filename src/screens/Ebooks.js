@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet,SafeAreaView } from 'react-native'
+import { View, Text, StyleSheet,SafeAreaView,ScrollView } from 'react-native'
 import {React,useState,useMemo} from 'react'
 import Header from '../components/ui/Header'
 import CommonHeader from '../components/ui/CommonHeader'
@@ -72,6 +72,11 @@ const Ebooks = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+         <ScrollView
+              style={styles.scrollView}
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+            >
         {/* Fixed Header Section */}
         <View style={styles.headerSection}>
           <Header title="Ebooks" />
@@ -130,6 +135,7 @@ const Ebooks = () => {
             windowSize={10}
           />
         </View>
+        </ScrollView>
     </SafeAreaView>
   );
 };
