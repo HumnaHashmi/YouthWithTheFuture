@@ -13,24 +13,19 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Octicons from 'react-native-vector-icons/Octicons';
-import useForm from '../../hooks/useForm';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
-import { validateLogin } from '../../utils/validators';
 
-const Login = ({ setIsAuthenticated }) => {
+const Login = ({setIsAuthenticated}) => {
   const navigation = useNavigation();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
-  const { values, handleChange, handleSubmit, errors } = useForm(
-    { email: '', password: '' },
-    validateLogin,
-    () => {
-      setIsAuthenticated(true);
-      navigation.navigate('HomeScreen');
-    }
-  );
-
+  const handleSubmit=()=>{
+    setIsAuthenticated(true)
+    navigation.navigate('HomeScreen')
+  }
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -69,13 +64,12 @@ const Login = ({ setIsAuthenticated }) => {
                   style={styles.input}
                   placeholder="Enter your email address"
                   placeholderTextColor={COLORS.subText}
-                  value={values.email}
-                  onChangeText={(text) => handleChange('email', text)}
+                  value={email}
+                  onChangeText={setEmail}
                   autoCapitalize="none"
                   keyboardType="email-address"
                 />
               </View>
-              {errors.email && <Text style={styles.error}>{errors.email}</Text>}
             </View>
 
             {/* Password Field */}
@@ -98,8 +92,8 @@ const Login = ({ setIsAuthenticated }) => {
                   placeholder="Enter your password"
                   placeholderTextColor={COLORS.subText}
                   secureTextEntry={!showPassword}
-                  value={values.password}
-                  onChangeText={(text) => handleChange('password', text)}
+                  value={password}
+                  onChangeText={setPassword}
                   autoCapitalize="none"
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
@@ -110,7 +104,6 @@ const Login = ({ setIsAuthenticated }) => {
                   />
                 </TouchableOpacity>
               </View>
-              {errors.password && <Text style={styles.error}>{errors.password}</Text>}
             </View>
 
             {/* Button */}
@@ -158,8 +151,6 @@ const styles = StyleSheet.create({
     marginBottom: Metrix.VerticalSize(24),
   },
   highlightText: { color: COLORS.primary },
-
-  // 👇 Styled same as Register
   inputContainer: { marginBottom: Metrix.VerticalSize(20) },
   inputLabel: {
     fontSize: Metrix.FontExtraSmall,
@@ -186,23 +177,13 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
   },
-
-  error: {
-    color: COLORS.error,
-    marginTop: Metrix.VerticalSize(4),
-    fontSize: Metrix.FontExtraSmall,
-  },
-  passwordRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
+  passwordRow: { flexDirection: 'row', justifyContent: 'space-between' },
   forgot: {
     color: COLORS.tertiaryText,
     fontSize: Metrix.FontExtraSmall,
     marginTop: Metrix.VerticalSize(2),
     textDecorationLine: 'underline',
   },
-
   content: { flex: 1, justifyContent: 'flex-start' },
   registerPrompt: {
     textAlign: 'center',

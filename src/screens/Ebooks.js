@@ -109,7 +109,7 @@ const Ebooks = () => {
             options={filterOptions}
             activeFilter={activeFilter}
             onFilterChange={handleFilterChange}
-           tabSpacing={Metrix.HorizontalSize(15)} // this will create horizontal space between tabs
+           tabSpacing={Metrix.HorizontalSize(6)} // this will create horizontal space between tabs
 
           />
         </View>
