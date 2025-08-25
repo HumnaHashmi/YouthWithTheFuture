@@ -16,7 +16,10 @@ const normalize = size => {
 };
 
 const VerticalSize = (size = 812) => (size / 812) * height;
-const HorizontalSize = (size = 375) => (size / 375) * width;
+const HorizontalSize = (size = 375) => {
+  const scaled = (size / 375) * width;
+  return Math.max(size * 0.8, Math.min(scaled, size * 1.2));
+};
 
 export default {
   Radius: VerticalSize(30),

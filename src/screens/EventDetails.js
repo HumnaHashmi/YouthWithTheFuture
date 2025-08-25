@@ -57,7 +57,9 @@ const EventDetails = ({ route }) => {
           </Text>
         </View>
 
-        <Button  text="Reserve Your Spot Now!"  onPress={handleReserved}   />
+        <Button  text="Reserve Your Spot Now!"  onPress={handleReserved}  
+        style={{marginTop:Metrix.VerticalSize(20)}}
+        />
         <ReservedModal visible={modalVisible} onClose={handleCloseModal} />
       </View>
 
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: Metrix.HorizontalSize(20), paddingTop: Metrix.VerticalSize(5) },
   image: {
     width: '90%',
-    height: Metrix.VerticalSize(180),
+    height: Metrix.VerticalSize(220),
     borderRadius: Metrix.LightRadius,
     alignSelf: 'center',
     marginTop: Metrix.VerticalSize(8),
@@ -98,8 +100,9 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontSmall,
     fontFamily:FONTS.GilroyRegular,
     color: COLORS.gray,
-    marginBottom: 15,
-    lineHeight: 18,
+    marginBottom: Metrix.VerticalSize(30),
+    lineHeight: Metrix.VerticalSize(20),
+    
   },
   infoRow: {
     flexDirection: 'row',

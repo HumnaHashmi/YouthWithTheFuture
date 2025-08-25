@@ -43,11 +43,13 @@ const Login = ({ setIsAuthenticated }) => {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
+            {/* Logo */}
             <Image
               source={require('../../Assets/images/logo.png')}
               style={styles.logo}
             />
 
+            {/* Welcome */}
             <Text style={styles.welcomeText}>
               Welcome Back, {'\n'}
               <Text style={styles.highlightText}>Future Leader!</Text>
@@ -55,7 +57,7 @@ const Login = ({ setIsAuthenticated }) => {
 
             {/* Email Field */}
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>Email Address</Text>
+              <Text style={styles.inputLabel}>Email Address</Text>
               <View style={styles.inputWrapper}>
                 <Octicons
                   name="mail"
@@ -69,6 +71,8 @@ const Login = ({ setIsAuthenticated }) => {
                   placeholderTextColor={COLORS.subText}
                   value={values.email}
                   onChangeText={(text) => handleChange('email', text)}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
                 />
               </View>
               {errors.email && <Text style={styles.error}>{errors.email}</Text>}
@@ -77,14 +81,9 @@ const Login = ({ setIsAuthenticated }) => {
             {/* Password Field */}
             <View style={styles.inputContainer}>
               <View style={styles.passwordRow}>
-                <Text style={styles.label}>Password</Text>
-                <TouchableOpacity>
-                  <Text
-                    style={styles.forgot}
-                    onPress={() => navigation.navigate('ForgotPassword')}
-                  >
-                    Forgot Password?
-                  </Text>
+                <Text style={styles.inputLabel}>Password</Text>
+                <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
+                  <Text style={styles.forgot}>Forgot Password?</Text>
                 </TouchableOpacity>
               </View>
               <View style={styles.inputWrapper}>
@@ -101,8 +100,8 @@ const Login = ({ setIsAuthenticated }) => {
                   secureTextEntry={!showPassword}
                   value={values.password}
                   onChangeText={(text) => handleChange('password', text)}
+                  autoCapitalize="none"
                 />
-                {/* 👁️ Toggle */}
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
                   <Octicons
                     name={showPassword ? 'eye' : 'eye-closed'}
@@ -115,12 +114,12 @@ const Login = ({ setIsAuthenticated }) => {
             </View>
 
             {/* Button */}
-            <View style={{ marginBottom: Metrix.VerticalSize(30), marginTop:Metrix.VerticalSize(10) }}>
+            <View style={{ marginBottom: Metrix.VerticalSize(30), marginTop: Metrix.VerticalSize(10) }}>
               <Button text="Log In" onPress={handleSubmit} />
             </View>
           </View>
 
-          {/* Register Link pinned at bottom */}
+          {/* Register Link */}
           <Text style={styles.registerPrompt}>
             Don’t have an account?{'\n'}
             <Text
@@ -138,7 +137,6 @@ const Login = ({ setIsAuthenticated }) => {
 
 export default Login;
 
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -154,46 +152,41 @@ const styles = StyleSheet.create({
   },
   welcomeText: {
     fontSize: Metrix.FontExtraLarge,
-    fontWeight: 'bold',
     fontFamily: FONTS.GilroyBold,
+    fontWeight: '700',
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(24),
   },
-  highlightText: {
-    color: COLORS.primary,
-  },
-  inputContainer: {
-    marginBottom: Metrix.VerticalSize(20),
-  },
-  label: {
-    fontSize: FONTS.FontExtraSmall,
-    color: COLORS.secondaryText,
+  highlightText: { color: COLORS.primary },
+
+  // 👇 Styled same as Register
+  inputContainer: { marginBottom: Metrix.VerticalSize(20) },
+  inputLabel: {
+    fontSize: Metrix.FontExtraSmall,
     fontFamily: FONTS.GilroySemiBold,
     fontWeight: '700',
-    marginBottom: Metrix.VerticalSize(12),
+    color: COLORS.primaryText,
+    marginBottom: Metrix.VerticalSize(8),
+    marginLeft: Metrix.HorizontalSize(9),
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
-    paddingHorizontal: Metrix.HorizontalSize(12),
-    paddingVertical:Metrix.VerticalSize(5),
-    
-    elevation: 1,
+    paddingHorizontal: Metrix.HorizontalSize(20),
+    paddingVertical: Metrix.VerticalSize(9),
+    borderWidth: 1,
+    borderColor: '#E8E8E8',
   },
-  icon: {
-    marginRight: Metrix.HorizontalSize(3),
-    marginLeft:Metrix.HorizontalSize(8)
-  },
+  icon: { marginRight: Metrix.HorizontalSize(8) },
   input: {
     flex: 1,
-    paddingVertical: Metrix.VerticalSize(13),
     fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
-    
   },
+
   error: {
     color: COLORS.error,
     marginTop: Metrix.VerticalSize(4),
@@ -207,27 +200,16 @@ const styles = StyleSheet.create({
     color: COLORS.tertiaryText,
     fontSize: Metrix.FontExtraSmall,
     marginTop: Metrix.VerticalSize(2),
-
-    textDecorationLine:'underline'
+    textDecorationLine: 'underline',
   },
-  container: {
-  flex: 1,
-  paddingHorizontal: Metrix.HorizontalSize(24),
-  paddingTop: Metrix.VerticalSize(60),
-},
 
-content: {
-  flex: 1,         
-  justifyContent: 'flex-start',
-},
-
-registerPrompt: {
-  textAlign: 'center',
-  color: COLORS.tertiaryText,
-  fontSize: Metrix.FontSmall,
-  marginBottom: Metrix.VerticalSize(60), // stays at bottom
-},
-
+  content: { flex: 1, justifyContent: 'flex-start' },
+  registerPrompt: {
+    textAlign: 'center',
+    color: COLORS.tertiaryText,
+    fontSize: Metrix.FontSmall,
+    marginBottom: Metrix.VerticalSize(60),
+  },
   registerLink: {
     color: COLORS.primary,
     fontWeight: '500',

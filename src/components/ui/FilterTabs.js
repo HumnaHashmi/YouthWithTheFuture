@@ -1,21 +1,23 @@
+// FilterTabs.js
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 
-const FilterTabs = ({ options, activeFilter, onFilterChange }) => {
+const FilterTabs = ({ options, activeFilter, onFilterChange, tabSpacing = Metrix.HorizontalSize(0) }) => {
   return (
     <View style={styles.container}>
       <ScrollView 
         horizontal 
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContainer}
+        contentContainerStyle={{ paddingHorizontal: 12 }}
       >
-        {options.map((option) => (
+        {options.map((option, index) => (
           <TouchableOpacity
             key={option.id}
             style={[
               styles.tab,
-              activeFilter === option.id && styles.activeTab
+              activeFilter === option.id && styles.activeTab,
+              { marginRight: index === options.length - 1 ? 0 : tabSpacing } 
             ]}
             onPress={() => onFilterChange(option.id)}
           >
@@ -38,18 +40,11 @@ const styles = StyleSheet.create({
   container: {
     marginBottom: Metrix.VerticalSize(15),
   },
-  scrollContainer: {
-    paddingHorizontal: Metrix.HorizontalSize(10),
-  },
+  
   tab: {
     paddingHorizontal: Metrix.HorizontalSize(12),
     paddingVertical: Metrix.VerticalSize(8),
-    // marginRight: Metrix.HorizontalSize(-20),
     borderRadius: Metrix.Radius,
-    // paddingHorizontal:Metrix.HorizontalSize(20)
-    // backgroundColor: COLORS.lightGray,
-    // borderWidth: 1,
-    // borderColor: COLORS.border,
   },
   activeTab: {
     backgroundColor: COLORS.accent,

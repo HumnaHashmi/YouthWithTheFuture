@@ -121,7 +121,13 @@ const Register = ({ navigation }) => {
               activeOpacity={Metrix.ActiveOpacity}
             >
               <View style={[styles.checkbox, agreedToTerms && styles.checkboxChecked]}>
-                {agreedToTerms && <Ionicons name='checkmark' size={15} />}
+                {agreedToTerms &&
+                  <Ionicons
+                       name="checkmark"
+                        size={15}
+                        color={COLORS.white}
+                        style={styles.checkmarkComplete}
+                         />}
               </View>
               <Text style={styles.termsText}>
                 By continuing, you are confirming that you have read and agree to our{' '}
@@ -186,6 +192,10 @@ const styles = StyleSheet.create({
   eyeIcon: { padding: Metrix.VerticalSize(5) },
   checkboxContainer: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: Metrix.VerticalSize(30), paddingRight: Metrix.HorizontalSize(10) },
   checkbox: { width: Metrix.HorizontalSize(20), height: Metrix.VerticalSize(22), borderRadius: Metrix.HorizontalSize(8), borderWidth: 1, marginRight: Metrix.HorizontalSize(10), alignItems: 'center', justifyContent: 'center', marginTop: Metrix.VerticalSize(2) },
+   checkboxChecked: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
   termsText: { flex: 1, fontSize: Metrix.FontExtraSmall, fontFamily: FONTS.GilroyRegular, color: COLORS.tertiaryText, lineHeight: Metrix.VerticalSize(20) },
   linkText: { color: COLORS.secondaryText, fontFamily: FONTS.GilroySemiBold, fontWeight: '700' },
   loginContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: Metrix.VerticalSize(30) },

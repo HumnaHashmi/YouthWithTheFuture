@@ -46,17 +46,22 @@ const ContactUs = ({ navigation }) => {
     keyboardType = 'default',
     multiline = false,
     numberOfLines = 1,
-    textAlignVertical = 'center'
+    textAlignVertical = 'center',
+    inputStyle
   }) => (
     <View style={styles.inputContainer}>
       {label && <Text style={styles.inputLabel}>{label}</Text>}
-      <View style={[styles.inputWrapper, error && styles.inputError, multiline && styles.multilineWrapper]}>
+     <View style={[
+      styles.inputWrapper, 
+      multiline && styles.messageWrapper, // <-- use custom wrapper for message
+      multiline && styles.multilineWrapper
+    ]}>
         <TextInput
-          style={[styles.input, multiline && styles.multilineInput]}
+          style={[styles.input, multiline && styles.multilineInput,multiline && styles.messageWrapper]}
           placeholder={placeholder}
           placeholderTextColor={COLORS.subText}
-          value={value}
-          onChangeText={onChangeText}
+          // value={value}
+          // onChangeText={onChangeText}
           keyboardType={keyboardType}
           autoCapitalize="none"
           multiline={multiline}
@@ -92,7 +97,7 @@ const ContactUs = ({ navigation }) => {
                 label="First Name"
                 placeholder="Adrian"
                 value={values.firstName}
-                onChangeText={(text) => handleChange('firstName', text)}
+                    onChangeText={(text) => handleChange('firstName', text)}
                 error={errors.firstName}
               />
             </View>
@@ -140,6 +145,7 @@ const ContactUs = ({ navigation }) => {
           <InputField
             label="Message"
             placeholder="Your message here"
+            inputStyle={{ borderRadius: Metrix.LightRadius }} 
             value={values.message}
             onChangeText={(text) => handleChange('message', text)}
             error={errors.message}
@@ -168,7 +174,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Metrix.HorizontalSize(20),
   },
   header: {
-    marginTop: Metrix.VerticalSize(40),
+    marginTop: Metrix.VerticalSize(5),
     marginBottom: Metrix.VerticalSize(40),
   },
   title: {
@@ -209,6 +215,11 @@ const styles = StyleSheet.create({
     paddingVertical: Metrix.VerticalSize(9),
     borderWidth: 1,
     borderColor: '#E8E8E8',
+  },
+   messageWrapper: {
+    borderRadius: Metrix.LightRadius, // smaller radius for message
+    paddingVertical: Metrix.VerticalSize(15),
+    alignItems: 'flex-start',
   },
   multilineWrapper: {
     alignItems: 'flex-start',

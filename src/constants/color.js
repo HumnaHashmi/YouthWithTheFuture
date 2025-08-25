@@ -10,6 +10,7 @@ export default {
   secondaryText: '#363636',
   tertiaryText: '#596171',
   subText: '#C3C7E5',
+  darkGray:'#878787',
   gray: '#3B414E',
   lightGray:'#757575',
   lightistGray:'#F2F2F2',
@@ -18,5 +19,7 @@ export default {
   lightBackground: '#F5F8FE',
   softBlue: '#E0E9FB',
   iconColor:"#999999",
-  iconGrayColor:"#A0A0A0"
+  iconGrayColor:"#A0A0A0",
+  lineColor: 'rgba(0, 0, 0, 0.1)',
+
 };

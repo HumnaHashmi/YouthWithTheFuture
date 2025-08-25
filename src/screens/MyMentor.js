@@ -62,17 +62,18 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontWeight: '700',
-    fontSize: Metrix.FontRegular,
+    fontSize: Metrix.FontLarge,
     marginBottom: Metrix.VerticalSize(10),
     color: COLORS.primaryText,
     textAlign: 'center',
   },
   mentorDescription: {
-    fontSize: Metrix.FontSmall,
+    fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.gray,
     marginBottom: Metrix.VerticalSize(20),
         paddingHorizontal: Metrix.HorizontalSize(20),
+    lineHeight:Metrix.VerticalSize(20),
 
     textAlign: 'center',
   },

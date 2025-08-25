@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
 
     color: COLORS.primaryText,
     textAlign: 'center',
-    marginTop: Metrix.VerticalSize(8),
+    marginTop: Metrix.VerticalSize(15),
     marginBottom: Metrix.VerticalSize(20),
   },
   opportunityPreview: {

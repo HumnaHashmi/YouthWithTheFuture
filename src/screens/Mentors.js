@@ -96,7 +96,7 @@ navigation.navigate('Tabs', { screen: 'Home' });
             />
             
             )}
-            {mentorhipStatus === 'succeed' && (
+            {mentorhipStatus === 'success' && (
   <View style={styles.contactCard}>
     <Text style={styles.sectionTitle}>Contact Details</Text>
 
@@ -135,7 +135,7 @@ navigation.navigate('Tabs', { screen: 'Home' });
     {/* Availability */}
     <View style={styles.row}>
       <Ionicons name="time-outline" size={20} color={COLORS.primary} />
-      <Text style={styles.contactText}>Availability Timings:</Text>
+      <Text style={{  marginLeft: Metrix.HorizontalSize(8)}}>Availability Timings:</Text>
     </View>
 
    <View style={styles.availabilityBox}>
@@ -181,7 +181,6 @@ const styles = StyleSheet.create({
   },
   profileSection: {
     alignItems: 'center',
-    paddingVertical: Metrix.VerticalSize(20),
     position: 'relative',
   },
   profileImage: {
@@ -236,8 +235,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   aboutSection: {
-    padding: Metrix.HorizontalSize(20),
+    paddingVertical: Metrix.HorizontalSize(20),
+    paddingLeft:Metrix.HorizontalSize(15),
     marginBottom: Metrix.VerticalSize(20),
+
   },
   aboutTitle: {
     fontSize: Metrix.FontMedium,
@@ -250,7 +251,6 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.tertiaryText,
     lineHeight: Metrix.VerticalSize(22),
-    paddingRight: Metrix.HorizontalSize(30),
   },
   requestedStatus: {
     flexDirection: 'row',
@@ -295,6 +295,7 @@ padding: Metrix.HorizontalSize(1), // instead of fixed width/height
   padding: Metrix.HorizontalSize(15),
   borderRadius: Metrix.Radius,
   marginTop: Metrix.VerticalSize(-40),
+  marginBottom:Metrix.VerticalSize(40)
 },
 sectionTitle: {
   fontSize: Metrix.FontMedium,

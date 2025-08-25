@@ -19,6 +19,7 @@ import Button from '../components/ui/Button';
 import Gallery from 'react-native-vector-icons/FontAwesome';
 import Camera from 'react-native-vector-icons/Octicons'
 import CloseIcon from 'react-native-vector-icons/AntDesign'
+import Trash from 'react-native-vector-icons/FontAwesome'
 
 const CommunityStories = ({ navigation }) => {
 
@@ -26,6 +27,10 @@ const CommunityStories = ({ navigation }) => {
     const [createPost , setCreatePost]=useState(false)
     const [showImage, setShowImage] = useState(false)
     const [postText, setPostText] = useState("");
+    const [activeMenu, setActiveMenu] = useState(null);
+    const toggleMenu = (postId) => {
+      setActiveMenu(activeMenu === postId ? null : postId);
+    };
 
     const handlePost =()=>{
         setCreatePost(true)
@@ -79,7 +84,8 @@ const CommunityStories = ({ navigation }) => {
           <Text style={styles.userName}>{post.name}</Text>
           <Text style={styles.postTime}>{post.time}</Text>
         </View>
-        <TouchableOpacity style={styles.moreButton}>
+        <TouchableOpacity style={styles.moreButton}         onPress={() => toggleMenu(post.id)}
+>
          <Dots
          name='dots-three-vertical'
          size={20}
@@ -87,7 +93,25 @@ const CommunityStories = ({ navigation }) => {
          />
         </TouchableOpacity>
       </View>
-      
+        {/* Show menu when this post is active */}
+    {activeMenu === post.id && (
+      <View style={styles.dropdownMenu}>
+        {/* <TouchableOpacity onPress={() => alert("Edit Post")}>
+          <Text style={styles.menuItem}>Edit</Text>
+        </TouchableOpacity> */}
+        <Trash 
+        name='trash'
+        color={COLORS.error}
+        size={20}
+        style={styles.trash}
+        />
+        <TouchableOpacity onPress={() => alert("Remove Post")}>
+
+          <Text style={styles.menuItem}>Remove</Text>
+        </TouchableOpacity>
+      </View>
+    )}
+
       {post.text ? (
         <Text style={styles.postText}>{post.text}</Text>
       ) : null}
@@ -381,7 +405,7 @@ postButtonText: {
     color: COLORS.primaryText,
     lineHeight: 22,
     paddingHorizontal: Metrix.HorizontalSize(15),
-    paddingBottom: Metrix.VerticalSize(15),
+    paddingVertical: Metrix.VerticalSize(15),
   },
   postImage: {
     width: '100%',
@@ -430,7 +454,34 @@ postButtonText: {
       fontSize:Metrix.FontRegular,
       fontFamily:FONTS.GilroyBold,
       marginLeft:Metrix.HorizontalSize(10)
-    }
+    },
+    dropdownMenu: {
+  backgroundColor: COLORS.white,
+  position: 'absolute',
+  top: Metrix.VerticalSize(35),
+  right: Metrix.HorizontalSize(35),
+  borderRadius: 8,
+  shadowColor: '#000',
+  shadowOpacity: 0.1,
+  shadowOffset: { width: 0, height: 2 },
+  shadowRadius: 4,
+  elevation: 3,
+  padding: 8,
+  zIndex: 999,
+  flexDirection:'row'
+},
+menuItem: {
+  fontSize: Metrix.FontRegular,
+  fontFamily: FONTS.GilroyRegular,
+  paddingVertical: Metrix.VerticalSize(8),
+  color: COLORS.error,
+  textDecorationLine:'underline',
+    paddingHorizontal:Metrix.HorizontalSize(5)
+
+},
+trash:{
+  marginTop:Metrix.VerticalSize(8),
+}
 });
 
 export default CommunityStories;

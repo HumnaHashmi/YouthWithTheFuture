@@ -5,46 +5,25 @@ import {
   SafeAreaView,
   StyleSheet,
   TextInput,
+  TouchableOpacity,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import GoBack from '../components/ui/GoBack';
+import Octicons from 'react-native-vector-icons/Octicons';
 
 const UpdatePassword = () => {
   const navigation = useNavigation();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleUpdatePassword = () => {
-    // ✅ Directly navigate without validation for now
     navigation.navigate('Login');
   };
-
-  const InputField = ({
-    label,
-    placeholder,
-    value,
-    onChangeText,
-    secureTextEntry = false,
-    keyboardType = 'default'
-  }) => (
-    <View style={styles.inputContainer}>
-      {label && <Text style={styles.inputLabel}>{label}</Text>}
-      <View style={styles.inputWrapper}>
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.subText}
-          value={value}
-          onChangeText={onChangeText}
-          keyboardType={keyboardType}
-          autoCapitalize="none"
-          secureTextEntry={secureTextEntry}
-        />
-      </View>
-    </View>
-  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -61,21 +40,57 @@ const UpdatePassword = () => {
 
         {/* Form */}
         <View style={styles.form}>
-          <InputField
-            label="New Password"
-            placeholder="Enter new password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
+          {/* New Password */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>New Password</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter a new password"
+                placeholderTextColor={COLORS.subText}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeIcon}
+              >
+                <Octicons
+                  name={showPassword ? 'eye' : 'eye-closed'}
+                  size={18}
+                  color={COLORS.subText}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
 
-          <InputField
-            label="Confirm Password"
-            placeholder="Repeat password"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            secureTextEntry
-          />
+          {/* Confirm Password */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Confirm Password</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Repeat password"
+                placeholderTextColor={COLORS.subText}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showConfirmPassword}
+                autoCapitalize="none"
+              />
+              <TouchableOpacity
+                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={styles.eyeIcon}
+              >
+                <Octicons
+                  name={showConfirmPassword ? 'eye' : 'eye-closed'}
+                  size={18}
+                  color={COLORS.subText}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
 
           {/* Update Button */}
           <View style={styles.buttonContainer}>
@@ -104,7 +119,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: Metrix.FontExtraLarge,
     fontFamily: FONTS.GilroyBold,
-    fontWeight:"700",
+    fontWeight: "700",
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(15),
   },
@@ -123,23 +138,28 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroySemiBold,
-        fontWeight:"700",
-
+    fontWeight: "700",
     color: COLORS.primaryText,
     marginBottom: Metrix.VerticalSize(8),
   },
   inputWrapper: {
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
-    paddingHorizontal: Metrix.HorizontalSize(20),
+    paddingHorizontal: Metrix.HorizontalSize(15),
     paddingVertical: Metrix.VerticalSize(10),
     borderWidth: 1,
     borderColor: '#E8E8E8',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   input: {
+    flex: 1,
     fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
+  },
+  eyeIcon: {
+    marginLeft: Metrix.HorizontalSize(10),
   },
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),

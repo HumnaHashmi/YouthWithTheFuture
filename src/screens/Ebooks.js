@@ -103,15 +103,17 @@ const Ebooks = () => {
             contentContainerStyle={styles.freshReadList}
           />
           
-         <View style={{flexDirection:'row' }}>
-           <SectionHeader title="Book Library" showSeeMore={false} />
-          {/* Filter Tabs */}
+       <View style={styles.filterSection}>
+          <SectionHeader title="Book Library" showSeeMore={false} />
           <FilterTabs
             options={filterOptions}
             activeFilter={activeFilter}
             onFilterChange={handleFilterChange}
+           tabSpacing={Metrix.HorizontalSize(15)} // this will create horizontal space between tabs
+
           />
-         </View>
+        </View>
+
         
         </View>
 
@@ -144,6 +146,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+filterSection: {
+  paddingLeft:0,
+  flexDirection:'row',
+},
 
   headerSection: {
     // This section will take only the space it needs

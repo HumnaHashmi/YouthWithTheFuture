@@ -111,9 +111,9 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
     divider: {
-    height: 0.5,
+    borderBottomWidth: 1,
     width:'100%',
-    backgroundColor: COLORS.softBlue,
+    borderBottomColor: COLORS.lineColor,
     paddingHorizontal:"57%"
     // marginVertical: Metrix.VerticalSize(15),
   },

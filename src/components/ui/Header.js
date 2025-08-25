@@ -13,32 +13,7 @@ const Header = () => {
     navigation.navigate('Notifications'); 
   };
  const handleDrawerPress = () => {
-    try {
-      // Method 1: Try opening drawer
-      navigation.dispatch(DrawerActions.openDrawer());
-    } catch (error) {
-      console.log('Drawer not available, trying alternative approaches...');
-      
-      try {
-        // Method 2: Try direct navigation to a drawer screen
-        navigation.navigate('Notifications');
-      } catch (navError) {
-        console.log('Direct navigation also failed:', navError);
-        
-        // Method 3: Try navigating back to root and then to drawer
-        try {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'MainStack' }],
-          });
-          setTimeout(() => {
-            navigation.dispatch(DrawerActions.openDrawer());
-          }, 100);
-        } catch (resetError) {
-          console.log('All methods failed:', resetError);
-        }
-      }
-    }
+        navigation.dispatch(DrawerActions.openDrawer());
   };
 
 

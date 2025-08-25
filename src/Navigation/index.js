@@ -6,7 +6,7 @@ import { COLORS } from '../constants';
 import MainStackNavigator from './MainStackNavigator';
 import DrawerStack from './DrawerNavigation';
 const Navigation = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   return (
     <NavigationContainer>

@@ -15,17 +15,18 @@ import Button from '../components/ui/Button';
 import useForm from '../hooks/useForm';
 import { validateProfile } from '../utils/validators';
 import Header from '../components/ui/Header';
-
+import AntDesign from 'react-native-vector-icons/AntDesign'
 const Profile = ({ navigation }) => {
-  const initialValues = {
-    firstName: 'Adrian',
-    lastName: 'John',
-    email: 'adrian.john@gmail.com',
-    phone: '11-222-333-4444',
-    country: 'United States',
-    city: 'New York City',
-    state: 'New York',
-  };
+const initialValues = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  country: '',
+  city: '',
+  state: '',
+};
+
 
   const handleSubmit = () => {
     // Handle profile form submission
@@ -40,65 +41,82 @@ const Profile = ({ navigation }) => {
     handleSubmit
   );
 
-  const InputField = ({ 
-    label,
-    placeholder, 
-    value, 
-    onChangeText, 
-    error, 
-    keyboardType = 'default',
-    multiline = false,
-    numberOfLines = 1,
-    textAlignVertical = 'center',
-    isDropdown = false
-  }) => (
-    <View style={styles.inputContainer}>
-      {label && <Text style={styles.inputLabel}>{label}</Text>}
-      <View style={[styles.inputWrapper, error && styles.inputError, multiline && styles.multilineWrapper]}>
-        <TextInput
-          style={[styles.input, multiline && styles.multilineInput]}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.subText}
-          value={value}
-          onChangeText={onChangeText}
-          keyboardType={keyboardType}
-          autoCapitalize="none"
-          multiline={multiline}
-          numberOfLines={numberOfLines}
-          textAlignVertical={textAlignVertical}
-          editable={!isDropdown}
-        />
-        {isDropdown && (
-          <TouchableOpacity style={styles.dropdownIcon}>
-            <Text style={styles.dropdownArrow}>▼</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+// Inside Profile.js
+
+const InputField = ({ 
+  label,
+  placeholder, 
+  value, 
+  onChangeText, 
+  error, 
+  keyboardType = 'default',
+  multiline = false,
+  numberOfLines = 1,
+  textAlignVertical = 'center',
+  isDropdown = false
+}) => (
+  <View style={styles.inputContainer}>
+    {label && <Text style={styles.inputLabel}>{label}</Text>}
+    <View style={[
+      styles.inputWrapper, 
+      error && styles.inputError, 
+      multiline && styles.multilineWrapper
+    ]}>
+   <TextInput
+  style={[
+    styles.input,
+    { color: COLORS.primaryText }
+  ]}
+  placeholder={placeholder}
+  placeholderTextColor={COLORS.subText}
+  // value={value}
+  // onChangeText={onChangeText}
+  keyboardType={keyboardType}
+  autoCapitalize="none"
+  multiline={multiline}
+  numberOfLines={numberOfLines}
+  textAlignVertical={textAlignVertical}
+  editable={!isDropdown}
+/>
+
+      {isDropdown && (
+        <TouchableOpacity style={styles.dropdownIcon}>
+          <AntDesign
+          name='down'
+          color={COLORS.gray}
+          />
+        </TouchableOpacity>
+      )}
     </View>
-  );
+    {error && <Text style={styles.errorText}>{error}</Text>}
+  </View>
+);
+
 
   return (
     <SafeAreaView style={styles.container}>
+        <ScrollView 
+              // contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
       <Header />
       
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
+    
         {/* Profile Header */}
+        <View style={{ marginTop: -Metrix.VerticalSize(15) }}>
+
         <View style={styles.profileHeader}>
           <View style={styles.profileImageContainer}>
-            <Image 
-              source={{ uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' }}
-              style={styles.profileImage}
-            />
+          <Image 
+          source={{ uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' }}
+          style={styles.profileImage}
+        />
           </View>
           <Text style={styles.profileName}>Adrian John</Text>
           <Text style={styles.profileEmail}>adrian.john@gmail.com</Text>
         </View>
-
+</View>
         {/* Form */}
         <View style={styles.form}>
           {/* Name Fields Row */}
@@ -191,9 +209,10 @@ const styles = StyleSheet.create({
   },
   profileHeader: {
     alignItems: 'center',
+    marginBottom:Metrix.VerticalSize(20)
   },
   profileImageContainer: {
-    marginBottom: Metrix.VerticalSize(16),
+    marginBottom: Metrix.VerticalSize(10),
   },
   profileImage: {
     width: Metrix.HorizontalSize(80),
@@ -206,7 +225,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyBold,
     fontWeight: '700',
     color: COLORS.primaryText,
-    marginBottom: Metrix.VerticalSize(4),
+    // marginBottom: Metrix.VerticalSize(4),
   },
   profileEmail: {
     fontSize: Metrix.FontMedium,
@@ -215,21 +234,22 @@ const styles = StyleSheet.create({
   },
   form: {
     flex: 1,
-    paddingBottom: Metrix.VerticalSize(30),
+    paddingHorizontal:Metrix.HorizontalSize(20)
   },
   nameRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: Metrix.VerticalSize(10),
+    // marginBottom: Metrix.VerticalSize(10),
   },
   nameField: {
     flex: 0.48,
   },
-  inputContainer: {
-    marginBottom: Metrix.VerticalSize(20),
+    inputContainer: {
+    marginBottom: Metrix.VerticalSize(15),
   },
   inputLabel: {
-    fontSize: Metrix.FontSmall,
+    fontSize: Metrix.FontExtraSmall, 
+    marginLeft:Metrix.HorizontalSize(15),
     fontWeight: '700',
     fontFamily: FONTS.GilroySemiBold,
     color: COLORS.primaryText,
@@ -239,19 +259,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.white,
-    borderRadius: Metrix.Radius || 8,
-    paddingHorizontal: Metrix.HorizontalSize(16),
-    paddingVertical: Metrix.VerticalSize(14),
+    borderRadius: Metrix.Radius,
+    paddingHorizontal: Metrix.HorizontalSize(20),
+    paddingVertical: Metrix.VerticalSize(9),
     borderWidth: 1,
     borderColor: '#E8E8E8',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
   },
   multilineWrapper: {
     alignItems: 'flex-start',
@@ -262,13 +274,19 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: Metrix.FontSmall || 14,
-    fontFamily: FONTS.GilroyRegular,
-    color: COLORS.primaryText,
-    paddingVertical: 0,
+    fontSize: Metrix.FontSmall,
+    // fontFamily: FONTS.GilroyRegular,
+    color:'red',
   },
   multilineInput: {
     minHeight: Metrix.VerticalSize(80),
+  },
+  errorText: {
+    color: COLORS.error,
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyRegular,
+    marginTop: Metrix.VerticalSize(5),
+    marginLeft: Metrix.HorizontalSize(5),
   },
   dropdownIcon: {
     marginLeft: Metrix.HorizontalSize(8),
@@ -277,22 +295,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.subText || '#666666',
   },
-  errorText: {
-    color: COLORS.error,
-    fontSize: Metrix.FontSmall || 12,
-    fontFamily: FONTS.GilroyRegular,
-    marginTop: Metrix.VerticalSize(5),
-    marginLeft: Metrix.HorizontalSize(5),
-  },
+
   buttonContainer: {
-    marginTop: Metrix.VerticalSize(30),
+    marginTop: Metrix.VerticalSize(20),
   },
   changePasswordButton: {
     alignItems: 'center',
-    // marginTop: Metrix.VerticalSize(16),
+    marginTop: Metrix.VerticalSize(-16),
   },
   changePasswordText: {
-    fontSize: Metrix.FontMedium,
+    fontSize: Metrix.FontRegular,
     textDecorationLine:"underline",
     fontFamily: FONTS.GilroySemiBold,
     color: COLORS.primary ,

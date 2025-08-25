@@ -74,7 +74,10 @@ const Opportunities = () => {
   const handleBackToHome = () => {
     setShowSuccessModal(false);
     setSelectedOpportunity(null);
-    navigation.navigate('Tabs', { screen: 'Home' });
+    navigation.navigate('MainStack', {
+      screen: 'Tabs',
+      params: { screen: 'Home' }
+    })
   };
 
 const renderOpportunity = (item) => (
@@ -152,7 +155,8 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyBold,
     fontWeight:'700',
     color: COLORS.primaryText,
-    marginLeft: Metrix.HorizontalSize(10),
+    marginBottom:Metrix.VerticalSize(10)
+    // marginLeft: Metrix.HorizontalSize(10),
   },
   description: {
     fontSize: Metrix.FontSmall,

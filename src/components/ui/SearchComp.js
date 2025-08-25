@@ -1,9 +1,9 @@
 // src/components/ui/SearchComp.js
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { View, TextInput, TouchableOpacity, StyleSheet,Text } from 'react-native';
+import Search from 'react-native-vector-icons/Ionicons';
 import { COLORS, FONTS, Metrix } from '../../constants';
-
+import AntDesign from 'react-native-vector-icons/AntDesign'
 const SearchComp = ({ placeholder = "Search", onSearch, onFilter }) => {
   const [searchText, setSearchText] = useState('');
 
@@ -16,16 +16,41 @@ const SearchComp = ({ placeholder = "Search", onSearch, onFilter }) => {
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
-        <Icon name="search" size={25} color={COLORS.primary} style={styles.searchIcon} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.subText}
-          value={searchText}
-          onChangeText={setSearchText}
-          onSubmitEditing={handleSearch}
-          returnKeyType="search"
-        />
+        <TouchableOpacity onPress={handleSearch}>
+          <Search name="search" size={25} color={COLORS.primary} style={styles.searchIcon} />
+        </TouchableOpacity>
+       <TextInput
+  style={styles.searchInput}
+  placeholder={placeholder}
+  placeholderTextColor={COLORS.subText}
+  value={searchText}
+  onChangeText={setSearchText}
+  onSubmitEditing={handleSearch}
+  returnKeyType="search"
+/>
+
+{searchText.length > 0 && (
+  <TouchableOpacity
+    onPress={() => {
+      setSearchText("");  
+      if (onSearch) {
+        onSearch(""); 
+      }
+    }}
+  >
+ <View style={{flexDirection:'row'}}> 
+     <Text style={styles.clear}>Clear</Text>
+    <AntDesign 
+      name='close'
+      size={18}
+      color={COLORS.secondaryText}
+    />
+  </ View>
+  </TouchableOpacity>
+)}
+
+
+
       </View>
       {/* <TouchableOpacity style={styles.filterButton} onPress={onFilter}>
         <Icon name="options-outline" size={20} color={COLORS.primary} />
@@ -86,4 +111,9 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 5,
   },
+  clear:{
+    textDecorationLine:'underline',
+    fontSize:Metrix.FontRegular,
+    marginHorizontal:Metrix.HorizontalSize(10)
+  }
 });

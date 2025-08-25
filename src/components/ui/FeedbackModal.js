@@ -64,7 +64,7 @@ const FeedbackModal = ({
           <TextInput
             style={styles.textInput}
             placeholder="Write here..."
-            placeholderTextColor={COLORS.softBlue}
+            placeholderTextColor={COLORS.lineColor}
             multiline={true}
             numberOfLines={4}
             value={feedback}
@@ -168,14 +168,15 @@ const styles = StyleSheet.create({
   textInput: {
     borderWidth: 1,
     borderColor: COLORS.softBlue,
-    borderRadius: Metrix.Radius,
+    borderRadius: Metrix.LightRadius,
     padding: Metrix.HorizontalSize(15),
     fontSize: Metrix.FontRegular,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
-    minHeight: Metrix.VerticalSize(100),
-    maxHeight: Metrix.VerticalSize(150),
+    minHeight: Metrix.VerticalSize(135),
+    maxHeight: Metrix.VerticalSize(200),
     marginBottom: Metrix.VerticalSize(20),
+    
     backgroundColor: COLORS.white,
   },
   checkboxContainer: {
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
   },
    divider: {
     height:1,
-    backgroundColor: COLORS.softBlue,
+    backgroundColor: COLORS.lineColor,
       marginHorizontal: -Metrix.HorizontalSize(25), // pull outside padding
     marginBottom: Metrix.VerticalSize(20),
   },

@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   timeText: {
     fontSize: Metrix.FontExtraSmall,
     fontFamily: FONTS.GilroyRegular,
-    color: COLORS.subText,
+    color: COLORS.tertiaryText,
     alignSelf: 'flex-end',
   },
   bottomSpace: {

@@ -1,4 +1,4 @@
-import { View, Text, SafeAreaView, StyleSheet, FlatList, TouchableOpacity,ScrollView } from 'react-native';
+import { View, Text, SafeAreaView, StyleSheet, FlatList, TouchableOpacity,ScrollView,Image } from 'react-native';
 import {React,useState} from 'react';
 import SectionHeader from '../components/ui/SectionHeader';
 import SearchComp from '../components/ui/SearchComp';
@@ -12,9 +12,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import FeedbackModal from '../components/ui/FeedbackModal';
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import Trash from 'react-native-vector-icons/FontAwesome'
-// Import your icon library - adjust based on what you're using
-// import Icon from 'react-native-vector-icons/MaterialIcons'; // or whatever icon library you use
-
+import noResult from '../Assets/images/noResult.png'
 const MyBooks = () => {
   const { books } = useHomeData();
   const [completedBooks, setCompletedBooks] = useState(new Set());
@@ -25,6 +23,28 @@ const MyBooks = () => {
     setSelectedBook(book);
     setShowModal(true);
   };
+
+
+  const [searchQuery, setSearchQuery] = useState("");
+const [filteredBooks, setFilteredBooks] = useState(books);
+
+const handleSearch = (query) => {
+  setSearchQuery(query); // store what user typed
+  if (!query.trim()) {
+    // nothing typed → show all books
+    setFilteredBooks(books);
+    return;
+  }
+  const lower = query.toLowerCase();
+  const results = books.filter(
+    (b) =>
+      b.title.toLowerCase().includes(lower) ||
+      b.author.toLowerCase().includes(lower)
+  );
+  setFilteredBooks(results);
+};
+
+
 
   const confirmMarkComplete = () => {
     if (selectedBook) {
@@ -157,13 +177,25 @@ const renderBookItem = ({ item }) => {
     <SafeAreaView style={styles.container}>
          <ScrollView
               style={styles.scrollView}
-              showsVerticalScrollIndicator={false}
+              showsVerticalScrollIndic ator={false}
               bounces={false}
             >
-      <GoBack />
-      <BookHeader title="My Books" showMyBooks={false} />
-      <SearchComp style={styles.search} />
-      <FlatList
+            <View style={styles.goBack}>
+            <GoBack />
+            </View>
+      <BookHeader sectionTitle="My Books" showButton={false} />
+      <SearchComp style={styles.search} 
+        onSearch={handleSearch}
+/>
+     
+
+      {searchQuery.trim() && filteredBooks.length === 0 ? (
+  <View style={styles.noResultContainer}>
+    <Image source={noResult} style={styles.noResult} />
+    <Text style={styles.noResultText}>No Result Found</Text>
+  </View>
+) : (
+  <FlatList
         data={books}
         renderItem={renderBookItem}
         keyExtractor={(item) => item.id.toString()}
@@ -171,6 +203,7 @@ const renderBookItem = ({ item }) => {
         ItemSeparatorComponent={() => <View style={styles.divider} />}
         contentContainerStyle={styles.listContent}
       />
+)}
 
         <ConfirmationModal
         visible={showModal}
@@ -205,11 +238,16 @@ export default MyBooks;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: Metrix.HorizontalSize(15),
   },
 
   listContent: {
     paddingBottom: Metrix.VerticalSize(20),
+    paddingHorizontal: Metrix.HorizontalSize(15),
+
+  },
+  goBack:{
+    paddingHorizontal: Metrix.HorizontalSize(15),
+
   },
   bookRow: {
     flexDirection: 'row',
@@ -294,9 +332,11 @@ padding: Metrix.HorizontalSize(1), // instead of fixed width/height
     marginRight: Metrix.HorizontalSize(4),
   },
   divider: {
-    height: 0.5,
-    backgroundColor: COLORS.lightGray,
+    // height: 0.5,
+    // backgroundColor: COLORS.lightGray,
     marginVertical: Metrix.VerticalSize(15),
+    borderBottomWidth:1,
+    borderBottomColor:COLORS.lineColor
   },
   verticalDivider: {
   width: 0.5,
@@ -335,5 +375,23 @@ checkmarkCircle: {
 },
 trash:{
   marginRight:Metrix.HorizontalSize(5)
-}
+},
+noResultContainer: {
+  flex: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginTop: Metrix.VerticalSize(50), 
+},
+noResult: {
+  width: 200,
+  height: 200,
+  resizeMode: 'contain',
+  marginBottom: Metrix.VerticalSize(10),
+},
+noResultText: {
+  fontSize: Metrix.FontMedium,
+  fontFamily: FONTS.GilroyBold,
+  color: COLORS.darkGray,
+},
+
 });
