@@ -112,7 +112,7 @@ const formatEventDate = (dateValue) => {
           <GoBack />
         </View>
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No upcoming events</Text>
+          <Text style={styles.emptyText}></Text>
         </View>
       </SafeAreaView>
     );
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     marginVertical: Metrix.VerticalSize(10),
         marginHorizontal: Metrix.HorizontalSize(20),
 
-    borderRadius: Metrix.LightRadius || 15,
+    borderRadius: Metrix.LightRadius,
     overflow: 'hidden',
     elevation: 5,
     shadowColor: '#000',
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     marginLeft: Metrix.HorizontalSize(15),
   },
   timeBox: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: '#03030380',
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderRadius: 8,
@@ -205,12 +205,12 @@ const styles = StyleSheet.create({
     backdropFilter: 'blur(10px)',
   },
   timeValue: {
-    fontSize: 16,
+    fontSize: Metrix.FontExtraTiny,
     fontWeight: 'bold',
     color: COLORS.white || '#FFFFFF',
   },
   timeLabel: {
-    fontSize: 10,
+    fontSize: Metrix.FontExtraTiny,
     color: COLORS.white || '#FFFFFF',
     textTransform: 'capitalize',
   },
@@ -219,13 +219,13 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   eventTitle: {
-    fontSize: Metrix.FontLarge || 20,
+    fontSize: Metrix.FontExtraSmall,
     fontWeight: '700',
     color: COLORS.white || '#FFFFFF',
     marginBottom: 5,
   },
   eventDate: {
-    fontSize: Metrix.FontSmall || 14,
+    fontSize: Metrix.FontTiny,
     color: COLORS.white || '#FFFFFF',
     opacity: 0.9,
   },
@@ -240,9 +240,10 @@ const styles = StyleSheet.create({
     backdropFilter: 'blur(10px)',
   },
   statusText: {
-    fontSize: 12,
-    color: COLORS.white || '#FFFFFF',
+    fontSize: Metrix.FontExtraTiny,
+    color: COLORS.white,
     fontWeight: '600',
+    backgroundColor:'#03030380'
   },
   emptyContainer: {
     flex: 1,

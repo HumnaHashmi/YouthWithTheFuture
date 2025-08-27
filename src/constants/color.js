@@ -15,11 +15,13 @@ export default {
   lightGray:'#757575',
   lightistGray:'#F2F2F2',
   success: '#5BCF13',
+  red:'#D91010',
   error: '#D70004',
   lightBackground: '#F5F8FE',
   softBlue: '#E0E9FB',
   iconColor:"#999999",
   iconGrayColor:"#A0A0A0",
   lineColor: 'rgba(0, 0, 0, 0.1)',
+  closeIcon:'#505050',
 
 };

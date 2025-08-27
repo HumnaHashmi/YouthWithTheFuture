@@ -49,9 +49,9 @@ const HomeScreen = () => {
     );
   }
 
-  const renderBookItem = ({ item }) => (
+  const renderBookItem = ({ item,index }) => (
     <View style={{ width: Metrix.HorizontalSize(120) }}>
-      <BookCard book={item} onPress={() => handleBookPress(item)} />
+      <BookCard book={item} index={index} onPress={() => handleBookPress(item)} />
     </View>
   );
 
@@ -59,8 +59,8 @@ const HomeScreen = () => {
     <EventCard event={item} onPress={() => handleEventPress(item)} />
   );
 
-  const renderFreshReadItem = ({ item }) => (
-    <FreshReadCard item={item} onPress={() => handleReadNowPress(item)} />
+  const renderFreshReadItem = ({ item,index }) => (
+    <FreshReadCard item={item} index={index} onPress={() => handleReadNowPress(item)} />
   );
 
   return (
@@ -83,10 +83,13 @@ const HomeScreen = () => {
         <FlatList
           data={books}
           renderItem={renderBookItem}
-          keyExtractor={(item) => item.id.toString()}
+          keyExtractor={(item,index) => item.id.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
+              contentContainerStyle={{
+                        paddingLeft: Metrix.HorizontalSize(15),
+                        paddingBottom: Metrix.VerticalSize(20)
+                      }}
         />
 
         {/* Fresh Read Section */}
@@ -97,7 +100,7 @@ const HomeScreen = () => {
         <FlatList
           data={freshReads}
           renderItem={renderFreshReadItem}
-          keyExtractor={(item) => item.id.toString()}
+          keyExtractor={(item,index) => item.id.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.freshReadList}
@@ -115,6 +118,7 @@ const HomeScreen = () => {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.horizontalList}
+          
         />
 
         <View style={styles.bottomSpacing} />
@@ -137,6 +141,7 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
+
   horizontalList: {
     paddingHorizontal: Metrix.HorizontalSize(10),
     paddingBottom: Metrix.VerticalSize(10),

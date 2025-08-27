@@ -1,43 +1,39 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, FlatList } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const FilterTabs = ({ options, activeFilter, onFilterChange, tabSpacing = 10 }) => {
+  const renderItem = ({ item, index }) => (
+    <TouchableOpacity
+      key={item.id}
+      style={[
+        styles.tab,
+        activeFilter === item.id && styles.activeTab 
+           ]}
+      onPress={() => onFilterChange(item.id)}
+    >
+      <Text
+        style={[
+          styles.tabText,
+          activeFilter === item.id && styles.activeTabText,
+        ]}
+      >
+        {item.label}
+      </Text>
+    </TouchableOpacity>
+  );
 
-const FilterTabs = ({ options, activeFilter, onFilterChange, tabSpacing = 0 }) => {
   return (
     <View style={styles.container}>
-      <ScrollView
+      <FlatList
         horizontal
+        data={options}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingHorizontal: tabSpacing,
-          // ensure tabs are centered if total width is smaller than screen
-          minWidth: SCREEN_WIDTH,
-          flexDirection: 'row',
-        }}
-      >
-        {options.map((option, index) => (
-          <TouchableOpacity
-            key={option.id}
-            style={[
-              styles.tab,
-              activeFilter === option.id && styles.activeTab,
-              { marginRight: index === options.length - 1 ? 0 : tabSpacing },
-            ]}
-            onPress={() => onFilterChange(option.id)}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeFilter === option.id && styles.activeTabText,
-              ]}
-            >
-              {option.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+        contentContainerStyle={styles.flatListContent}
+      />
+      
     </View>
   );
 };
@@ -46,13 +42,17 @@ const styles = StyleSheet.create({
   container: {
     marginBottom: Metrix.VerticalSize(15),
   },
+  flatListContent: {
+    alignItems: 'center',
+    // paddingHorizontal: Metrix.HorizontalSize(5),
+  },
   tab: {
-    paddingHorizontal: Metrix.HorizontalSize(12),
-    paddingVertical: Metrix.VerticalSize(8),
+    paddingHorizontal: Metrix.HorizontalSize(13),
+    paddingVertical: Metrix.VerticalSize(4),
     borderRadius: Metrix.Radius,
-    minWidth: 30, // ensures small screens still render correctly
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: COLORS.transparent,
   },
   activeTab: {
     backgroundColor: COLORS.accent,

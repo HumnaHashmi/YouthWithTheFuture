@@ -16,6 +16,60 @@ import useForm from '../hooks/useForm';
 import { validateProfile } from '../utils/validators';
 import Header from '../components/ui/Header';
 import AntDesign from 'react-native-vector-icons/AntDesign'
+
+
+const InputField = ({ 
+  label,
+  placeholder, 
+  value, 
+  onChangeText, 
+  error, 
+  keyboardType = 'default',
+  multiline = false,
+  numberOfLines = 1,
+  textAlignVertical = 'center',
+  isDropdown = false,
+  isPhone = false
+}) => (
+  <View style={styles.inputContainer}>
+    {label && <Text style={styles.inputLabel}>{label}</Text>}
+    <View style={[
+      styles.inputWrapper, 
+      error && styles.inputError, 
+      multiline && styles.multilineWrapper
+    ]}>
+      <TextInput
+        style={[
+          styles.input,
+          { color: COLORS.primaryText }
+        ]}
+        placeholder={placeholder}
+        placeholderTextColor={COLORS.subText}
+        value={value}
+        onChangeText={onChangeText}
+        keyboardType={keyboardType}
+        autoCapitalize="none"
+        multiline={multiline}
+        numberOfLines={numberOfLines}
+        textAlignVertical={textAlignVertical}
+        editable={!isDropdown}
+        maxLength={isPhone ? 13 : undefined}
+      />
+
+      {isDropdown && (
+        <TouchableOpacity style={styles.dropdownIcon}>
+          <AntDesign
+            name='down'
+            color={COLORS.gray}
+            size={16}
+          />
+        </TouchableOpacity>
+      )}
+    </View>
+    {error && <Text style={styles.errorText}>{error}</Text>}
+  </View>
+);
+
 const Profile = ({ navigation }) => {
 const initialValues = {
   firstName: '',
@@ -43,54 +97,29 @@ const initialValues = {
 
 // Inside Profile.js
 
-const InputField = ({ 
-  label,
-  placeholder, 
-  value, 
-  onChangeText, 
-  error, 
-  keyboardType = 'default',
-  multiline = false,
-  numberOfLines = 1,
-  textAlignVertical = 'center',
-  isDropdown = false
-}) => (
-  <View style={styles.inputContainer}>
-    {label && <Text style={styles.inputLabel}>{label}</Text>}
-    <View style={[
-      styles.inputWrapper, 
-      error && styles.inputError, 
-      multiline && styles.multilineWrapper
-    ]}>
-   <TextInput
-  style={[
-    styles.input,
-    { color: COLORS.primaryText }
-  ]}
-  placeholder={placeholder}
-  placeholderTextColor={COLORS.subText}
-  // value={value}
-  // onChangeText={onChangeText}
-  keyboardType={keyboardType}
-  autoCapitalize="none"
-  multiline={multiline}
-  numberOfLines={numberOfLines}
-  textAlignVertical={textAlignVertical}
-  editable={!isDropdown}
-/>
 
-      {isDropdown && (
-        <TouchableOpacity style={styles.dropdownIcon}>
-          <AntDesign
-          name='down'
-          color={COLORS.gray}
-          />
-        </TouchableOpacity>
-      )}
-    </View>
-    {error && <Text style={styles.errorText}>{error}</Text>}
-  </View>
-);
+
+  const formatPhoneNumber = (value) => {
+    if (!value) return value;
+
+    // Remove all non-digits
+    const phoneNumber = value.replace(/[^\d]/g, '');
+
+    // Limit to 11 digits (1 + 10 digit US number)
+    const limitedPhoneNumber = phoneNumber.slice(0, 11);
+
+    // Format as xxx-xxx-xxxx
+    if (limitedPhoneNumber.length <= 3) {
+      return limitedPhoneNumber;
+    } else if (limitedPhoneNumber.length <= 6) {
+      return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(3)}`;
+    } else if (limitedPhoneNumber.length <= 10) {
+      return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(3, 6)}-${limitedPhoneNumber.slice(6)}`;
+    } else {
+      // Handle 11 digit numbers (with country code 1)
+      return `${limitedPhoneNumber.slice(0, 1)}-${limitedPhoneNumber.slice(1, 4)}-${limitedPhoneNumber.slice(4, 7)}-${limitedPhoneNumber.slice(7)}`;
+    }
+  };
 
 
   return (
@@ -144,9 +173,9 @@ const InputField = ({
           {/* Phone */}
           <InputField
             label="Phone Number"
-            placeholder="11-222-333-4444"
+            placeholder="111-222-333-4444"
             value={values.phone}
-            onChangeText={(text) => handleChange('phone', text)}
+  onChangeText={(text) => handleChange('phone', formatPhoneNumber(text))} // ✅ Correct
             error={errors.phone}
             keyboardType="phone-pad"
           />
@@ -186,7 +215,7 @@ const InputField = ({
           <View style={styles.buttonContainer}>
             <Button
               text="Save Changes"
-              onPress={submitForm}
+              // onPress={submitForm}
             />
             
             <TouchableOpacity style={styles.changePasswordButton}>

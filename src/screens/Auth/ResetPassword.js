@@ -42,7 +42,7 @@ const ResetPassword = () => {
             <View style={styles.inputWrapper}>
               <TextInput
                 style={styles.input}
-                placeholder="Enter new password"
+                placeholder="Entera new password"
                 placeholderTextColor={COLORS.subText}
                 value={password}
                 onChangeText={setPassword}
@@ -67,7 +67,7 @@ const ResetPassword = () => {
             <View style={styles.inputWrapper}>
               <TextInput
                 style={styles.input}
-                placeholder="Confirm new password"
+                placeholder="Repeat password"
                 placeholderTextColor={COLORS.subText}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
@@ -89,7 +89,7 @@ const ResetPassword = () => {
           {/* Next Button */}
           <View style={styles.buttonContainer}>
             <Button
-              text="Next"
+              text="Update Password"
               onPress={() => navigation.navigate('Login')}
             />
           </View>

@@ -128,7 +128,7 @@ const DrawerContent = ({ navigation }) => {
 
       {/* Header */}
       <View style={styles.header}>
-        <GoBack/>
+<GoBack onPress={() => navigation.closeDrawer()} />
 
         <View style={styles.profileSection}>
           <Image

@@ -38,12 +38,13 @@ const SearchComp = ({ placeholder = "Search", onSearch, onFilter }) => {
       }
     }}
   >
- <View style={{flexDirection:'row'}}> 
+ <View style={{flexDirection:'row', alignItems:'center'}}> 
      <Text style={styles.clear}>Clear</Text>
     <AntDesign 
       name='close'
       size={18}
-      color={COLORS.secondaryText}
+      color={COLORS.closeIcon}
+          style={{ marginLeft: Metrix.HorizontalSize(4) }} 
     />
   </ View>
   </TouchableOpacity>
@@ -114,6 +115,7 @@ const styles = StyleSheet.create({
   clear:{
     textDecorationLine:'underline',
     fontSize:Metrix.FontRegular,
-    marginHorizontal:Metrix.HorizontalSize(10)
+    marginHorizontal:Metrix.HorizontalSize(6),
+    color:COLORS.closeIcon
   }
 });

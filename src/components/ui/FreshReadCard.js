@@ -3,9 +3,9 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from './Button';
 
-const FreshReadCard = ({ item, onPress }) => {
+const FreshReadCard = ({ item, onPress,index }) => {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, index === 0 && { marginLeft: Metrix.HorizontalSize(17) }]}>
       <TouchableOpacity style={[styles.card, { backgroundColor: item.bgColor || COLORS.primary }]} onPress={onPress}>
         {/* Left Text Section */}
         <View style={styles.textContainer}>
@@ -25,8 +25,8 @@ const FreshReadCard = ({ item, onPress }) => {
         <View style={styles.imageContainer}>
           <Image source={item.cover} style={styles.coverImage} resizeMode="contain" />
           
-          <View style={styles.freeTag}>
-            <Text style={styles.freeText}>Free</Text>
+          <View style={styles.priceTag}>
+            <Text style={styles.priceText}>Free</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     marginBottom: Metrix.VerticalSize(25),
-    marginLeft: Metrix.HorizontalSize(20),
+    marginLeft: Metrix.HorizontalSize(10),
   },
   card: {
     flexDirection: 'row',
@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
     paddingTop: Metrix.VerticalSize(10),
     paddingBottom: Metrix.VerticalSize(10),
     paddingLeft: Metrix.HorizontalSize(20),
+    // marginLeft:1,
     alignItems: 'center',
     justifyContent: 'space-between',
     width: Metrix.HorizontalSize(300),
@@ -84,19 +85,19 @@ const styles = StyleSheet.create({
   coverImage: {
     height: '100%',
     width: '100%',
-    borderRadius: Metrix.Radius,
   },
-  freeTag: {
+priceTag: {
     position: 'absolute',
-    top: Metrix.VerticalSize(3),
-    right: Metrix.HorizontalSize(24),
-    backgroundColor:'#03030380',
+    top: Metrix.VerticalSize(5),
+    right: Metrix.HorizontalSize(18),
+    backgroundColor: '#03030380',
     borderRadius: Metrix.Radius,
-    paddingHorizontal: Metrix.HorizontalSize(10),
+    paddingHorizontal: Metrix.HorizontalSize(8),
     paddingVertical: Metrix.VerticalSize(4),
+    zIndex: 1,
   },
-  freeText: {
-    fontSize: Metrix.FontExtraSmall,
+  priceText: {
+    fontSize: Metrix.FontTiny,
     fontFamily: FONTS.GilroyBold,
     color: COLORS.white,
   },

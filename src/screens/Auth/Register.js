@@ -16,11 +16,6 @@ import Button from '../../components/ui/Button';
 import Octicons from 'react-native-vector-icons/Octicons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-const Register = ({ navigation }) => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
-
   const InputField = ({
     label,
     placeholder,
@@ -53,6 +48,12 @@ const Register = ({ navigation }) => {
       </View>
     </View>
   );
+
+const Register = ({ navigation }) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+
 
   return (
     <SafeAreaView style={styles.container}>

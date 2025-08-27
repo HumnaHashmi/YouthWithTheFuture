@@ -30,7 +30,7 @@ const CommonHeader = ({
         };
       case 'mentors':
         return {
-          text: 'My Mentors',
+          text: 'My Mentor',
           route: 'MyMentors',
           icon: 'arrow-forward'
         };

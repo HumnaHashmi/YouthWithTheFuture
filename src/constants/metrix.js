@@ -33,6 +33,7 @@ export default {
   FontLarge: normalize(22),
   FontExtraLarge: normalize(30),
   FontTiny: normalize(10),
+  FontExtraTiny:normalize(8),
   VerticalSize,
   HorizontalSize,
 };

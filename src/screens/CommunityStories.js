@@ -101,7 +101,7 @@ const CommunityStories = ({ navigation }) => {
         </TouchableOpacity> */}
         <Trash 
         name='trash'
-        color={COLORS.error}
+        color={COLORS.red}
         size={20}
         style={styles.trash}
         />
@@ -212,7 +212,7 @@ const CommunityStories = ({ navigation }) => {
                                         style={styles.removeImageButton}
                                         onPress={removeImage}
                                     >
-                                        <CloseIcon name="close" size={15} color={COLORS.white} />
+                                        <CloseIcon name="close" size={12} color={COLORS.white} />
                                     </TouchableOpacity>
                                 </View>
                             )}
@@ -335,7 +335,8 @@ mediaButtonText: {
 },
 
 postButton:{
-    marginLeft:Metrix.HorizontalSize(120)
+    marginLeft:Metrix.HorizontalSize(120),
+    marginTop:Metrix.VerticalSize(20)
 },
 
 postButtonText: {
@@ -385,10 +386,10 @@ postButtonText: {
     fontWeight: '700',
   },
   postTime: {
-    fontSize: Metrix.FontSmall,
+    fontSize: Metrix.FontExtraSmall,
     fontFamily: FONTS.GilroyRegular,
-    color: COLORS.tertiaryText,
-    marginTop: Metrix.VerticalSize(2),
+    color: COLORS.primaryText,
+    // marginTop: Metrix.VerticalSize(2),
   },
   moreButton: {
     padding: Metrix.HorizontalSize(5),
@@ -433,7 +434,7 @@ postButtonText: {
     selectedImage: {
         width: '29%',
         height: Metrix.VerticalSize(100),
-        borderRadius: Metrix.Radius,
+        borderRadius: Metrix.LightRadius,
         resizeMode: 'cover',
 
     },
@@ -442,10 +443,10 @@ postButtonText: {
         position: 'absolute',
         top: Metrix.VerticalSize(0),
         left : Metrix.HorizontalSize(75),
-        backgroundColor: 'rgba(255, 0, 0, 0.8)',
+        backgroundColor: COLORS.red,
         borderRadius: Metrix.LightRadius,
-        width: Metrix.HorizontalSize(20),
-        height: Metrix.VerticalSize(20),
+        width: Metrix.HorizontalSize(21),
+        height: Metrix.VerticalSize(21),
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -468,19 +469,22 @@ postButtonText: {
   elevation: 3,
   padding: 8,
   zIndex: 999,
-  flexDirection:'row'
+  flexDirection:'row',
+    alignItems:'center'
+
 },
 menuItem: {
   fontSize: Metrix.FontRegular,
   fontFamily: FONTS.GilroyRegular,
-  paddingVertical: Metrix.VerticalSize(8),
+  // paddingVertical: Metrix.VerticalSize(8),
   color: COLORS.error,
   textDecorationLine:'underline',
-    paddingHorizontal:Metrix.HorizontalSize(5)
+    paddingHorizontal:Metrix.HorizontalSize(5),
+    paddingVertical:Metrix.VerticalSize(5)
 
 },
 trash:{
-  marginTop:Metrix.VerticalSize(8),
+  // marginTop:Metrix.VerticalSize(8),
 }
 });
 

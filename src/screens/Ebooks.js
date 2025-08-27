@@ -29,8 +29,8 @@ const Ebooks = () => {
       navigation.navigate("MyBooks", { type });
     };
 
-  const renderFreshReadItem = ({ item }) => (
-    <FreshReadCard item={item} onPress={() => handleReadNowPress(item)} />
+  const renderFreshReadItem = ({ item,index }) => (
+    <FreshReadCard item={item} index={index} onPress={() => handleReadNowPress(item)} />
   );
  
   const renderBookItem = ({ item }) => (
@@ -46,7 +46,9 @@ const Ebooks = () => {
     { id: 'All', label: 'All' },
     { id: 'Free', label: 'Free' },
     { id: 'Paid', label: 'Paid' },
-    { id: 'Devotionals', label: 'Devotionals' }
+    { id: 'Devotionals', label: 'Devotionals' },
+
+
   ];
 
   // Filter books based on active filter
@@ -93,25 +95,25 @@ const Ebooks = () => {
             showSeeMore={false}
           />
           
-          {/* Fresh Reads - Horizontal Scroll */}
           <FlatList
             data={freshReads}
             renderItem={renderFreshReadItem}
-            keyExtractor={(item) => item.id.toString()}
+            keyExtractor={(item,index) => item.id.toString()}
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.freshReadList}
           />
           
-       <View style={styles.filterSection}>
-          <SectionHeader title="Book Library" showSeeMore={false} />
-          <FilterTabs
-            options={filterOptions}
-            activeFilter={activeFilter}
-            onFilterChange={handleFilterChange}
-           tabSpacing={Metrix.HorizontalSize(6)} // this will create horizontal space between tabs
-
-          />
+   <View style={styles.filterSection}>
+          <View style={styles.sectionHeaderContainer}>
+            <SectionHeader title="Book Library" showSeeMore={false} />
+          </View>
+          <View style={styles.filterTabsContainer}>
+            <FilterTabs
+              options={filterOptions}
+              activeFilter={activeFilter}
+              onFilterChange={handleFilterChange}
+            />
+          </View>
         </View>
 
         
@@ -146,18 +148,23 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-filterSection: {
-  paddingLeft:0,
-  flexDirection:'row',
-},
-
-  headerSection: {
-    // This section will take only the space it needs
+ sectionHeaderContainer: {
+    flex: 0,
+    minWidth: Metrix.HorizontalSize(100), // Give enough space for the header
   },
-  // freshReadList: {
-  //   paddingLeft: Metrix.HorizontalSize(15),
-  //   paddingBottom: Metrix.VerticalSize(15),
-  // },
+   filterSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // paddingHorizontal: Metrix.HorizontalSize(20),
+    marginBottom: Metrix.VerticalSize(10),
+    justifyContent: 'space-between',
+  },
+  filterTabsContainer: {
+    flex: 1,
+    marginLeft: Metrix.HorizontalSize(13), // Space between header and tabs
+        marginRight: Metrix.HorizontalSize(13), // Space between header and tabs
+
+  },
   booksContainer: {
     flex: 1,    
   },

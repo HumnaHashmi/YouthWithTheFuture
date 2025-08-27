@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     color: COLORS.primaryText || '#1A1A1A',
     marginTop: Metrix.VerticalSize(20),
     marginBottom: Metrix.VerticalSize(15),
-    lineHeight: Metrix.VerticalSize(30),
+    // lineHeight: Metrix.VerticalSize(30),
   },
   description: {
     fontSize: Metrix.FontSmall || 14,

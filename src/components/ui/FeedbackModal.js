@@ -11,6 +11,8 @@ import {
 import { COLORS, Metrix, FONTS } from '../../constants';
 import Button from './Button';
 import Ionicons from 'react-native-vector-icons/Ionicons'
+import Icon from 'react-native-vector-icons/Ionicons';
+
 const FeedbackModal = ({
   visible,
   onClose,
@@ -42,15 +44,19 @@ const FeedbackModal = ({
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           {/* Close button */}
-          <TouchableOpacity 
-            style={styles.closeButton}
-            onPress={handleClose}
-          >
-            <Text style={styles.closeButtonText}>×</Text>
-          </TouchableOpacity>
+  <View style={{
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+      marginBottom: Metrix.VerticalSize(15),
 
-          {/* Header */}
-          <Text style={styles.modalTitle}>Loved the Book? Speak Up!</Text>
+}}>
+  <Text style={styles.modalTitle}>Loved the Book? Speak Up!</Text>
+  <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+    <Icon name="close" size={25} color={COLORS.closeIcon} />
+  </TouchableOpacity>
+</View>
+
           <View style={styles.divider}></View>
           {/* Book info */}
           <Text style={styles.bookInfo}>
@@ -114,18 +120,20 @@ const styles = StyleSheet.create({
     borderRadius: Metrix.LightRadius,
     padding: Metrix.HorizontalSize(25),
     width: Metrix.HorizontalSize(340),
-    maxHeight: '80%',
+    // maxHeight: '80%',
     position: 'relative',
   },
   closeButton: {
-    position: 'absolute',
-    top: Metrix.VerticalSize(20),
-    right: Metrix.HorizontalSize(20),
+    // position: 'absolute',
+    // top: Metrix.VerticalSize(20),
+    // right: Metrix.HorizontalSize(20),
     width: 30,
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 1,
+    marginLeft:Metrix.HorizontalSize(15)
+    
+    // zIndex: 1,
   },
   closeButtonText: {
     fontSize: 28,
@@ -134,12 +142,11 @@ const styles = StyleSheet.create({
     lineHeight: 30,
   },
   modalTitle: {
-    fontSize: Metrix.FontLarge,
+    fontSize: Metrix.FontMedium,
     fontFamily: FONTS.GilroyBold,
     fontWeight: '700',
     color: COLORS.primaryText,
-    marginTop: Metrix.VerticalSize(10),
-    marginBottom: Metrix.VerticalSize(15),
+    // marginTop: Metrix.VerticalSize(10),
     lineHeight: 28,
   },
   bookInfo: {

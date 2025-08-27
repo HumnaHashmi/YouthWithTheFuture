@@ -29,6 +29,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingLeft: Metrix.HorizontalSize(20),
+    // marginRight:Metrix.HorizontalSize(8),
     marginBottom: Metrix.VerticalSize(15),
   },
   title: {

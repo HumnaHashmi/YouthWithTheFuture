@@ -28,7 +28,7 @@ const ReservedModal = ({
         <View style={styles.modalContainer}>
           {/* Close Button */}
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Icon name="close" size={20} color={COLORS.iconColor} />
+            <Icon name="close" size={20} color={COLORS.closeIcon} />
           </TouchableOpacity>
 
           {/* Avatar/Profile Icon */}
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     width: Metrix.HorizontalSize(32),
     height: Metrix.VerticalSize(32),
     borderRadius: Metrix.VerticalSize(16),
-    backgroundColor: COLORS.lightBackground,
+    // backgroundColor: COLORS.lightBackground,
     justifyContent: 'center',
     alignItems: 'center',
   },

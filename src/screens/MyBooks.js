@@ -144,7 +144,7 @@ const renderBookItem = ({ item }) => {
                   style={styles.checkmarkCircle}
                 />
               <Text style={styles.markCompleteText}>
-                Mark As {'\n'} Complete
+                Mark As{'\n'}Complete
               </Text>
             </TouchableOpacity>
 
@@ -214,8 +214,8 @@ const renderBookItem = ({ item }) => {
           selectedBook 
             ? (
               <Text>Are yousure you want to mark {"\n"}
-              <Text style={{color:COLORS.primary}}>"{selectedBook.title}"</Text>
-              as completed?</Text>
+              <Text style={{color:COLORS.primary}}>"{selectedBook.title}"</Text> {""}
+                as completed?</Text>
 
             ):""
         }

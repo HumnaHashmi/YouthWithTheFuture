@@ -6,7 +6,7 @@ import SectionHeader from '../components/ui/SectionHeader'
 import CommonHeader from '../components/ui/CommonHeader'
 import FilterTabs from '../components/ui/FilterTabs'
 import { useHomeData } from '../hooks/useHomeData'
-import { COLORS,Metrix } from '../constants'
+import { COLORS,Metrix,FONTS} from '../constants'
 import { useNavigation } from '@react-navigation/native'
 import EventCard from '../components/ui/EventCard'
 
@@ -16,8 +16,7 @@ const navigation=useNavigation()
     {id:'All',label:"All"},
     {id:"Events",label:"Events"},
     {id:"Workshops",label:"Workshops"},
-    {id:"Conferences",label:"Conferences"}
-  ]
+    {id:"Conferences",label:"Conferences"}]
 
 const {upcomingEvents}= useHomeData()
    const [activeFilter, setActiveFilter] = useState('All');
@@ -41,9 +40,18 @@ const {upcomingEvents}= useHomeData()
       });
     }, [upcomingEvents, activeFilter]);
 
-    const renderEventItem = ({ item }) => (
+  const renderEventItem = ({ item }) => (
+  <View style={{ position: 'relative' }}>
     <EventCard event={item} />
-  );
+  {/* Status Badge */}
+          <View style={styles.statusBadge}>
+            <Text style={styles.statusText}>
+              Workshop
+            </Text>
+          </View>
+  </View>
+);
+
 
     const handleShowEvents = (type) => {
       console.log("Type:", type);
@@ -67,15 +75,18 @@ const {upcomingEvents}= useHomeData()
           />
           <SearchComp />
           
-           <View style={{flexDirection:'row' }}>
-           <SectionHeader title="Upcoming" showSeeMore={false} />
-          {/* Filter Tabs */}
-          <FilterTabs
-            options={filterOptions}
-            activeFilter={activeFilter}
-            onFilterChange={handleFilterChange}
-          />
-         </View>
+            <View style={styles.filterSection}>
+          <View style={styles.sectionHeaderContainer}>
+            <SectionHeader title="Upcoming" showSeeMore={false} />
+          </View>
+          <View style={styles.filterTabsContainer}>
+            <FilterTabs
+              options={filterOptions}
+              activeFilter={activeFilter}
+              onFilterChange={handleFilterChange}
+            />
+          </View>
+        </View>
              <FlatList
                       data={filteredEvents}
                       renderItem={renderEventItem}
@@ -105,6 +116,39 @@ const styles=StyleSheet.create({
    container: {
     flex: 1,
   },
+ statusBadge: {
+    position: 'absolute',
+    top: Metrix.VerticalSize(15),
+    right: Metrix.HorizontalSize(15),
+    backgroundColor:'#03030380',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backdropFilter: 'blur(10px)',
+  },
+  statusText: {
+    fontSize: Metrix.FontExtraTiny,
+    color: COLORS.white,
+    fontWeight: '600',
+  },
+ sectionHeaderContainer: {
+    flex: 0,
+    minWidth: Metrix.HorizontalSize(100), // Give enough space for the header
+  },
+   filterSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // paddingHorizontal: Metrix.HorizontalSize(20),
+    marginBottom: Metrix.VerticalSize(10),
+    justifyContent: 'space-between',
+  },
+  filterTabsContainer: {
+    flex: 1,
+    marginLeft: Metrix.HorizontalSize(13), // Space between header and tabs
+            marginRight: Metrix.HorizontalSize(13), // Space between header and tabs
+
+  },
+
 
 })
 

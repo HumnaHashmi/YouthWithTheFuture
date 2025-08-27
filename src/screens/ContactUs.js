@@ -14,6 +14,46 @@ import Button from '../components/ui/Button';
 import useForm from '../hooks/useForm';
 import { validateContactUs } from '../utils/validators';
 import GoBack from '../components/ui/GoBack';
+
+  const InputField = ({ 
+    label,
+    placeholder, 
+    value, 
+    onChangeText, 
+    error, 
+    keyboardType = 'default',
+    multiline = false,
+    numberOfLines = 1,
+    textAlignVertical = 'center',
+    inputStyle,
+  isPhone = false
+  }) => (
+    <View style={styles.inputContainer}>
+      {label && <Text style={styles.inputLabel}>{label}</Text>}
+     <View style={[
+      styles.inputWrapper, 
+      multiline && styles.messageWrapper,
+      multiline && styles.multilineWrapper
+    ]}>
+        <TextInput
+          style={[styles.input, multiline && styles.multilineInput]}
+          placeholder={placeholder}
+          placeholderTextColor={COLORS.subText}
+          value={value}
+          onChangeText={onChangeText}
+          keyboardType={keyboardType}
+          autoCapitalize="none"
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          textAlignVertical={textAlignVertical}
+                  maxLength={isPhone ? 13 : undefined}
+
+        />
+      </View>
+      {error && <Text style={styles.errorText}>{error}</Text>}
+    </View>
+  );
+
 const ContactUs = ({ navigation }) => {
   const initialValues = {
     firstName: '',
@@ -37,41 +77,27 @@ const ContactUs = ({ navigation }) => {
     handleSubmit
   );
 
-  const InputField = ({ 
-    label,
-    placeholder, 
-    value, 
-    onChangeText, 
-    error, 
-    keyboardType = 'default',
-    multiline = false,
-    numberOfLines = 1,
-    textAlignVertical = 'center',
-    inputStyle
-  }) => (
-    <View style={styles.inputContainer}>
-      {label && <Text style={styles.inputLabel}>{label}</Text>}
-     <View style={[
-      styles.inputWrapper, 
-      multiline && styles.messageWrapper, // <-- use custom wrapper for message
-      multiline && styles.multilineWrapper
-    ]}>
-        <TextInput
-          style={[styles.input, multiline && styles.multilineInput,multiline && styles.messageWrapper]}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.subText}
-          // value={value}
-          // onChangeText={onChangeText}
-          keyboardType={keyboardType}
-          autoCapitalize="none"
-          multiline={multiline}
-          numberOfLines={numberOfLines}
-          textAlignVertical={textAlignVertical}
-        />
-      </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
-    </View>
-  );
+  const formatPhoneNumber = (value) => {
+    if (!value) return value;
+
+    // Remove all non-digits
+    const phoneNumber = value.replace(/[^\d]/g, '');
+
+    // Limit to 11 digits (1 + 10 digit US number)
+    const limitedPhoneNumber = phoneNumber.slice(0, 11);
+
+    // Format as xxx-xxx-xxxx
+    if (limitedPhoneNumber.length <= 3) {
+      return limitedPhoneNumber;
+    } else if (limitedPhoneNumber.length <= 6) {
+      return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(3)}`;
+    } else if (limitedPhoneNumber.length <= 10) {
+      return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(3, 6)}-${limitedPhoneNumber.slice(6)}`;
+    } else {
+      // Handle 11 digit numbers (with country code 1)
+      return `${limitedPhoneNumber.slice(0, 1)}-${limitedPhoneNumber.slice(1, 4)}-${limitedPhoneNumber.slice(4, 7)}-${limitedPhoneNumber.slice(7)}`;
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -127,7 +153,7 @@ const ContactUs = ({ navigation }) => {
             label="Phone Number"
             placeholder="111-222-333-4444"
             value={values.phone}
-            onChangeText={(text) => handleChange('phone', text)}
+  onChangeText={(text) => handleChange('phone', formatPhoneNumber(text))} // ✅ Correct
             error={errors.phone}
             keyboardType="phone-pad"
           />
@@ -218,12 +244,12 @@ const styles = StyleSheet.create({
   },
    messageWrapper: {
     borderRadius: Metrix.LightRadius, // smaller radius for message
-    paddingVertical: Metrix.VerticalSize(15),
+    // paddingVertical: Metrix.VerticalSize(15),
     alignItems: 'flex-start',
   },
   multilineWrapper: {
     alignItems: 'flex-start',
-    paddingVertical: Metrix.VerticalSize(15),
+    // paddingVertical: Metrix.VerticalSize(15),
   },
   inputError: {
     borderColor: COLORS.error,
@@ -236,6 +262,7 @@ const styles = StyleSheet.create({
   },
   multilineInput: {
     minHeight: Metrix.VerticalSize(80),
+
   },
   errorText: {
     color: COLORS.error,

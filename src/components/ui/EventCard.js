@@ -49,13 +49,13 @@ const styles = StyleSheet.create({
     marginBottom: Metrix.VerticalSize(10),
   },
   title: {
-    fontSize: Metrix.FontSmall,
+    fontSize: Metrix.FontExtraSmall,
     fontFamily: FONTS.GilroyBold,
     color: COLORS.white,
     marginBottom: Metrix.VerticalSize(2),
   },
   date: {
-    fontSize: Metrix.FontExtraSmall,
+    fontSize: Metrix.FontTiny,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.white,
     opacity: 0.8,
