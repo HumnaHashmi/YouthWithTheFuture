@@ -1,15 +1,27 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, FlatList } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 
 const FilterTabs = ({ options, activeFilter, onFilterChange, tabSpacing = 10 }) => {
-  const renderItem = ({ item, index }) => (
+  const flatListRef = useRef(null);
+
+  useEffect(() => {
+    const index = options.findIndex((item) => item.id === activeFilter);
+    if (index !== -1 && flatListRef.current) {
+      flatListRef.current.scrollToIndex({
+        index,
+        animated: true,
+        viewPosition: 0.5, // keeps active tab centered
+      });
+    }
+  }, [activeFilter, options]);
+
+  const renderItem = ({ item }) => (
     <TouchableOpacity
-      key={item.id}
       style={[
         styles.tab,
-        activeFilter === item.id && styles.activeTab 
-           ]}
+        activeFilter === item.id && styles.activeTab,
+      ]}
       onPress={() => onFilterChange(item.id)}
     >
       <Text
@@ -26,14 +38,19 @@ const FilterTabs = ({ options, activeFilter, onFilterChange, tabSpacing = 10 }) 
   return (
     <View style={styles.container}>
       <FlatList
+        ref={flatListRef}
         horizontal
         data={options}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.flatListContent}
+        getItemLayout={(data, index) => ({
+          length: Metrix.HorizontalSize(60), // estimated tab width
+          offset: Metrix.HorizontalSize(60) * index,
+          index,
+        })}
       />
-      
     </View>
   );
 };
@@ -44,7 +61,6 @@ const styles = StyleSheet.create({
   },
   flatListContent: {
     alignItems: 'center',
-    // paddingHorizontal: Metrix.HorizontalSize(5),
   },
   tab: {
     paddingHorizontal: Metrix.HorizontalSize(13),
@@ -52,6 +68,7 @@ const styles = StyleSheet.create({
     borderRadius: Metrix.Radius,
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 10,
     backgroundColor: COLORS.transparent,
   },
   activeTab: {
