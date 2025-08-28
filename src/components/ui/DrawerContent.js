@@ -1,13 +1,13 @@
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  SafeAreaView, 
-  TouchableOpacity, 
-  ScrollView, 
+import {
+  View,
+  Text,
+  StyleSheet,
+  SafeAreaView,
+  TouchableOpacity,
+  ScrollView,
   StatusBar,
-  Image
+  Image,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -15,108 +15,138 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Feather from 'react-native-vector-icons/Feather';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Button from './Button';
 import GoBack from './GoBack';
 
-const DrawerContent = ({ navigation }) => {
+const DrawerContent = ({
+  navigation,
+  setIsAuthenticated = { setIsAuthenticated },
+}) => {
   const menuItems = [
-    { 
-      id: 1, 
-      title: 'Home', 
+    {
+      id: 1,
+      title: 'Home',
       iconType: 'Ionicons',
       icon: 'home-outline',
-      onPress: () => navigation.navigate('MainStack', {screen: 'Tabs',params: { screen: 'Home' }})
+      onPress: () =>
+        navigation.navigate('MainStack', {
+          screen: 'Tabs',
+          params: { screen: 'Home' },
+        }),
     },
-    { 
-      id: 2, 
-      title: 'Community Stories', 
+    {
+      id: 2,
+      title: 'Community Stories',
       iconType: 'FontAwesome',
-      icon: 'quote-right', 
-      onPress: () => navigation.navigate('CommunityStories') 
+      icon: 'quote-right',
+      onPress: () => navigation.navigate('CommunityStories'),
     },
-    { 
-      id: 3, 
-      title: 'Opportunities', 
+    {
+      id: 3,
+      title: 'Opportunities',
       iconType: 'Feather',
-      icon: 'star', 
-      onPress: () => navigation.navigate('Opportunities') 
+      icon: 'star',
+      onPress: () => navigation.navigate('Opportunities'),
     },
-    { 
-      id: 4, 
-      title: 'My Mentors', 
+    {
+      id: 4,
+      title: 'My Mentors',
       iconType: 'FontAwesome',
-      icon: 'user-o', 
-      onPress: () => navigation.navigate('MyMentor') 
+      icon: 'user-o',
+      onPress: () => navigation.navigate('MyMentor'),
     },
-   { 
-  id: 5, 
-  title: 'Donate', 
-  iconType: 'MaterialIcons',
-  icon: 'attach-money', 
-  onPress: () => navigation.navigate('Donate') 
-},
-    { 
-      id: 6, 
-      title: 'Terms & Conditions', 
+    {
+      id: 5,
+      title: 'Donate',
+      iconType: 'MaterialIcons',
+      icon: 'attach-money',
+      onPress: () => navigation.navigate('Donate'),
+    },
+    {
+      id: 6,
+      title: 'Terms & Conditions',
       iconType: 'MaterialCommunityIcons', // ✅ Changed
       icon: 'file-document-multiple-outline', // ✅ This icon exists here
-      onPress: () => navigation.navigate('TermsAndCondition') 
+      onPress: () => navigation.navigate('TermsAndCondition'),
     },
-    { 
-      id: 7, 
-      title: 'Privacy Policy', 
+    {
+      id: 7,
+      title: 'Privacy Policy',
       iconType: 'Ionicons',
-      icon: 'document-text-outline', 
-      onPress: () => navigation.navigate('PrivacyPolicy') 
+      icon: 'document-text-outline',
+      onPress: () => navigation.navigate('PrivacyPolicy'),
     },
-    { 
-      id: 8, 
-      title: 'Contact Us', 
+    {
+      id: 8,
+      title: 'Contact Us',
       iconType: 'MaterialIcons',
-      icon: 'contacts', 
-      onPress: () => navigation.navigate('ContactUs') 
-    }
+      icon: 'contacts',
+      onPress: () => navigation.navigate('ContactUs'),
+    },
   ];
 
   const handleLogout = () => {
-    console.log('Logout pressed');
+    setIsAuthenticated(false);
+    navigation.navigate('Login');
   };
 
   // Function to render different icon types
-  const renderIcon = (item) => {
+  const renderIcon = item => {
     const iconSize = Metrix.HorizontalSize(20);
-    
+
     switch (item.iconType) {
       case 'Ionicons':
         return <Icon name={item.icon} size={iconSize} color={COLORS.primary} />;
       case 'AntDesign':
-        return <AntDesign name={item.icon} size={iconSize} color={COLORS.primary} />;
+        return (
+          <AntDesign name={item.icon} size={iconSize} color={COLORS.primary} />
+        );
       case 'MaterialIcons':
-        return <MaterialIcons name={item.icon} size={iconSize} color={COLORS.primary} />;
+        return (
+          <MaterialIcons
+            name={item.icon}
+            size={iconSize}
+            color={COLORS.primary}
+          />
+        );
       case 'FontAwesome':
-        return <FontAwesome name={item.icon} size={iconSize} color={COLORS.primary} />;
+        return (
+          <FontAwesome
+            name={item.icon}
+            size={iconSize}
+            color={COLORS.primary}
+          />
+        );
       case 'Feather':
-        return <Feather name={item.icon} size={iconSize} color={COLORS.primary} />;
+        return (
+          <Feather name={item.icon} size={iconSize} color={COLORS.primary} />
+        );
       case 'MaterialCommunityIcons': // ✅ Corrected
-        return <MaterialCommunityIcons name={item.icon} size={iconSize} color={COLORS.primary} />;
- 
+        return (
+          <MaterialCommunityIcons
+            name={item.icon}
+            size={iconSize}
+            color={COLORS.primary}
+          />
+        );
+
       default:
-        return <Icon name="help-outline" size={iconSize} color={COLORS.primary} />;
+        return (
+          <Icon name="help-outline" size={iconSize} color={COLORS.primary} />
+        );
     }
   };
 
-  const renderMenuItem = (item) => (
-    <TouchableOpacity 
+  const renderMenuItem = item => (
+    <TouchableOpacity
       key={item.id}
       style={styles.menuItem}
       onPress={item.onPress}
       activeOpacity={0.7}
     >
       <View style={styles.menuItemLeft}>
-        <View style={styles.iconContainer}>
-          {renderIcon(item)}
-        </View>
+        <View style={styles.iconContainer}>{renderIcon(item)}</View>
         <Text style={styles.menuItemText}>{item.title}</Text>
       </View>
     </TouchableOpacity>
@@ -128,16 +158,16 @@ const DrawerContent = ({ navigation }) => {
 
       {/* Header */}
       <View style={styles.header}>
-<GoBack onPress={() => navigation.closeDrawer()} />
+        <GoBack onPress={() => navigation.closeDrawer()} />
 
         <View style={styles.profileSection}>
           <Image
             source={{
-              uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80'
+              uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
             }}
             style={styles.profileImage}
             resizeMode="cover"
-            onError={(e) => console.log("IMAGE ERROR", e.nativeEvent.error)}
+            onError={e => console.log('IMAGE ERROR', e.nativeEvent.error)}
           />
 
           <View style={styles.user}>
@@ -148,18 +178,19 @@ const DrawerContent = ({ navigation }) => {
       </View>
 
       {/* Menu */}
-      <ScrollView style={styles.menuContainer} showsVerticalScrollIndicator={false}>
-        <View style={styles.menuList}>
-          {menuItems.map(renderMenuItem)}
-        </View>
+      <ScrollView
+        style={styles.menuContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.menuList}>{menuItems.map(renderMenuItem)}</View>
 
         {/* Logout Button */}
-        <Button 
-          text="Log Out!" 
-          onPress={handleLogout} 
+        <Button
+          text="Log Out!"
+          onPress={handleLogout}
           style={styles.logoutButton}
         />
-        
+
         <View style={styles.imageContainer}>
           <Image
             source={require('../../Assets/images/circle.png')}
@@ -182,13 +213,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Metrix.HorizontalSize(20),
     alignItems: 'flex-start',
   },
-  user: {  
+  user: {
     marginLeft: Metrix.HorizontalSize(10),
-    marginTop: Metrix.VerticalSize(15)
+    marginTop: Metrix.VerticalSize(15),
   },
   profileSection: {
     alignItems: 'flex-start',
-    flexDirection: 'row'
+    flexDirection: 'row',
   },
   profileImage: {
     width: Metrix.HorizontalSize(60),
@@ -212,7 +243,7 @@ const styles = StyleSheet.create({
   menuContainer: {
     flex: 1,
     paddingHorizontal: Metrix.HorizontalSize(20),
-    backgroundColor: COLORS.lightBackground
+    backgroundColor: COLORS.lightBackground,
   },
   menuList: {
     // paddingVertical: Metrix.VerticalSize(10),
@@ -252,7 +283,7 @@ const styles = StyleSheet.create({
     left: 34,
     width: Metrix.HorizontalSize(400),
     height: Metrix.HorizontalSize(250),
-    marginTop: Metrix.VerticalSize(-15)
+    marginTop: Metrix.VerticalSize(-15),
   },
 });
 

@@ -13,7 +13,7 @@ import PrivacyPolicy from '../screens/PrivacyPolicy';
 import DrawerContent from '../components/ui/DrawerContent';
 const Drawer = createDrawerNavigator();
 
-export default function DrawerStack() {
+export default function DrawerStack( {setIsAuthenticated}) {
   return (
     <Drawer.Navigator 
       initialRouteName="MainStack" 
@@ -22,7 +22,7 @@ export default function DrawerStack() {
         drawerType: "front",  
         // overlayColor: "transparent", 
       }}
-       drawerContent={(props=><DrawerContent {...props} />)}
+       drawerContent={(props=><DrawerContent {...props}  setIsAuthenticated={setIsAuthenticated} />)}
     >
       {/* Main stack that includes tabs and other screens */}
       <Drawer.Screen name="MainStack" component={MainStackNavigator} />

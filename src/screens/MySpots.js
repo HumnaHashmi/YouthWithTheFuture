@@ -229,11 +229,11 @@ const styles = StyleSheet.create({
     color: COLORS.white || '#FFFFFF',
     opacity: 0.9,
   },
-  statusBadge: {
+ statusBadge: {
     position: 'absolute',
     top: Metrix.VerticalSize(15),
     right: Metrix.HorizontalSize(15),
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor:'#03030380',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
@@ -243,7 +243,6 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontExtraTiny,
     color: COLORS.white,
     fontWeight: '600',
-    backgroundColor:'#03030380'
   },
   emptyContainer: {
     flex: 1,

@@ -9,7 +9,7 @@ import ResetPassword from '../screens/Auth/ResetPassword';
 const Stack = createNativeStackNavigator();
 
 const AuthNavigator = ({setIsAuthenticated}) => (
-  <Stack.Navigator screenOptions={{ headerShown: false }}>
+  <Stack.Navigator initialRouteName='Login' screenOptions={{ headerShown: false }}>
     <Stack.Screen name="Onboarding" component={OnboardingScreen} />
     <Stack.Screen name="Login">
   {(props) => <Login {...props} setIsAuthenticated={setIsAuthenticated} />}

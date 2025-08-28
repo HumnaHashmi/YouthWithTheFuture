@@ -24,6 +24,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
     onTogglePassword,
     showPassword: isPasswordVisible,
     keyboardType = 'default',
+    onChangeText,
+    value
   }) => (
     <View style={styles.inputContainer}>
       {label && <Text style={styles.inputLabel}>{label}</Text>}
@@ -35,6 +37,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
           secureTextEntry={secureTextEntry && !isPasswordVisible}
           keyboardType={keyboardType}
           autoCapitalize="none"
+          onChangeText={onChangeText}
+          value={value}
+
         />
         {showPasswordToggle && (
           <TouchableOpacity onPress={onTogglePassword} style={styles.eyeIcon}>
@@ -53,7 +58,18 @@ const Register = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [phone, setPhone] = useState("");
 
+  const formatPhoneNumber = (value) => {
+    if (!value) return value;
+    const phoneNumber = value.replace(/[^\d]/g, ''); // only digits
+    const limited = phoneNumber.slice(0, 11);
+
+    if (limited.length <= 3) return limited;
+    if (limited.length <= 6) return `${limited.slice(0, 3)}-${limited.slice(3)}`;
+    if (limited.length <= 10) return `${limited.slice(0, 3)}-${limited.slice(3, 6)}-${limited.slice(6)}`;
+    return `${limited.slice(0, 1)}-${limited.slice(1, 4)}-${limited.slice(4, 7)}-${limited.slice(7)}`;
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -91,12 +107,13 @@ const Register = ({ navigation }) => {
               keyboardType="email-address"
             />
 
-            <InputField
+               <InputField
               label="Phone Number"
               placeholder="Enter your phone number"
               keyboardType="phone-pad"
+              value={phone}
+              onChangeText={(text) => setPhone(formatPhoneNumber(text))} // ✅ formatting applied
             />
-
             <InputField
               label="Password"
               placeholder="Enter your password"

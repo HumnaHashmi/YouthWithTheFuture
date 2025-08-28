@@ -28,7 +28,7 @@ const MyMentor = () => {
         </View>
         <Button
           text="Find a Mentor"
-          onPress={() => navigation.navigate('Tabs',{scren:'Mentorship'})} // Go to mentor list
+          onPress={() => navigation.navigate('Tabs',{screen:'Mentorship'})} // Go to mentor list
           style={styles.mentorButton}
         />
       </SafeAreaView>
