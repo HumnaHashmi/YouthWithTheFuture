@@ -42,7 +42,7 @@ const ResetPassword = () => {
             <View style={styles.inputWrapper}>
               <TextInput
                 style={styles.input}
-                placeholder="Entera new password"
+                placeholder="Enter a new password"
                 placeholderTextColor={COLORS.subText}
                 value={password}
                 onChangeText={setPassword}

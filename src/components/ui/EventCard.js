@@ -46,7 +46,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Metrix.HorizontalSize(10),
     borderRadius: Metrix.LightRadius,
     justifyContent: 'flex-end', // align text to the bottom
-    marginBottom: Metrix.VerticalSize(10),
   },
   title: {
     fontSize: Metrix.FontExtraSmall,
@@ -59,6 +58,8 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.white,
     opacity: 0.8,
+    marginBottom: Metrix.VerticalSize(10),
+
   },
 });
 

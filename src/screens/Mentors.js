@@ -48,7 +48,7 @@ navigation.navigate('Tabs', { screen: 'Home' });
           <View style={styles.horizontalDivider} />
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>12 August 2025</Text>
+              <Text style={styles.statNumber}>August 12, 2025</Text>
               <Text style={styles.statLabel}>Registration Date</Text>
             </View>
             

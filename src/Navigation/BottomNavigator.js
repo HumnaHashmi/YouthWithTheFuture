@@ -10,7 +10,7 @@ import Profile from '../screens/Profile';
 
 import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
-import Entypo from 'react-native-vector-icons/Entypo';
+import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 
 import { COLORS, FONTS, Metrix } from "../constants";
 
@@ -52,7 +52,7 @@ export default function BottomNavigator() {
         component={HomeScreen}
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon IconComponent={Entypo} iconName="home" focused={focused} />
+            <TabIcon IconComponent={Feather} iconName="home" focused={focused} />
           ),
           tabBarLabel: ({ focused }) => (
             <Text
@@ -112,7 +112,7 @@ export default function BottomNavigator() {
         component={Mentorship}
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon IconComponent={FontAwesome6} iconName="trophy" focused={focused} />
+            <TabIcon IconComponent={SimpleLineIcons} iconName="trophy" focused={focused} />
           ),
           tabBarLabel: ({ focused }) => (
             <Text
