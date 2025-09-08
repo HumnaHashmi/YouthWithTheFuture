@@ -8,6 +8,7 @@ import {
 import Navigation from './src/Navigation';
 import { COLORS } from './src/constants';
 import CustomSplashScreen from './src/components/ui/CustomSplashScreen';
+import Toast from 'react-native-toast-message';
 const App = () => {
  const [showSplash, setShowSplash] = useState(true);
 
@@ -26,6 +27,7 @@ const App = () => {
         barStyle="light-content"      
       />
       <Navigation />
+       <Toast />
     </View>
   );
 };

@@ -21,6 +21,7 @@ import Camera from 'react-native-vector-icons/Octicons'
 import CloseIcon from 'react-native-vector-icons/AntDesign'
 import Trash from 'react-native-vector-icons/FontAwesome'
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Toast from 'react-native-toast-message';
 
 const CommunityStories = ({ navigation }) => {
 
@@ -44,7 +45,7 @@ const CommunityStories = ({ navigation }) => {
         setShowImage(false)
     }
 
-  const posts = [
+  const [posts, setPosts] = useState([
     {
       id: 1,
       name: 'Adrian John',
@@ -53,6 +54,7 @@ const CommunityStories = ({ navigation }) => {
       image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
       avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
       likes: 5,
+      liked: false,
     },
     {
       id: 2,
@@ -62,8 +64,8 @@ const CommunityStories = ({ navigation }) => {
       image: null,
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
     image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
-
       likes: 0,
+      liked: false,
     },
      {
       id: 3,
@@ -73,10 +75,25 @@ const CommunityStories = ({ navigation }) => {
       image: null,
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
     image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
-
+      liked: false,
       likes: 0,
     },
-  ];
+  ]);
+
+const toggleLike = (postId) => {
+  setPosts((prevPosts) =>
+    prevPosts.map((post) =>
+      post.id === postId
+        ? {
+            ...post,
+            liked: !post.liked,
+            likes: post.liked ? post.likes - 1 : post.likes + 1,
+          }
+        : post
+    )
+  );
+};
+
 
   const PostCard = ({ post }) => (
     <View style={styles.postCard}>
@@ -107,7 +124,11 @@ const CommunityStories = ({ navigation }) => {
         size={20}
         style={styles.trash}
         />
-        <TouchableOpacity onPress={() => alert("Remove Post")}>
+        <TouchableOpacity onPress={() =>  Toast.show({
+        // type: 'success', // 'error' | 'info' | 'success'
+        text1: 'Removed',
+        text2: 'This post was removed successfully',
+      })}>
 
           <Text style={styles.menuItem}>Remove</Text>
         </TouchableOpacity>
@@ -122,16 +143,17 @@ const CommunityStories = ({ navigation }) => {
         <Image source={{ uri: post.image }} style={styles.postImage} />
       ) : null}
       
-      <View style={styles.likesSection}>
-      <TouchableOpacity onPress={()=> setLike(!like)}>
-      <AntDesign
-    name={like ? "like1" : "like2"} 
-    size={23}
-    color={like ? COLORS.error : COLORS.gray}
-  />
-      </TouchableOpacity>
+    <View style={styles.likesSection}>
+  <TouchableOpacity onPress={() => toggleLike(post.id)}>
+    <AntDesign
+      name={post.liked ? "like1" : "like2"}
+      size={23}
+      color={post.liked ? COLORS.error : COLORS.likeColor}
+    />
+  </TouchableOpacity>
   <Text style={styles.likeCount}>{post.likes}</Text>
 </View>
+
 
     </View>
   );
@@ -427,7 +449,8 @@ postButtonText: {
   likeCount: {
     fontSize: Metrix.FontExtraSmall,
     fontFamily: FONTS.GilroyRegular,
-    color: COLORS.tertiaryText,
+    paddingLeft: Metrix.HorizontalSize(5),
+    color: COLORS.likeColor,
     marginTop:Metrix.VerticalSize(4)
   },
     selectedImageContainer: {

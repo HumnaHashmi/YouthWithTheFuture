@@ -17,6 +17,7 @@ import { validateProfile } from '../utils/validators';
 import Header from '../components/ui/Header';
 import AntDesign from 'react-native-vector-icons/AntDesign'
 import { Dropdown } from 'react-native-element-dropdown';
+import Toast from 'react-native-toast-message';
 
 const InputField = ({ 
   label,
@@ -90,10 +91,12 @@ const initialValues = {
 const countryData=['United States','Canada','UK','India','Australia'].map(item=>({label:item,value:item}))
 
   const handleSubmit = () => {
-    // Handle profile form submission
-    Alert.alert('Success', 'Your profile has been updated successfully!', [
-      { text: 'OK', onPress: () => navigation?.goBack() }
-    ]);
+    // Ha+ndle profile form submission
+   Toast.show({
+      type: 'success',
+      text1: 'Profile Updated',
+      text2: 'Your profile has been updated successfully!',
+    });
   };
 
   const { values, handleChange, handleSubmit: submitForm, errors } = useForm(
@@ -223,7 +226,7 @@ const countryData=['United States','Canada','UK','India','Australia'].map(item=>
           <View style={styles.buttonContainer}>
             <Button
               text="Save Changes"
-              // onPress={submitForm}
+              onPress={handleSubmit}
             />
             
             <TouchableOpacity style={styles.changePasswordButton}>

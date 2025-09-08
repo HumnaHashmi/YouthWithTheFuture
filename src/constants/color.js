@@ -23,5 +23,6 @@ export default {
   iconGrayColor:"#A0A0A0",
   lineColor: 'rgba(0, 0, 0, 0.1)',
   closeIcon:'#505050',
+  likeColor:'#2A3547',
 
 };

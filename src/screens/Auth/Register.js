@@ -8,7 +8,6 @@ import {
   ScrollView,
   SafeAreaView,
   KeyboardAvoidingView,
-  Alert,
   Platform,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
@@ -16,7 +15,7 @@ import Button from '../../components/ui/Button';
 import Octicons from 'react-native-vector-icons/Octicons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import GoBack from '../../components/ui/GoBack';
-
+import Toast from 'react-native-toast-message';
   const InputField = ({
     label,
     placeholder,
@@ -158,7 +157,11 @@ const Register = ({ navigation }) => {
 
             <Button 
               text="Register" 
-              onPress={() => Alert.alert('Success', 'Registration successful!')} 
+              onPress={() => Toast.show({
+                type: 'success',
+                text1: 'Success',
+                text2: 'Registration successful!',
+              })} 
             />
 
             <View style={styles.loginContainer}>
