@@ -14,11 +14,19 @@ import { COLORS, FONTS, Metrix } from '../constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useHomeData } from '../hooks/useHomeData';
-
+import { ActivityIndicator } from 'react-native';
 const MySpots = () => {
-  const { upcomingEvents } = useHomeData();
+  const { upcomingEvents, loading } = useHomeData();
   const navigation = useNavigation();
+if(loading){
+  return(
+    <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+      <ActivityIndicator  size="large"  color={COLORS.primary}/>
+    </View>
+  
 
+  )
+}   
 const calculateTimeLeft = (eventDate) => {
   if (!eventDate) return { days: 0, hours: 0, minutes: 0 };
   
@@ -69,7 +77,8 @@ const formatEventDate = (dateValue) => {
     day: 'numeric'
   })}`;
 };
-    return (
+
+return (
       <TouchableOpacity style={styles.eventCard}>
         <ImageBackground
           source={event.image || event.upcomingEvents}

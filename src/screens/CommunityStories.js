@@ -20,6 +20,7 @@ import Gallery from 'react-native-vector-icons/FontAwesome';
 import Camera from 'react-native-vector-icons/Octicons'
 import CloseIcon from 'react-native-vector-icons/AntDesign'
 import Trash from 'react-native-vector-icons/FontAwesome'
+import AntDesign from 'react-native-vector-icons/AntDesign';
 
 const CommunityStories = ({ navigation }) => {
 
@@ -28,6 +29,7 @@ const CommunityStories = ({ navigation }) => {
     const [showImage, setShowImage] = useState(false)
     const [postText, setPostText] = useState("");
     const [activeMenu, setActiveMenu] = useState(null);
+    const [like,setLike]=useState(false)
     const toggleMenu = (postId) => {
       setActiveMenu(activeMenu === postId ? null : postId);
     };
@@ -121,11 +123,13 @@ const CommunityStories = ({ navigation }) => {
       ) : null}
       
       <View style={styles.likesSection}>
-  <Like
-    name="like"
-    size={30}
-    color={COLORS.gray}
+      <TouchableOpacity onPress={()=> setLike(!like)}>
+      <AntDesign
+    name={like ? "like1" : "like2"} 
+    size={23}
+    color={like ? COLORS.error : COLORS.gray}
   />
+      </TouchableOpacity>
   <Text style={styles.likeCount}>{post.likes}</Text>
 </View>
 

@@ -1,4 +1,4 @@
-import { View, Text,StyleSheet,FlatList,SafeAreaView,ScrollView} from 'react-native'
+import { View, Text,StyleSheet,FlatList,SafeAreaView,ScrollView, ActivityIndicator} from 'react-native'
 import React from 'react'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
@@ -6,10 +6,10 @@ import SectionHeader from '../components/ui/SectionHeader'
 import CommonHeader from '../components/ui/CommonHeader'
 import MentorCard from '../components/ui/MentorCard'
 import { useHomeData } from '../hooks/useHomeData'
-import { Metrix } from '../constants'
+import { COLORS, Metrix } from '../constants'
 import { useNavigation } from '@react-navigation/native'
 const Mentorship = () => {
-  const { mentor } = useHomeData();
+  const { mentor,loading } = useHomeData();
   const navigation=useNavigation()
  
   const renderMentorItem = ({ item }) => {
@@ -28,7 +28,13 @@ const handleShowMentorsaCard = (mentor) => {
 const handleShowMentors = (item) => {
   navigation.navigate("MyMentor", { mentors: item })
 }
-
+if(loading){
+  return(
+    <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+      <ActivityIndicator  size="large"  color={COLORS.primary}/>
+    </View>
+  )
+} 
   return (
     <SafeAreaView style={styles.container}>
         <ScrollView

@@ -13,8 +13,9 @@ import FeedbackModal from '../components/ui/FeedbackModal';
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import Trash from 'react-native-vector-icons/FontAwesome'
 import noResult from '../Assets/images/noResult.png'
+import { ActivityIndicator } from 'react-native';
 const MyBooks = () => {
-  const { books } = useHomeData();
+  const { books,loading } = useHomeData();
   const [completedBooks, setCompletedBooks] = useState(new Set());
   const [showModal, setShowModal] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
@@ -87,7 +88,15 @@ const closeFeedbackModal=()=>{
 const renderBookItem = ({ item }) => {
   const completed = isCompleted(item.id);
 
- 
+ if(loading){
+  return(
+    <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+      <ActivityIndicator  size="large"  color={COLORS.primary}/>
+    </View>
+  
+
+  )
+}   
   return (
     <View style={styles.bookRow}>
       {/* Book image */}

@@ -71,13 +71,10 @@ const Opportunities = () => {
     setSelectedOpportunity(null);
   };
 
-  const handleBackToHome = () => {
+  const onContinue = () => {
     setShowSuccessModal(false);
     setSelectedOpportunity(null);
-    navigation.navigate('MainStack', {
-      screen: 'Tabs',
-      params: { screen: 'Home' }
-    })
+    // navigation.goBack();
   };
 
 const renderOpportunity = (item) => (
@@ -128,7 +125,7 @@ const renderOpportunity = (item) => (
     <SuccessModal
       visible={showSuccessModal}
       onClose={handleCloseModals}
-      onBackToHome={handleBackToHome}
+      onContinue={onContinue}
       opportunity={selectedOpportunity}
     />
   </SafeAreaView>

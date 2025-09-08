@@ -11,7 +11,8 @@ import BookCard from '../components/ui/BookCard'
 import { Metrix } from '../constants'
 import FilterTabs from '../components/ui/FilterTabs'
 import { useNavigation } from '@react-navigation/native'
-
+import { ActivityIndicator } from 'react-native'
+import { COLORS } from '../constants'
 
 const Ebooks = () => {
   const { books, freshReads, upcomingEvents, loading } = useHomeData();
@@ -71,6 +72,15 @@ const Ebooks = () => {
     });
   }, [books, activeFilter]);
 
+if(loading){
+  return(
+    <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+      <ActivityIndicator  size="large"  color={COLORS.primary}/>
+    </View>
+  
+
+  )
+} 
 
   return (
     <SafeAreaView style={styles.container}>

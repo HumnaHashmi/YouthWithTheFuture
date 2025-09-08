@@ -17,9 +17,10 @@ import FreshReadCard from '../components/ui/FreshReadCard';
 import EventCard from '../components/ui/EventCard';
 import SearchComp from '../components/ui/SearchComp';
 import Greeting from '../components/ui/Greeting';
-
+import { useNavigation } from '@react-navigation/native';
 const HomeScreen = () => {
   const { books, freshReads, upcomingEvents, loading } = useHomeData();
+  const navigation = useNavigation();
 
   const handleBookPress = (book) => {
     console.log('Book pressed:', book.title);
@@ -36,10 +37,6 @@ const HomeScreen = () => {
     // Navigate to event details
   };
 
-  const handleSeeMorePress = (section) => {
-    console.log('See more pressed:', section);
-    // Navigate to respective section
-  };
 
   if (loading) {
     return (
@@ -78,7 +75,7 @@ const HomeScreen = () => {
         {/* Book Library Section */}
         <SectionHeader
           title="Book Library"
-          onSeeMorePress={() => handleSeeMorePress('library')}
+          onSeeMorePress={() => navigation.navigate('Ebooks')}
         />
         <FlatList
           data={books}
@@ -109,7 +106,7 @@ const HomeScreen = () => {
         {/* Upcoming Events Section */}
         <SectionHeader
           title="Upcoming Events"
-          onSeeMorePress={() => handleSeeMorePress('events')}
+          onSeeMorePress={() => navigation.navigate('Events')}
         />
         <FlatList
           data={upcomingEvents}

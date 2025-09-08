@@ -9,7 +9,7 @@ import { useHomeData } from '../hooks/useHomeData'
 import { COLORS,Metrix,FONTS} from '../constants'
 import { useNavigation } from '@react-navigation/native'
 import EventCard from '../components/ui/EventCard'
-
+import { ActivityIndicator } from 'react-native'
 const Events = () => {
 const navigation=useNavigation()
   const filterOptions=[
@@ -18,7 +18,7 @@ const navigation=useNavigation()
     {id:"Workshops",label:"Workshops"},
     {id:"Conferences",label:"Conferences"}]
 
-const {upcomingEvents}= useHomeData()
+const {upcomingEvents,loading}= useHomeData()
    const [activeFilter, setActiveFilter] = useState('All');
  const handleFilterChange = (filterId) => {
     setActiveFilter(filterId);
@@ -57,6 +57,16 @@ const {upcomingEvents}= useHomeData()
       console.log("Type:", type);
       navigation.navigate("mySpot", { type });
     };
+
+    if(loading){
+      return(
+        <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+          <ActivityIndicator  size="large"  color={COLORS.primary}/>
+        </View>
+      
+    
+      )
+    } 
   return (
      <SafeAreaView style={styles.container}>
       <ScrollView

@@ -10,7 +10,7 @@ import {
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from './Button';
 import check from '../../Assets/images/check.png'
-const SuccessModal = ({ visible, onClose, onBackToHome, opportunity }) => {
+const SuccessModal = ({ visible, onClose, onContinue, opportunity }) => {
   console.log('SuccessModal rendered, visible:', visible); // Debug log
 
   return (
@@ -51,9 +51,8 @@ const SuccessModal = ({ visible, onClose, onBackToHome, opportunity }) => {
 
 
           <Button 
-            text="Back To Home"
-            onPress={onBackToHome}
-            
+            text="Continue"
+            onPress={onContinue}
           />
         </View>
       </View>

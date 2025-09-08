@@ -6,6 +6,8 @@ import Register from '../screens/Auth/Register';
 import ForgotPassword from '../screens/Auth/ForgotPassword';
 import VerifyCode from '../screens/Auth/VerifyCode';
 import ResetPassword from '../screens/Auth/ResetPassword';
+import TermsConditions from '../screens/TermsAndCondition';
+import PrivacyPolicy from '../screens/PrivacyPolicy';
 const Stack = createNativeStackNavigator();
 
 const AuthNavigator = ({setIsAuthenticated}) => (
@@ -35,6 +37,8 @@ const AuthNavigator = ({setIsAuthenticated}) => (
         component={ResetPassword}
         options={{ headerShown: false }}
       />
+      <Stack.Screen name='TermsAndCondition' component={TermsConditions} />
+      <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />
       
   </Stack.Navigator>
 );

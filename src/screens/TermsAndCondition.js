@@ -29,7 +29,7 @@ const TermsConditions = () => {
 
         {/* Introduction Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Introduction</Text>
+          <Text style={styles.sectionTitle}>Lorem ipsum</Text>
           <Text style={styles.paragraph}>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
           </Text>
@@ -40,7 +40,7 @@ const TermsConditions = () => {
 
         {/* Heading Here Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Heading Here</Text>
+          <Text style={styles.sectionTitle}>Lorem ipsum</Text>
           <Text style={styles.paragraph}>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
           </Text>
@@ -51,7 +51,7 @@ const TermsConditions = () => {
 
         {/* Privacy Policy Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Privacy Policy</Text>
+          <Text style={styles.sectionTitle}>Lorem ipsum</Text>
           <Text style={styles.paragraph}>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
           </Text>
@@ -62,7 +62,7 @@ const TermsConditions = () => {
 
         {/* User Responsibilities Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>User Responsibilities</Text>
+          <Text style={styles.sectionTitle}>Lorem ipsum</Text>
           <Text style={styles.paragraph}>
             Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
           </Text>
@@ -73,7 +73,7 @@ const TermsConditions = () => {
 
         {/* Limitation of Liability Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Limitation of Liability</Text>
+          <Text style={styles.sectionTitle}>Lorem ipsum</Text>
           <Text style={styles.paragraph}>
             At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident.
           </Text>
@@ -84,7 +84,7 @@ const TermsConditions = () => {
 
         {/* Changes to Terms Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Changes to Terms</Text>
+          <Text style={styles.sectionTitle}>Lorem ipsum</Text>
           <Text style={styles.paragraph}>
             Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus.
           </Text>
@@ -95,7 +95,7 @@ const TermsConditions = () => {
 
         {/* Contact Information Section */}
         <View style={[styles.section, styles.lastSection]}>
-          <Text style={styles.sectionTitle}>Contact Information</Text>
+          <Text style={styles.sectionTitle}>Lorem ipsum</Text>
           <Text style={styles.paragraph}>
             If you have any questions about these Terms & Conditions, please contact us at support@example.com or through our contact form in the application.
           </Text>

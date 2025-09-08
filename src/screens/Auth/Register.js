@@ -15,6 +15,7 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import Octicons from 'react-native-vector-icons/Octicons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import GoBack from '../../components/ui/GoBack';
 
   const InputField = ({
     label,
@@ -82,6 +83,7 @@ const Register = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          <GoBack />
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>
@@ -149,8 +151,8 @@ const Register = ({ navigation }) => {
               </View>
               <Text style={styles.termsText}>
                 By continuing, you are confirming that you have read and agree to our{' '}
-                <Text style={styles.linkText}>Terms and Conditions</Text> and{' '}
-                <Text style={styles.linkText}>Privacy Policy</Text>
+                <Text style={styles.linkText} onPress={() => navigation?.navigate('TermsAndCondition')}>Terms and Conditions</Text> and{' '}
+                <Text style={styles.linkText} onPress={() => navigation?.navigate('PrivacyPolicy')}>Privacy Policy</Text>
               </Text>
             </TouchableOpacity>
 
@@ -173,9 +175,9 @@ const Register = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1 ,marginTop: Metrix.VerticalSize(20)},
   scrollContent: { flexGrow: 1, paddingHorizontal: Metrix.HorizontalSize(20) },
-  header: { marginTop: Metrix.VerticalSize(40), marginBottom: Metrix.VerticalSize(40) },
+  header: { marginBottom: Metrix.VerticalSize(40) },
   title: { fontSize: Metrix.FontExtraLarge, fontFamily: FONTS.GilroyBold, fontWeight: '700', color: COLORS.primaryText, marginBottom: Metrix.VerticalSize(5) },
   highlightText: { color: COLORS.primary },
   subtitle: { fontSize: Metrix.FontExtraLarge, fontFamily: FONTS.GilroyMedium, fontWeight: '700', color: COLORS.primaryText },

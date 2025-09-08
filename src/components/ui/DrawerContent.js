@@ -18,6 +18,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Button from './Button';
 import GoBack from './GoBack';
+import { Screen } from 'react-native-screens';
 
 const DrawerContent = ({
   navigation,
@@ -54,7 +55,7 @@ const DrawerContent = ({
       title: 'My Mentors',
       iconType: 'FontAwesome',
       icon: 'user-o',
-      onPress: () => navigation.navigate('MyMentor'),
+      onPress: () => navigation.navigate('MainStack', { screen: 'MyMentor' }),
     },
     {
       id: 5,

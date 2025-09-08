@@ -2,8 +2,12 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from './Button';
-
+import { useNavigation } from '@react-navigation/native';
 const FreshReadCard = ({ item, onPress,index }) => {
+  const navigation = useNavigation();
+  const handleBookPress=(book)=>{
+  navigation.navigate('BookDetailsScreen',{book})
+}
   return (
     <View style={[styles.container, index === 0 && { marginLeft: Metrix.HorizontalSize(17) }]}>
       <TouchableOpacity style={[styles.card, { backgroundColor: item.bgColor || COLORS.primary }]} onPress={onPress}>
@@ -15,7 +19,7 @@ const FreshReadCard = ({ item, onPress,index }) => {
           
           <Button
             text="Read Now"
-            onPress={onPress}
+            onPress={() => handleBookPress(item)}
             style={styles.readButton}
             // textStyle={styles.readButtonText}
           />

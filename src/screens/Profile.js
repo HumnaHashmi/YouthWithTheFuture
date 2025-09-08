@@ -16,7 +16,7 @@ import useForm from '../hooks/useForm';
 import { validateProfile } from '../utils/validators';
 import Header from '../components/ui/Header';
 import AntDesign from 'react-native-vector-icons/AntDesign'
-
+import { Dropdown } from 'react-native-element-dropdown';
 
 const InputField = ({ 
   label,
@@ -29,46 +29,52 @@ const InputField = ({
   numberOfLines = 1,
   textAlignVertical = 'center',
   isDropdown = false,
+  data = [],
   isPhone = false
 }) => (
   <View style={styles.inputContainer}>
     {label && <Text style={styles.inputLabel}>{label}</Text>}
-    <View style={[
-      styles.inputWrapper, 
-      error && styles.inputError, 
-      multiline && styles.multilineWrapper
-    ]}>
-      <TextInput
-        style={[
-          styles.input,
-          { color: COLORS.primaryText }
-        ]}
-        placeholder={placeholder}
-        placeholderTextColor={COLORS.subText}
-        value={value}
-        onChangeText={onChangeText}
-        keyboardType={keyboardType}
-        autoCapitalize="none"
-        multiline={multiline}
-        numberOfLines={numberOfLines}
-        textAlignVertical={textAlignVertical}
-        editable={!isDropdown}
-        maxLength={isPhone ? 13 : undefined}
-      />
 
-      {isDropdown && (
-        <TouchableOpacity style={styles.dropdownIcon}>
-          <AntDesign
-            name='down'
-            color={COLORS.gray}
-            size={16}
-          />
-        </TouchableOpacity>
-      )}
-    </View>
+    {isDropdown ? (
+      <Dropdown
+        style={[styles.inputWrapper, error && styles.inputError ,{
+    paddingVertical: Metrix.VerticalSize(18)}]}
+        placeholder={placeholder}
+        data={data}
+        labelField="label"
+        valueField="value"
+        value={value}
+        onChange={item => onChangeText(item.label)} 
+        placeholderStyle={{ color: COLORS.subText }}
+        selectedTextStyle={{ color: COLORS.primaryText }}
+        iconColor={COLORS.gray}
+      />
+    ) : (
+      <View style={[
+        styles.inputWrapper, 
+        error && styles.inputError, 
+        multiline && styles.multilineWrapper
+      ]}>
+        <TextInput
+          style={[styles.input, { color: COLORS.primaryText }]}
+          placeholder={placeholder}
+          placeholderTextColor={COLORS.subText}
+          value={value}
+          onChangeText={onChangeText}
+          keyboardType={keyboardType}
+          autoCapitalize="none"
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          textAlignVertical={textAlignVertical}
+          maxLength={isPhone ? 13 : undefined}
+        />
+      </View>
+     )} 
+
     {error && <Text style={styles.errorText}>{error}</Text>}
   </View>
 );
+
 
 const Profile = ({ navigation }) => {
 const initialValues = {
@@ -81,6 +87,7 @@ const initialValues = {
   state: '',
 };
 
+const countryData=['United States','Canada','UK','India','Australia'].map(item=>({label:item,value:item}))
 
   const handleSubmit = () => {
     // Handle profile form submission
@@ -188,6 +195,7 @@ const initialValues = {
             onChangeText={(text) => handleChange('country', text)}
             error={errors.country}
             isDropdown={true}
+            data={countryData}
           />
 
           {/* City and State Row */}
@@ -330,7 +338,8 @@ const styles = StyleSheet.create({
   },
   changePasswordButton: {
     alignItems: 'center',
-    marginTop: Metrix.VerticalSize(-16),
+    marginTop: Metrix.VerticalSize(5),
+    marginBottom: Metrix.VerticalSize(30),
   },
   changePasswordText: {
     fontSize: Metrix.FontRegular,
