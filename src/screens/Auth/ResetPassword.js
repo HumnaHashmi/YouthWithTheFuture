@@ -24,7 +24,7 @@ const ResetPassword = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <GoBack />
+        {/* <GoBack /> */}
 
         {/* Header */}
         <View style={styles.header}>
@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: Metrix.HorizontalSize(20),
+    marginTop: Metrix.VerticalSize(70),
   },
   header: {
     marginBottom: Metrix.VerticalSize(40),

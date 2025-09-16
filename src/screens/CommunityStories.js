@@ -127,7 +127,8 @@ const toggleLike = (postId) => {
         <TouchableOpacity onPress={() =>  Toast.show({
         // type: 'success', // 'error' | 'info' | 'success'
         text1: 'Removed',
-        text2: 'This post was removed successfully',
+        text2: 'This post was removed successfully!',
+        position:'bottom',
       })}>
 
           <Text style={styles.menuItem}>Remove</Text>

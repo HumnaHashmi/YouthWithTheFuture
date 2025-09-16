@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import WebView from 'react-native-webview';
 
 const BookDetailsScreen = () => {
-  const bookUrl = "https://profilebooks.com/wp-content/uploads/wpallimport/files/PDFs/9781788166331_preview.pdf";
+  const bookUrl = "https://icseindia.org/document/sample.pdf";
   const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${bookUrl}`;
 
   return (

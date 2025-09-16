@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
+  BackHandler,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Button from '../../components/ui/Button';
@@ -17,15 +18,28 @@ const VerifyCode = () => {
   const [code, setCode] = useState('');
   const [timer, setTimer] = useState(120); // 2 minutes countdown
 
-  // Countdown effect
-  useEffect(() => {
-    if (timer > 0) {
-      const interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-      return () => clearInterval(interval);
+useEffect(() => {
+  if (timer > 0) {
+    const interval = setInterval(() => {
+      setTimer((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }
+}, [timer]);
+
+useEffect(() => {
+  const backHandler = BackHandler.addEventListener(
+    'hardwareBackPress',
+    () => {
+      console.log("Back button pressed");
+      navigation.navigate('Login'); 
+      return true; // prevent default back action
     }
-  }, [timer]);
+  );
+
+  return () => backHandler.remove();
+}, [navigation]);
+
 
   // Format timer into mm:ss
   const formatTime = (seconds) => {
@@ -38,7 +52,7 @@ const VerifyCode = () => {
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         {/* Back Button */}
-        <GoBack />
+        {/* <GoBack /> */}
 
         {/* Header */}
         <View style={styles.header}>
@@ -101,7 +115,7 @@ const VerifyCode = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { flex: 1, paddingHorizontal: Metrix.HorizontalSize(20) },
+  content: { flex: 1, paddingHorizontal: Metrix.HorizontalSize(20) ,marginTop: Metrix.VerticalSize(70)},
   header: { marginBottom: Metrix.VerticalSize(40) },
   title: {
     fontSize: Metrix.FontExtraLarge,
