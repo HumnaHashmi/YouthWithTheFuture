@@ -79,9 +79,11 @@ const formatEventDate = (dateValue) => {
 };
 
 return (
-      <TouchableOpacity style={styles.eventCard}>
+      <TouchableOpacity style={styles.eventCard} onPress={() => navigation.navigate('EventDetails', { event: {...event, reserved: true} })}>
         <ImageBackground
-          source={event.image || event.upcomingEvents}
+          source={event.image || event.upcomingEvents
+            
+          }
           style={styles.eventImage}
           imageStyle={styles.eventImageStyle}
         >

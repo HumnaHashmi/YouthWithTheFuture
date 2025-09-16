@@ -8,8 +8,27 @@ import {
 import Navigation from './src/Navigation';
 import { COLORS } from './src/constants';
 import CustomSplashScreen from './src/components/ui/CustomSplashScreen';
-import Toast from 'react-native-toast-message';
+import Toast ,{BaseToast} from 'react-native-toast-message';
 const App = () => {
+
+  const toastConfig = {
+  success: (props) => (
+    <BaseToast
+      {...props}
+      style={{ borderLeftColor: "green" }}
+      contentContainerStyle={{ paddingHorizontal: 15 }}
+     text1Style={{
+        color:COLORS.gray,
+        fontSize: 14,
+      }}
+      text2Style={{
+        color:COLORS.iconColor,
+        fontSize: 12,
+      }}
+    />
+  ),
+};
+
  const [showSplash, setShowSplash] = useState(true);
 
   const handleSplashFinish = () => {
@@ -27,7 +46,7 @@ const App = () => {
         barStyle="light-content"      
       />
       <Navigation />
-       <Toast />
+      <Toast config={toastConfig} />
     </View>
   );
 };

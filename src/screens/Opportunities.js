@@ -24,31 +24,31 @@ const Opportunities = () => {
       id: 1,
       image: require('../Assets/images/Opportunities1.jpg'),
       title: 'Provide Student Transportation to workshop events',
-      date: 'Date: 20 July 2025'
+      date: 'Date: July 20, 2025'
     },
     {
       id: 2,
       image: require('../Assets/images/Opportunities2.jpg'),
       title: 'Prepare or Serve Meals for attendees',
-      date: 'Date: 20 July 2025'
+      date: 'Date: July 20, 2025'
     },
     {
       id: 3,
       image: require('../Assets/images/Opportunities3.jpg'),
       title: 'Photography or Videography during sessions',
-      date: 'Date: 20 July 2025'
+      date: 'Date: July 20, 2025'
     },
     {
       id: 4,
       image: require('../Assets/images/Opportunities4.jpg'),
       title: 'Support Workshop Activities and planning',
-      date: 'Date: 20 July 2025'
+      date: 'Date: July 20, 2025'
     },
     {
       id: 5,
       image: require('../Assets/images/Opportunities5.jpg'),
       title: 'Social Media Development & outreach',
-      date: 'Date: 20 July 2025'
+      date: 'Date: July 20, 2025'
     },
   ];
 

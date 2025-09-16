@@ -18,6 +18,7 @@ import Header from '../components/ui/Header';
 import AntDesign from 'react-native-vector-icons/AntDesign'
 import { Dropdown } from 'react-native-element-dropdown';
 import Toast from 'react-native-toast-message';
+import DropDownPicker from 'react-native-dropdown-picker';
 
 const InputField = ({ 
   label,
@@ -31,24 +32,54 @@ const InputField = ({
   textAlignVertical = 'center',
   isDropdown = false,
   data = [],
-  isPhone = false
+  isPhone = false,
+  open,
+  setOpen,
+  setValue,
+  setItems
 }) => (
   <View style={styles.inputContainer}>
     {label && <Text style={styles.inputLabel}>{label}</Text>}
 
     {isDropdown ? (
-      <Dropdown
-        style={[styles.inputWrapper, error && styles.inputError ,{
-    paddingVertical: Metrix.VerticalSize(18)}]}
+      <DropDownPicker
         placeholder={placeholder}
-        data={data}
-        labelField="label"
-        valueField="value"
+        style={[styles.dropdownContainer, error && { borderColor: COLORS.error }]}
+        dropDownContainerStyle={styles.dropdownList}
+        zIndex={9999}
+        labelStyle={{
+          color: COLORS.primaryText,
+          fontSize: Metrix.FontSmall, // ✅ match input field
+          fontFamily: FONTS.GilroyRegular,
+          paddingLeft: Metrix.HorizontalSize(10),
+          
+        }}
+        textStyle={{
+          color: COLORS.primaryText,
+          fontSize: Metrix.FontSmall, // ✅ match input field
+          fontFamily: FONTS.GilroyRegular,
+          
+        }}
+        arrowIconStyle={{
+          tintColor: COLORS.primary,
+        }}
+        tickIconStyle={{
+          tintColor: COLORS.primary,
+        }}
+        placeholderStyle={{
+          color: COLORS.subText,
+            fontSize: Metrix.FontSmall, // ✅ match input field
+          fontFamily: FONTS.GilroyRegular,
+          paddingLeft: Metrix.HorizontalSize(10),
+        }}
+        open={open}
         value={value}
-        onChange={item => onChangeText(item.label)} 
-        placeholderStyle={{ color: COLORS.subText }}
-        selectedTextStyle={{ color: COLORS.primaryText }}
-        iconColor={COLORS.gray}
+        items={data}
+        setOpen={setOpen}
+        setValue={setValue}
+        setItems={setItems}
+        onSelectItem={item => onChangeText(item.value)}
+        listMode='SCROLLVIEW'
       />
     ) : (
       <View style={[
@@ -70,11 +101,12 @@ const InputField = ({
           maxLength={isPhone ? 13 : undefined}
         />
       </View>
-     )} 
+    )}
 
     {error && <Text style={styles.errorText}>{error}</Text>}
   </View>
 );
+
 
 
 const Profile = ({ navigation }) => {
@@ -87,15 +119,27 @@ const initialValues = {
   city: '',
   state: '',
 };
+const countryData = [
+  'United States',
+  'Canada',
+  'UK',
+  'India',
+  'Australia',
+  'New Zealand',
+  'Ireland'
+].map(item => ({ label: item, value: item }));
 
-const countryData=['United States','Canada','UK','India','Australia'].map(item=>({label:item,value:item}))
+const [openCountry, setOpenCountry] = useState(false);
+const [valueCountry, setValueCountry] = useState(null);
+const [itemsCountry, setItemsCountry] = useState(countryData);
 
   const handleSubmit = () => {
-    // Ha+ndle profile form submission
+    // Handle profile form submission
    Toast.show({
       type: 'success',
       text1: 'Profile Updated',
       text2: 'Your profile has been updated successfully!',
+      position: 'bottom',
     });
   };
 
@@ -104,9 +148,6 @@ const countryData=['United States','Canada','UK','India','Australia'].map(item=>
     validateProfile,
     handleSubmit
   );
-
-// Inside Profile.js
-
 
 
   const formatPhoneNumber = (value) => {
@@ -191,15 +232,23 @@ const countryData=['United States','Canada','UK','India','Australia'].map(item=>
           />
 
           {/* Country */}
-          <InputField
-            label="Country"
-            placeholder="United States"
-            value={values.country}
-            onChangeText={(text) => handleChange('country', text)}
-            error={errors.country}
-            isDropdown={true}
-            data={countryData}
-          />
+<View style={styles.dropdownWrapper}>
+  <InputField
+    label="Country"
+    placeholder="United States"
+    placeholderTextColor={COLORS.subText}
+    value={valueCountry}
+    onChangeText={(val) => handleChange('country', val)}
+    error={errors.country}
+    isDropdown={true}
+    open={openCountry}
+    setOpen={setOpenCountry}
+    setValue={setValueCountry}
+    setItems={setItemsCountry}
+    data={itemsCountry}
+  />
+</View>
+
 
           {/* City and State Row */}
           <View style={styles.nameRow}>
@@ -288,8 +337,8 @@ const styles = StyleSheet.create({
     marginBottom: Metrix.VerticalSize(15),
   },
   inputLabel: {
-    fontSize: Metrix.FontExtraSmall, 
-    marginLeft:Metrix.HorizontalSize(15),
+    fontSize: Metrix.FontExtraSmall,
+    marginLeft: Metrix.HorizontalSize(15),
     fontWeight: '700',
     fontFamily: FONTS.GilroySemiBold,
     color: COLORS.primaryText,
@@ -350,6 +399,82 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroySemiBold,
     color: COLORS.primary ,
   },
+  dropdownPlaceholderStyle: {
+  // fontSize: Metrix.FontSmall,
+  color: COLORS.subText,
+},
+dropdownSelectedTextStyle: {
+  fontSize: Metrix.FontSmall,
+  color: COLORS.primaryText,
+
+},
+dropdownSearchStyle: {
+  height: Metrix.VerticalSize(40),
+  fontSize: Metrix.FontSmall,
+  color: COLORS.primaryText,
+},
+dropdownIconStyle: {
+  width: 20,
+  height: 20,
+  tintColor: COLORS.gray,
+},
+dropdownContainer: {
+  flex: 1,
+  marginTop: Metrix.VerticalSize(10),
+  width: '100%',
+  fontSize: Metrix.FontSmall,
+  paddingLeft: Metrix.HorizontalSize(10),
+
+  color: COLORS.primaryText,
+  borderRadius: Metrix.Radius,
+    borderWidth: 1,
+  borderColor: '#E8E8E8',
+  borderTopLeftRadius: Metrix.Radius,
+  borderTopRightRadius: Metrix.Radius,
+  borderBottomLeftRadius: Metrix.Radius,
+  borderBottomRightRadius: Metrix.Radius,
+
+    backgroundColor: COLORS.white,
+  borderColor: '#E8E8E8',
+    flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+    height: Metrix.VerticalSize(58), // match TextInput height
+},
+dropdownList: {
+  marginTop: 0,  // attach seamlessly
+  width: '100%',
+  fontSize: Metrix.FontSmall,
+  fontFamily: FONTS.GilroyRegular,
+  paddingLeft: Metrix.customFontSize(10),
+  color: COLORS.primaryText,
+  borderLeftWidth: 1,
+  borderRightWidth: 1,
+  borderBottomWidth: 1,
+  borderColor: '#E8E8E8',
+  borderBottomLeftRadius: Metrix.Radius,
+  borderBottomRightRadius: Metrix.Radius,
+  backgroundColor: COLORS.white,
+},
+
+
+dropdownWrapper: {
+  zIndex: 3000, // topmost dropdown
+  elevation: 3000,
+  // backgroundColor: COLORS.white,
+
+ 
+},
+anotherDropdownWrapper: {
+  zIndex: 2000, // below
+  elevation: 2000,
+},
+thirdDropdownWrapper: {
+  zIndex: 1000, // lowest
+  elevation: 1000,
+},
+
+
 });
 
 export default Profile;

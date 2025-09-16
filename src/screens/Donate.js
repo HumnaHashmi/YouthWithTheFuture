@@ -11,6 +11,7 @@ const Donate = () => {
   const handleDonate = () => {
     // Handle donate button press
     console.log('Donate pressed');
+    navigation.navigate('DonateDetailScreen');
   };
 
   return (

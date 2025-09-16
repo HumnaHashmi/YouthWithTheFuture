@@ -2,12 +2,16 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ImageBackground, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import EventDetails from '../../screens/EventDetails';
 const EventCard = ({ event }) => {
   const navigation=useNavigation()
   const handleEventPress=()=>{
 navigation.navigate("EventDetails", { event });
   }
+
+if(event === null || event === undefined) {
+  return <Text>No Data Found</Text>
+}
+  
   return (
     <TouchableOpacity style={styles.container} onPress={handleEventPress}>
       <ImageBackground

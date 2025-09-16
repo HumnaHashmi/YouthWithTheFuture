@@ -150,40 +150,45 @@ export const useHomeData = () => {
         id: 1,
         title: 'Leadership Workshop',
         image: require('../Assets/images/upcomingevent2.jpg'),
-        date: 'Date: July 20, 2025'
+        date: 'Date: July 20, 2025',
+        category: 'workshop'
       },
       {
         id: 2,
         title: 'Leadership Workshop',
         image: require('../Assets/images/upcomingevent2.jpg'),
-        date: 'Date: July 20, 2025'
+        date: 'Date: July 20, 2025',
+        category: 'workshop'
       },
       {
         id:3,
         title:'Art Workshop',
         image:require('../Assets/images/upcomingevent3.jpg'),
-        date: 'Date: July 20, 2025'
+        date: 'Date: July 20, 2025',
+        category: 'workshop'
 
       },
       {
         id:4,
         title:'Business Conference',
         image:require('../Assets/images/upcomingevent4.jpg'),
-        date: 'Date: July 20, 2025'
-
+        date: 'Date: July 20, 2025',
+        category: 'conference'
       },
       {
         id:5,
         title:'Business Workshop',
         image:require('../Assets/images/upcomingevent5.jpg'),
-        date: 'Date: July 20, 2025'
+        date: 'Date: July 20, 2025',
+        category: 'workshop'
 
       },
       {
         id:3,
         title:'Leadership Workshop',
         image:require('../Assets/images/upcomingevent6.jpg'),
-        date: 'Date: July 20, 2025'
+        date: 'Date: July 20, 2025',
+        category: 'workshop'
 
       }
     

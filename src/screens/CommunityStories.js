@@ -148,7 +148,7 @@ const toggleLike = (postId) => {
     <AntDesign
       name={post.liked ? "like1" : "like2"}
       size={23}
-      color={post.liked ? COLORS.error : COLORS.likeColor}
+      color={post.liked ? COLORS.primary : COLORS.likeColor}
     />
   </TouchableOpacity>
   <Text style={styles.likeCount}>{post.likes}</Text>

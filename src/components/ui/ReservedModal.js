@@ -6,8 +6,11 @@ import {
   StyleSheet, 
   TouchableOpacity, 
   Modal, 
-  Image
+  Image,
 } from 'react-native';
+import { Linking, Alert } from "react-native";
+import moment from 'moment';
+
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import check from '../../Assets/images/check.png';
@@ -15,8 +18,37 @@ import Button from './Button';
 import calendar from '../../Assets/images/calendar.png'
 const ReservedModal = ({ 
   visible, 
-  onClose
+  onClose,
+  event
 }) => {
+
+const addCalendar = () => {
+  if (!event) return;
+  console.log("Event in Modal:", event);
+
+  // 🛠️ Clean up the date string
+  let rawDate = event.date.replace("Date: ", "").trim(); // "July 20, 2025"
+
+  // 🛠️ Parse with moment
+  const startDate = moment(`${rawDate} ${event.time || "09:00 AM"}`, "MMMM D, YYYY hh:mm A").format("YYYYMMDDTHHmmss");
+  const endDate = moment(`${rawDate} ${event.time || "09:00 AM"}`, "MMMM D, YYYY hh:mm A")
+    .add(1, "hour")
+    .format("YYYYMMDDTHHmmss");
+
+  // 🛠️ Build Google Calendar URL
+  const url = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+    event.title || "Reserved Event"
+  )}&dates=${startDate}/${endDate}&details=${encodeURIComponent(
+    event.description || "Event Details"
+  )}`;
+
+  console.log("Google Calendar URL:", url);
+
+  Linking.openURL(url).catch(() => {
+    Alert.alert("Error", "Unable to open Google Calendar");
+  });
+};
+
   return (
     <Modal
       animationType="fade"
@@ -54,7 +86,7 @@ const ReservedModal = ({
        
              <Button
             text="Add to Calender"
-            // onPress={onPress}
+            onPress={addCalendar}
             image={calendar} // ✅ was imge
 
             style={styles.calendarButton}

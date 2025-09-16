@@ -1,4 +1,4 @@
-import {React,useState} from 'react';
+import React,{useState} from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity,SafeAreaView } from 'react-native';
 import GoBack from '../components/ui/GoBack';
 import { COLORS, FONTS, Metrix } from '../constants';
@@ -6,17 +6,19 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import ReservedModal from '../components/ui/ReservedModal';
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+
 const EventDetails = ({ route }) => {
       const [modalVisible, setModalVisible] = useState(false);
-
-  const { event } = route.params; 
-  const navigation=useNavigation()
-  const handleReserved=()=>{
-    setModalVisible(true)
-  }
-  const handleCloseModal=()=>{
-    setModalVisible(false)
-  }
+  const [eventStatus, setEventStatus] = useState('upcoming');
+  const { event } = route.params;
+  const navigation = useNavigation();
+  const handleReserved = () => {
+    setModalVisible(true);
+  };
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  };
   return (
     <SafeAreaView style={styles.container}>
       {/* Back Button */}
@@ -25,11 +27,11 @@ const EventDetails = ({ route }) => {
       </View>
 
       {/* Event Image */}
-      <Image
-        source={event.image}
-        style={styles.image}
-        // resizeMode="cover"
-      />
+     <Image
+  source={typeof event.image === 'string' ? { uri: event.image } : event.image}
+  style={styles.image}
+/>
+
 
       {/* Content */}
       <View style={styles.content}>
@@ -56,14 +58,39 @@ const EventDetails = ({ route }) => {
             Time: {event?.time || '04:30 am'}
           </Text>
         </View>
-
-        <Button  text="Reserve Your Spot Now!"  onPress={handleReserved}  
-        style={{marginTop:Metrix.VerticalSize(20)}}
-        />
-        <ReservedModal visible={modalVisible} onClose={handleCloseModal} />
+         <View style={styles.infoRow}>
+          <MaterialIcons   name="event-note"
+           size={24} color={COLORS.primary} />
+          <Text style={styles.infoText}>
+            Registration Deadline: {event?.deadline || 'July 15, 2025'}
+          </Text>
+        </View>
+       
+        {event.reserved ? (
+          <Button
+            icon={
+              <Icon
+                name="checkmark"
+                size={15}
+                color={COLORS.white}
+                style={styles.checkmarkComplete}
+              />
+            }
+            text="Already Reserved"
+            // onPress={handleRequestMentorship}
+            style={{ backgroundColor: COLORS.secondary }} // ✅ This overrides accent
+            textStyle={styles.requestedButton}
+          />
+        ) : (
+          <Button
+            text="Reserve Your Spot Now!"
+            onPress={handleReserved}
+            style={{ marginTop: Metrix.VerticalSize(20) }}
+          />
+        )}
+        <ReservedModal visible={modalVisible} onClose={handleCloseModal} event={event} />
       </View>
 
-         
 
     </SafeAreaView>
     
@@ -126,6 +153,20 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  checkmarkComplete:{
+padding: Metrix.HorizontalSize(1), // instead of fixed width/height
+  borderRadius: Metrix.Radius,
+  borderWidth: 2,
+//   borderColor:COLORS.success,
+  backgroundColor:COLORS.primaryText    ,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginRight: Metrix.HorizontalSize(8),
+  },
+  requestedButton:{
+    color:COLORS.primaryText
+
   },
 });
 

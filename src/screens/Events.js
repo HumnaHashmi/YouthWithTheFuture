@@ -29,11 +29,11 @@ const {upcomingEvents,loading}= useHomeData()
       return upcomingEvents.filter(event => {
         switch (activeFilter) {
           case 'Events':
-            return 
+            return event.category==='event';
           case 'Workshops':
-            return
+            return  event.category==='workshop';
           case 'Conferences':
-            return 
+            return event.category === 'conference';
           default:
             return true;
         }
@@ -43,7 +43,8 @@ const {upcomingEvents,loading}= useHomeData()
   const renderEventItem = ({ item }) => (
   <View style={{ position: 'relative' }}>
     <EventCard event={item} />
-  {/* Status Badge */}
+
+
           <View style={styles.statusBadge}>
             <Text style={styles.statusText}>
               Workshop
@@ -113,8 +114,14 @@ const {upcomingEvents,loading}= useHomeData()
                       maxToRenderPerBatch={15}
                       updateCellsBatchingPeriod={100}
                       windowSize={10}
+                      ListEmptyComponent={() => (
+                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 30 }}>
+                          <Text style={{  fontSize: Metrix.FontMedium, fontFamily: FONTS.GilroyBold, color: COLORS.darkGray }}>
+                            No Data found
+                          </Text>
+                        </View>
+                      )}
                     />
-        
           </View>
           </ScrollView>
           </SafeAreaView>

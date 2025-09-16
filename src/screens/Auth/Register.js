@@ -161,6 +161,7 @@ const Register = ({ navigation }) => {
                 type: 'success',
                 text1: 'Success',
                 text2: 'Registration successful!',
+                position: 'bottom',
               })} 
             />
 

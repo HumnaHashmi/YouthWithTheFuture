@@ -16,9 +16,26 @@ import { COLORS, FONTS, Metrix } from "../constants";
 
 const Tab = createBottomTabNavigator();
 
-const TabIcon = ({ IconComponent, iconName, focused }) => (
-  <View
-    style={{
+const TabIcon = ({ IconComponent, iconName, focused }) => {
+  // const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
+  // useEffect(() => {
+  //   const showSubscription = Keyboard.addListener("keyboardDidShow", () => {
+  //     setKeyboardVisible(true);
+  //   });
+  //   const hideSubscription = Keyboard.addListener("keyboardDidHide", () => {
+  //     setKeyboardVisible(false);
+  //   });
+
+  //   return () => {
+  //     showSubscription.remove();
+  //     hideSubscription.remove();
+  //   };
+  // }, []);
+
+  return (
+    <View
+      style={{
       width: 44,
       height: 44,
       backgroundColor: focused ? COLORS.secondary : 'transparent',
@@ -34,16 +51,19 @@ const TabIcon = ({ IconComponent, iconName, focused }) => (
       color={focused ? COLORS.white : COLORS.iconColor}
     />
   </View>
-);
+  );
+};
 
 export default function BottomNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: { 
           height: Metrix.VerticalSize(70), 
-          paddingTop: Metrix.VerticalSize(10) 
+          paddingTop: Metrix.VerticalSize(10),
+          
         },
       }}
     >

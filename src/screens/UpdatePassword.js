@@ -12,7 +12,7 @@ import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import GoBack from '../components/ui/GoBack';
 import Octicons from 'react-native-vector-icons/Octicons';
-
+import Toast from 'react-native-toast-message';
 const UpdatePassword = () => {
   const navigation = useNavigation();
   const [password, setPassword] = useState('');
@@ -22,7 +22,13 @@ const UpdatePassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleUpdatePassword = () => {
-    navigation.navigate('Login');
+    Toast.show({
+      type: 'success',
+      text1: 'Password Updated',
+      text2: 'Your password has been successfully updated.',
+      position: 'bottom',
+    });
+    navigation.navigate('Tabs', { screen: 'Profile' });
   };
 
   return (

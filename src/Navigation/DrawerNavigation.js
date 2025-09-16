@@ -3,7 +3,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import MainStackNavigator from './MainStackNavigator'; // This will contain your stack
 import Notifications from '../screens/Notifications';
 import Donate from '../screens/Donate';
-import ChooseGift from '../screens/ChooseGift';
+import DonateDetailScreen from '../screens/DonateDetailScreen';
 import Opportunities from '../screens/Opportunities';
 import CommunityStories from '../screens/CommunityStories';
 import CreatePost from '../screens/createPost';
@@ -30,7 +30,7 @@ export default function DrawerStack( {setIsAuthenticated}) {
       {/* Drawer-only screens */}
       <Drawer.Screen name="Notifications" component={Notifications} />
       <Drawer.Screen name="Donate" component={Donate}/>
-      <Drawer.Screen name="ChooseGift" component={ChooseGift}/>
+      <Drawer.Screen name="DonateDetailScreen" component={DonateDetailScreen}/>
       <Drawer.Screen name="Opportunities" component={Opportunities} />
       <Drawer.Screen name="CommunityStories" component={CommunityStories}/>
       <Drawer.Screen name="CreatePost" component={CreatePost} />

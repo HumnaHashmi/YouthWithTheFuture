@@ -69,6 +69,7 @@ const ContactUs = ({ navigation }) => {
       type: 'success',
       text1: 'Form Submitted',
       text2: 'Thank you for contacting us!',
+      position: 'bottom',
     });
   };
 
