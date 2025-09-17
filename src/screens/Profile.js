@@ -80,6 +80,9 @@ const InputField = ({
         setItems={setItems}
         onSelectItem={item => onChangeText(item.value)}
         listMode='SCROLLVIEW'
+        scrollViewProps={
+         { showsVerticalScrollIndicator: false }
+        }
       />
     ) : (
       <View style={[
