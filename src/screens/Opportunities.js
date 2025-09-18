@@ -14,6 +14,7 @@ import ConfirmSignUpModal from '../components/ui/ConfirmSignUpModal';
 import SuccessModal from '../components/ui/SuccessModal';
 import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
 const Opportunities = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -75,6 +76,12 @@ const Opportunities = () => {
     setShowSuccessModal(false);
     setSelectedOpportunity(null);
     // navigation.goBack();
+    Toast.show({
+      type: 'success',
+      text1: 'Success',
+      text2: 'You have successfully signed up for the opportunity!',
+      position: 'bottom',
+    });
   };
 
 const renderOpportunity = (item) => (
