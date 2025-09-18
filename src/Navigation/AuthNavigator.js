@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {OnboardingScreen} from '../screens/Auth/OnboardingScreen';
 import Login from '../screens/Auth/Login';
 import Register from '../screens/Auth/Register';
+import OtpScreen from '../screens/Auth/OtpScreen';
 import ForgotPassword from '../screens/Auth/ForgotPassword';
 import VerifyCode from '../screens/Auth/VerifyCode';
 import ResetPassword from '../screens/Auth/ResetPassword';
@@ -22,6 +23,9 @@ const AuthNavigator = ({setIsAuthenticated}) => (
       component={Register}
       options={{ headerShown: false }}
     />
+  <Stack.Screen name="OtpScreen">
+  {(props) => <OtpScreen {...props} setIsAuthenticated={setIsAuthenticated} />}
+</Stack.Screen>
     <Stack.Screen
       name="ForgotPassword"
       component={ForgotPassword}

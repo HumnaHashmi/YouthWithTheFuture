@@ -164,8 +164,8 @@ const Register = ({ navigation }) => {
       text2: 'Registration successful!',
       position: 'bottom',
     });
-    // Navigate to Login after showing toast
-    navigation.navigate("Login");
+    // Navigate to OtpScreen after showing toast
+    navigation.navigate("OtpScreen");
   }} 
 />
 
