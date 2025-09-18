@@ -9,7 +9,7 @@ import {
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import GoBack from '../../components/ui/GoBack';
-
+import Toast from 'react-native-toast-message';
 const ForgotPassword = ({ navigation }) => {
   const [email, setEmail] = useState('');
 
@@ -48,7 +48,15 @@ const ForgotPassword = ({ navigation }) => {
           <View style={styles.buttonContainer}>
             <Button 
               text="Next"
-              onPress={() => navigation.navigate('VerifyCode')}
+              onPress={() => {
+                Toast.show({
+                  type: 'success',
+                  text1: 'Success',
+                  text2: 'Verification code sent to your email!',
+                  position: 'bottom',
+                });
+                navigation.navigate('VerifyCode');
+              }}
             />
           </View>
         </View>

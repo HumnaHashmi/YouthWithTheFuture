@@ -12,7 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import Button from '../../components/ui/Button';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import GoBack from '../../components/ui/GoBack';
-
+import Toast from 'react-native-toast-message';
 const VerifyCode = () => {
   const navigation = useNavigation();
   const [code, setCode] = useState('');
@@ -104,7 +104,15 @@ useEffect(() => {
           <View style={styles.buttonContainer}>
             <Button
               text="Next"
-              onPress={() => navigation.navigate('ResetPassword')}
+              onPress={() => {
+                Toast.show({
+                  type: 'success',
+                  text1: 'Success',
+                  text2: 'Verification successful!',
+                  position: 'bottom',
+                });
+                navigation.navigate('ResetPassword');
+              }}
             />
           </View>
         </View>

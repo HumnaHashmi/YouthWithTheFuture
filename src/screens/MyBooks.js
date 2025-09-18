@@ -14,7 +14,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons'
 import Trash from 'react-native-vector-icons/FontAwesome'
 import noResult from '../Assets/images/noResult.png'
 import { ActivityIndicator } from 'react-native';
-
+import Toast from 'react-native-toast-message';
 const MyBooks = () => {
   const { books, loading } = useHomeData();
   const [completedBooks, setCompletedBooks] = useState(new Set());
@@ -52,6 +52,12 @@ const MyBooks = () => {
     }
     setShowModal(false);
     setSelectedBook(null);
+    Toast.show({
+      type: 'success',
+      text1: 'Success',
+      text2: 'Book marked as completed!',
+      position: 'bottom',
+    });
   };
 
   const cancelMarkComplete = () => {
@@ -84,6 +90,12 @@ const MyBooks = () => {
       isPublic: isPublic
     });
     closeFeedbackModal();
+    Toast.show({
+      type: 'success',
+      text1: 'Thank you!',
+      text2: 'Your feedback has been submitted.',
+      position: 'bottom',
+    });
   };
 
   const renderBookItem = ({ item }) => {
@@ -152,7 +164,15 @@ const MyBooks = () => {
                 {/* Remove button only if not completed */}
                 <TouchableOpacity
                   style={styles.removeBtn}
-                  onPress={() => handleRemove(item.id)}
+                  onPress={() => {
+                    Toast.show({
+                      type: 'success',
+                      text1: 'Removed',
+                      text2: 'Book removed from your list.',
+                      position: 'bottom',
+                    });
+                    handleRemove(item.id);
+                  }}
                 >
                   <Trash
                     name='trash'

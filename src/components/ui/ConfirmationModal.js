@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
 import { COLORS, Metrix, FONTS } from '../../constants';
-
+import Toast from 'react-native-toast-message';
 const ConfirmationModal = ({
   visible,
   onClose,
@@ -41,7 +41,11 @@ const ConfirmationModal = ({
             style={[styles.confirmButton, { backgroundColor: confirmButtonColor }]}
             onPress={onConfirm}
           >
-            <Text style={styles.confirmButtonText}>{confirmText}</Text>
+            <Text style={styles.confirmButtonText}>
+              
+              {confirmText}
+             
+              </Text>
           </TouchableOpacity>
         </View>
       </View>

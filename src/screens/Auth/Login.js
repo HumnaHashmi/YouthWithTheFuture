@@ -15,14 +15,21 @@ import { useNavigation } from '@react-navigation/native';
 import Octicons from 'react-native-vector-icons/Octicons';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
-
+import Toast from 'react-native-toast-message';
 const Login = ({setIsAuthenticated}) => {
   const navigation = useNavigation();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit=()=>{
+  const handleSubmit = () => {
+
+    Toast.show({
+      type: 'success',
+      text1: 'Success',
+      text2: 'Login successful!',
+      position: 'bottom',
+    });
     setIsAuthenticated(true)
     navigation.navigate('HomeScreen')
   }
@@ -108,7 +115,9 @@ const Login = ({setIsAuthenticated}) => {
 
             {/* Button */}
             <View style={{ marginBottom: Metrix.VerticalSize(30), marginTop: Metrix.VerticalSize(10) }}>
-              <Button text="Log In" onPress={handleSubmit} />
+              <Button text="Log In"
+              
+              onPress={handleSubmit} />
             </View>
           </View>
 

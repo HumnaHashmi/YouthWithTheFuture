@@ -11,7 +11,7 @@ import PrivacyPolicy from '../screens/PrivacyPolicy';
 const Stack = createNativeStackNavigator();
 
 const AuthNavigator = ({setIsAuthenticated}) => (
-  <Stack.Navigator initialRouteName='Login' screenOptions={{ headerShown: false }}>
+  <Stack.Navigator initialRouteName='Onboarding' screenOptions={{ headerShown: false }}>
     <Stack.Screen name="Onboarding" component={OnboardingScreen} />
     <Stack.Screen name="Login">
   {(props) => <Login {...props} setIsAuthenticated={setIsAuthenticated} />}

@@ -13,6 +13,7 @@ import Button from '../../components/ui/Button';
 import GoBack from '../../components/ui/GoBack';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Octicons from 'react-native-vector-icons/Octicons';
+import Toast from 'react-native-toast-message';
 
 const ResetPassword = () => {
   const navigation = useNavigation();
@@ -90,7 +91,15 @@ const ResetPassword = () => {
           <View style={styles.buttonContainer}>
             <Button
               text="Update Password"
-              onPress={() => navigation.navigate('Login')}
+              onPress={() => {
+                Toast.show({
+                  type: 'success',
+                  text1: 'Success',
+                  text2: 'Password updated successfully!',
+                  position: 'bottom',
+                });
+                navigation.navigate('Login');
+              }}
             />
           </View>
         </View>

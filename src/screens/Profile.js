@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   Alert,
   Image,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
@@ -19,6 +20,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign'
 import { Dropdown } from 'react-native-element-dropdown';
 import Toast from 'react-native-toast-message';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { useFocusEffect } from '@react-navigation/native';
 
 const InputField = ({ 
   label,
@@ -47,6 +49,7 @@ const InputField = ({
         style={[styles.dropdownContainer, error && { borderColor: COLORS.error }]}
         dropDownContainerStyle={styles.dropdownList}
         zIndex={9999}
+        
         labelStyle={{
           color: COLORS.primaryText,
           fontSize: Metrix.FontSmall, // ✅ match input field
@@ -83,6 +86,7 @@ const InputField = ({
         scrollViewProps={
          { showsVerticalScrollIndicator: false }
         }
+        
       />
     ) : (
       <View style={[
@@ -136,6 +140,12 @@ const [openCountry, setOpenCountry] = useState(false);
 const [valueCountry, setValueCountry] = useState(null);
 const [itemsCountry, setItemsCountry] = useState(countryData);
 
+useFocusEffect(
+     React.useCallback(() => {
+       // Reset dropdown state when screen comes into focus
+       setOpenCountry(false);
+     }, [])
+   );
   const handleSubmit = () => {
     // Handle profile form submission
    Toast.show({
@@ -177,7 +187,8 @@ const [itemsCountry, setItemsCountry] = useState(countryData);
 
 
   return (
-    <SafeAreaView style={styles.container}>
+    <TouchableWithoutFeedback onPress={() => {setOpenCountry(false)}}>
+      <SafeAreaView style={styles.container}>
         <ScrollView 
               // contentContainerStyle={styles.scrollContent}
               showsVerticalScrollIndicator={false}
@@ -287,7 +298,8 @@ const [itemsCountry, setItemsCountry] = useState(countryData);
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </TouchableWithoutFeedback>
   );
 };
 

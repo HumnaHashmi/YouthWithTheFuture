@@ -155,15 +155,20 @@ const Register = ({ navigation }) => {
               </Text>
             </TouchableOpacity>
 
-            <Button 
-              text="Register" 
-              onPress={() => Toast.show({
-                type: 'success',
-                text1: 'Success',
-                text2: 'Registration successful!',
-                position: 'bottom',
-              })} 
-            />
+        <Button 
+  text="Register" 
+  onPress={() => {
+    Toast.show({
+      type: 'success',
+      text1: 'Success',
+      text2: 'Registration successful!',
+      position: 'bottom',
+    });
+    // Navigate to Login after showing toast
+    navigation.navigate("Login");
+  }} 
+/>
+
 
             <View style={styles.loginContainer}>
               <Text style={styles.loginText}>Already have an account? </Text>
