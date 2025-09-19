@@ -12,7 +12,7 @@ import GoBack from '../components/ui/GoBack';
 
 const TermsConditions = () => {
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
          <ScrollView 
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -101,7 +101,7 @@ const TermsConditions = () => {
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

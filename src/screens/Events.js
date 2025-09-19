@@ -69,7 +69,6 @@ const {upcomingEvents,loading}= useHomeData()
       )
     } 
   return (
-     <SafeAreaView style={styles.container}>
       <ScrollView
                     style={styles.scrollView}
                     showsVerticalScrollIndicator={false}
@@ -124,7 +123,6 @@ const {upcomingEvents,loading}= useHomeData()
                     />
           </View>
           </ScrollView>
-          </SafeAreaView>
           
   )
 }

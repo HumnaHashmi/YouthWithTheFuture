@@ -7,7 +7,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
@@ -35,10 +34,7 @@ const Login = ({setIsAuthenticated}) => {
   }
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+    
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
           keyboardShouldPersistTaps="handled"
@@ -132,7 +128,6 @@ const Login = ({setIsAuthenticated}) => {
             </Text>
           </Text>
         </ScrollView>
-      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

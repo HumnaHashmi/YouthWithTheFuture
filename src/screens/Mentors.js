@@ -31,7 +31,7 @@ navigation.navigate('Tabs', { screen: 'Home' });
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
         <GoBack />
@@ -163,7 +163,7 @@ navigation.navigate('Tabs', { screen: 'Home' });
         onClose={handleModalClose}
         onBackToHome={handleModalBackToHome}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

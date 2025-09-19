@@ -11,7 +11,7 @@ const MyMentor = () => {
 
   // Empty state UI
     return (
-      <SafeAreaView style={styles.container}>
+      <View>
         <View style={styles.header}>
           <GoBack />
         </View>
@@ -31,7 +31,7 @@ const MyMentor = () => {
           onPress={() => navigation.navigate('Tabs',{screen:'Mentorship'})} // Go to mentor list
           style={styles.mentorButton}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 

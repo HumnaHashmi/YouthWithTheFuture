@@ -15,7 +15,7 @@ const Donate = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <GoBack />
@@ -68,7 +68,7 @@ const Donate = () => {
         </View>
 
       </ScrollView>
-    </SafeAreaView>
+    </View>
   )
 }
 

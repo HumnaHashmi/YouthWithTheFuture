@@ -96,7 +96,7 @@ const ContactUs = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -165,7 +165,7 @@ const ContactUs = ({ navigation }) => {
           <Button text="Submit" onPress={handleSubmit} />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

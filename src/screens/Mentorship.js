@@ -36,7 +36,6 @@ if(loading){
   )
 } 
   return (
-    <SafeAreaView style={styles.container}>
         <ScrollView
               style={styles.scrollView}
               showsVerticalScrollIndicator={false}
@@ -74,7 +73,6 @@ if(loading){
         </View>
       </View>
       </ScrollView>
-    </SafeAreaView>
   );
 };
 

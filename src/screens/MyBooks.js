@@ -191,7 +191,7 @@ const MyBooks = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <>
       {loading ? (
         <View style={styles.fullScreenLoadingContainer}>
           <ActivityIndicator size="large" color={COLORS.primary} />
@@ -254,7 +254,7 @@ const MyBooks = () => {
         onSubmit={handleFeedbackSubmit}
         book={selectedBook}
       />
-    </SafeAreaView>
+      </>
   );
 };
 

@@ -4,11 +4,19 @@ import {
   StyleSheet,
   useColorScheme,
   View,
+  Platform,
+  KeyboardAvoidingView
 } from 'react-native';
 import Navigation from './src/Navigation';
-import { COLORS } from './src/constants';
+import { COLORS, Metrix } from './src/constants';
 import CustomSplashScreen from './src/components/ui/CustomSplashScreen';
 import Toast ,{BaseToast} from 'react-native-toast-message';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import Navigator from './src/Navigation';
 const App = () => {
 
   const toastConfig = {
@@ -16,7 +24,7 @@ const App = () => {
     <BaseToast
       {...props}
       style={{ borderLeftColor: "green" }}
-      contentContainerStyle={{ paddingHorizontal: 15 }}
+      contentContainerStyle={{ paddingHorizontal: Metrix.HorizontalSize(15) }}
      text1Style={{
         color:COLORS.gray,
         fontSize: 14,
@@ -38,17 +46,34 @@ const App = () => {
   if (showSplash) {
     return <CustomSplashScreen onFinish={handleSplashFinish} />;
   }
+const isIOS = Platform.OS === "ios";
 
   return (
-       <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
       <StatusBar
-        backgroundColor={COLORS.lightBackground} 
-        barStyle="light-content"      
+        backgroundColor={COLORS.lightBackground}
+        barStyle="light-content"
       />
-      <Navigation />
-      <Toast config={toastConfig} />
-    </View>
-  );
+    {isIOS ? (
+  <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior="padding"
+    keyboardVerticalOffset={0} 
+  >
+    <Navigator />
+  </KeyboardAvoidingView>
+) : (
+  // ✅ On Android, don't wrap in KAV — let adjustResize handle it
+  <View style={{ flex: 1 }}>
+    <Navigator />
+  </View>
+)}
+
+            <Toast config={toastConfig}
+            bottomOffset={Platform.Version >= 35 ? 60 : 30}
+            />
+    </SafeAreaView>
+  )
 };
 
 const styles = StyleSheet.create({

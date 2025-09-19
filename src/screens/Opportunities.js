@@ -104,7 +104,7 @@ const renderOpportunity = (item) => (
 
 
   return (
-  <SafeAreaView style={styles.container}>
+  <View style={styles.container}>
     <ScrollView 
       style={styles.scrollContainer}
       contentContainerStyle={{ paddingBottom: Metrix.VerticalSize(20) }}
@@ -135,7 +135,7 @@ const renderOpportunity = (item) => (
       onContinue={onContinue}
       opportunity={selectedOpportunity}
     />
-  </SafeAreaView>
+  </View>
 );
 
   

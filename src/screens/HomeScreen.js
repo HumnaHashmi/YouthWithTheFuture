@@ -6,7 +6,6 @@ import {
   FlatList,
   ActivityIndicator,
   StyleSheet,
-  SafeAreaView,
 } from 'react-native';
 import { COLORS, Metrix } from '../constants';
 import { useHomeData } from '../hooks/useHomeData';
@@ -61,7 +60,6 @@ const HomeScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
        <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
@@ -120,15 +118,11 @@ const HomeScreen = () => {
 
         <View style={styles.bottomSpacing} />
       </ScrollView>
-    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
 
-  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

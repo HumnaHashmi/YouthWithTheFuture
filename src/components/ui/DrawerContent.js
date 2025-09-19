@@ -154,7 +154,7 @@ const DrawerContent = ({
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
 
       {/* Header */}
@@ -200,14 +200,12 @@ const DrawerContent = ({
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+
   header: {
     backgroundColor: COLORS.primary,
     paddingVertical: Metrix.VerticalSize(20),

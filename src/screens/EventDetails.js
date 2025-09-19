@@ -20,7 +20,7 @@ const EventDetails = ({ route }) => {
     setModalVisible(false);
   };
   return (
-    <SafeAreaView style={styles.container}>
+    <View>
       {/* Back Button */}
       <View style={styles.header}>
         <GoBack />
@@ -92,7 +92,7 @@ const EventDetails = ({ route }) => {
       </View>
 
 
-    </SafeAreaView>
+    </View>
     
   );
 };

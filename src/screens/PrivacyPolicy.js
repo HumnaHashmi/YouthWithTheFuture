@@ -12,7 +12,7 @@ import GoBack from '../components/ui/GoBack';
 
 const PrivacyPolicy = () => {
   return (
-    <SafeAreaView style={styles.container}>
+    <View>
            <ScrollView 
                 style={styles.scrollView}
                 contentContainerStyle={styles.scrollContent}
@@ -101,7 +101,7 @@ const PrivacyPolicy = () => {
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
