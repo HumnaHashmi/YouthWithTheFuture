@@ -80,26 +80,31 @@ useEffect(() => {
           </View>
 
           {/* Resend Code */}
-         <View style={styles.resendWrapper}>
-          <Text style={styles.resendText}>Didn't Get The Code? </Text>
-          <TouchableOpacity 
-            disabled={timer > 0} // disable press until timer ends
-            onPress={() => setTimer(120)} // reset timer on resend
-          >
-            <Text 
-              style={[
-                styles.resendLink,
-                { opacity: timer > 0 ? 0.5 : 1 } // faded while disabled
-              ]}
-            >
-              Resend Code
-            </Text>
-          </TouchableOpacity>
-          {timer > 0 && (
-            <Text style={styles.timer}> {formatTime(timer)}</Text>
-          )}
-        </View>
-
+               <View style={styles.resendWrapper}>
+                 <Text style={styles.resendText}>Didn't Get The Code? </Text>
+             <TouchableOpacity 
+             disabled={timer > 0}
+             onPress={() => {
+               setTimer(120); // reset timer
+               Toast.show({
+                 type: 'success',
+                 text1: 'Code Resent',
+                 text2: 'We’ve sent a new verification code to your email.',
+                 position: 'bottom',
+               });
+             }}
+           >
+             <Text style={[
+               styles.resendLink,
+               { opacity: timer > 0 ? 0.5 : 1 }
+             ]}>
+               Resend Code
+             </Text>
+           </TouchableOpacity>
+       
+       
+                 {timer > 0 && <Text style={styles.timer}>{formatTime(timer)}</Text>}
+               </View>
           {/* Next Button */}
           <View style={styles.buttonContainer}>
             <Button
@@ -180,6 +185,7 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontSmall,
     color: COLORS.primary,
     fontFamily: FONTS.GilroySemiBold,
+    marginLeft: Metrix.HorizontalSize(5),
   },
   buttonContainer: { marginTop: Metrix.VerticalSize(20) },
 });

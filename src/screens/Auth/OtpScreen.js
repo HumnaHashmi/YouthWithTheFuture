@@ -169,6 +169,7 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontSmall,
     color: COLORS.primary,
     fontFamily: FONTS.GilroySemiBold,
+    marginLeft: Metrix.HorizontalSize(5),
   },
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
