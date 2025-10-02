@@ -161,7 +161,7 @@ const Register = ({ navigation }) => {
       position: 'bottom',
     });
     // Navigate to OtpScreen after showing toast
-    navigation.navigate("OtpScreen");
+navigation.navigate("OtpScreen", { email: "test@example.com" });
   }} 
 />
 

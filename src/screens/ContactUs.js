@@ -125,7 +125,7 @@ const ContactUs = () => {
             <View style={styles.nameField}>
               <InputField
                 label="Last Name"
-                placeholder="Smith"
+                placeholder="John"
                 value={form.lastName}
                 onChangeText={(text) => handleChange('lastName', text)}
               />
@@ -150,14 +150,14 @@ const ContactUs = () => {
 
           <InputField
             label="Subject"
-            placeholder="Your Subject"
+            placeholder="Feedback about app"
             value={form.subject}
             onChangeText={(text) => handleChange('subject', text)}
           />
 
           <InputField
             label="Message"
-            placeholder="Your message here"
+            placeholder="I really like the new update!"
             value={form.message}
             onChangeText={(text) => handleChange('message', text)}
             multiline={true}

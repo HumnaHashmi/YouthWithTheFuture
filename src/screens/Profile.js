@@ -246,14 +246,16 @@ useFocusEffect(
     label="Country"
     placeholder="United States"
     placeholderTextColor={COLORS.subText}
-    value={valueCountry}
+  value={values.country}               // ← form state
     onChangeText={(val) => handleChange('country', val)}
     error={errors.country}
     isDropdown={true}
     open={openCountry}
     setOpen={setOpenCountry}
-    setValue={setValueCountry}
-    setItems={setItemsCountry}
+setValue={(callback) => {
+    const newValue = typeof callback === "function" ? callback(values.country) : callback;
+    handleChange('country', newValue);
+  }}    setItems={setItemsCountry}
     data={itemsCountry}
   />
 </View>

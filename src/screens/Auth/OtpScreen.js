@@ -10,10 +10,13 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import Toast from 'react-native-toast-message';
 import OTPTextInput from 'react-native-otp-textinput';
-
+import GoBack from '../../components/ui/GoBack';
+import { useRoute } from '@react-navigation/native';
 const OtpScreen = ({ navigation, setIsAuthenticated }) => {
   const [otp, setOtp] = useState('');
   const [canResend, setCanResend] = useState(false);
+  const route = useRoute();
+  const { email } = route.params || {}; // 👈 receive email safely
 
    const [timer, setTimer] = useState(120); // 2 minutes countdown
  
@@ -61,12 +64,15 @@ const OtpScreen = ({ navigation, setIsAuthenticated }) => {
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Verify Your Email</Text>
-          <Text style={styles.description}>
-            Enter the 4-digit verification code sent to your email.
-          </Text>
-        </View>
+       <View style={styles.header}>
+      <GoBack/>
+
+  <Text style={styles.title}>Verify Your Email</Text>
+  <Text style={styles.description}>
+    Enter the 4-digit verification code sent to your email
+  {email ? <Text style={{ fontWeight: '600' }}> ({email})</Text> : null}.
+  </Text>
+</View>
 
         {/* OTP Input */}
         <View style={styles.otpContainer}>
@@ -119,7 +125,7 @@ const styles = StyleSheet.create({
     flex: 1,
     // backgroundColor: COLORS.white,
   },
-  content: { flex: 1, paddingHorizontal: Metrix.HorizontalSize(20) ,marginTop: Metrix.VerticalSize(70)},
+  content: { flex: 1, paddingHorizontal: Metrix.HorizontalSize(20) ,marginTop: Metrix.VerticalSize(20)},
   header: {
     marginBottom: Metrix.VerticalSize(40),
   },
