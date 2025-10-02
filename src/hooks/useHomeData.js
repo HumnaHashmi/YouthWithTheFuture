@@ -165,7 +165,7 @@ export const useHomeData = () => {
         title:'Art Workshop',
         image:require('../Assets/images/upcomingevent3.jpg'),
         date: 'Date: July 20, 2025',
-        category: 'workshop'
+        category: 'event'
 
       },
       {
@@ -188,7 +188,7 @@ export const useHomeData = () => {
         title:'Leadership Workshop',
         image:require('../Assets/images/upcomingevent6.jpg'),
         date: 'Date: July 20, 2025',
-        category: 'workshop'
+        category: 'event'
 
       }
     

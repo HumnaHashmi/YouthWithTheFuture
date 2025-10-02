@@ -78,7 +78,7 @@ const UpdatePassword = () => {
             <View style={styles.inputWrapper}>
               <TextInput
                 style={styles.input}
-                placeholder="Repeat password"
+                placeholder="Confirm password"
                 placeholderTextColor={COLORS.subText}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}

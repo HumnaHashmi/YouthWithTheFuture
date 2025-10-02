@@ -23,12 +23,7 @@ const Login = ({setIsAuthenticated}) => {
 
   const handleSubmit = () => {
 
-    Toast.show({
-      type: 'success',
-      text1: 'Success',
-      text2: 'Login successful!',
-      position: 'bottom',
-    });
+ 
     setIsAuthenticated(true)
     navigation.navigate('HomeScreen')
   }

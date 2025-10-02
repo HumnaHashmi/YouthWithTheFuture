@@ -13,6 +13,7 @@ import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
 import GoBack from '../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
+import { useNavigation } from '@react-navigation/native';
 const InputField = ({
   label,
   placeholder,
@@ -50,7 +51,8 @@ const InputField = ({
   </View>
 );
 
-const ContactUs = ({ navigation }) => {
+const ContactUs = () => {
+  const navigation = useNavigation();
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -65,6 +67,7 @@ const ContactUs = ({ navigation }) => {
   };
 
   const handleSubmit = () => {
+    navigation.navigate('MainStack', { screen: 'Tabs', params: { screen: 'Home' } });
     Toast.show({
       type: 'success',
       text1: 'Form Submitted',

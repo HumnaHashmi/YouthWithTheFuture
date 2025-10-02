@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect} from 'react';
 import { 
   View, 
   Text, 
@@ -6,7 +6,7 @@ import {
   Modal, 
   StyleSheet, 
   TextInput, 
-  ScrollView 
+  ScrollView,
 } from 'react-native';
 import { COLORS, Metrix, FONTS } from '../../constants';
 import Button from './Button';
@@ -18,10 +18,23 @@ const FeedbackModal = ({
   onClose,
   onSubmit,
   book,
+  isReadOnly = false, 
+  existingFeedback = null  
 }) => {
   const [feedback, setFeedback] = useState('');
   const [shareAsPublic, setShareAsPublic] = useState(false);
-
+  
+  useEffect(() => {
+    if (isReadOnly && existingFeedback) {
+      setFeedback(existingFeedback.feedback ?? '');
+      setShareAsPublic(Boolean(existingFeedback.isPublic));
+    } else if (!isReadOnly) {
+      // reset for new feedback mode
+      setFeedback('');
+      setShareAsPublic(false);
+    }
+  }, [isReadOnly, existingFeedback, visible]);
+  
   const handleSubmit = () => {
     onSubmit(feedback, shareAsPublic);
     setFeedback('');
@@ -76,12 +89,14 @@ const FeedbackModal = ({
             value={feedback}
             onChangeText={setFeedback}
             textAlignVertical="top"
+            editable={!isReadOnly}
           />
 
           {/* Checkbox for sharing as public */}
           <TouchableOpacity 
             style={styles.checkboxContainer}
             onPress={() => setShareAsPublic(!shareAsPublic)}
+            disabled={isReadOnly}
           >
             <View style={[styles.checkbox, shareAsPublic && styles.checkboxChecked]}>
               {shareAsPublic && (
@@ -97,11 +112,19 @@ const FeedbackModal = ({
           </TouchableOpacity>
 
           {/* Submit button */}
-        <Button 
-            text="Submit"
-            onPress={handleSubmit}
-            // style={{ width: '100%' }}
-          />
+       {!isReadOnly ? (
+  <Button 
+    text="Submit"
+    onPress={handleSubmit}
+    disabled={!feedback.trim()}
+  />
+) : (
+  <Button 
+    text="Close"
+    onPress={handleClose}
+  />
+)}
+
         </View>
       </View>
     </Modal>

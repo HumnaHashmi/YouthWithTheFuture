@@ -144,11 +144,11 @@ const Register = ({ navigation }) => {
                         style={styles.checkmarkComplete}
                          />}
               </View>
-              <Text style={styles.termsText}>
-                By continuing, you are confirming that you have read and agree to our{' '}
-                <Text style={styles.linkText} onPress={() => navigation?.navigate('TermsAndCondition')}>Terms and Conditions</Text> and{' '}
-                <Text style={styles.linkText} onPress={() => navigation?.navigate('PrivacyPolicy')}>Privacy Policy</Text>
-              </Text>
+            <Text style={styles.termsText}>
+              By continuing, you are confirming that you have read and agree to our{' '}
+              <Text style={styles.linkText} onPress={() => navigation?.navigate('TermsAndCondition')}>Terms and Conditions</Text> and{' '}
+              <Text style={styles.linkText} onPress={() => navigation?.navigate('PrivacyPolicy')}>Privacy Policy</Text>.
+            </Text>
             </TouchableOpacity>
 
         <Button 

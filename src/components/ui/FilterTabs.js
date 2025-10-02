@@ -5,16 +5,16 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 const FilterTabs = ({ options, activeFilter, onFilterChange, tabSpacing = 10 }) => {
   const flatListRef = useRef(null);
 
-  useEffect(() => {
-    const index = options.findIndex((item) => item.id === activeFilter);
-    if (index !== -1 && flatListRef.current) {
-      flatListRef.current.scrollToIndex({
-        index,
-        animated: true,
-        viewPosition: 0.5, // keeps active tab centered
-      });
-    }
-  }, [activeFilter, options]);
+useEffect(() => {
+  const index = options.findIndex((item) => item.id === activeFilter);
+  if (index > 0 && flatListRef.current) {
+    flatListRef.current.scrollToIndex({
+      index,
+      animated: true,
+      viewPosition: 0.5, // center only non-first tabs
+    });
+  }
+}, [activeFilter, options]);
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
@@ -45,11 +45,7 @@ const FilterTabs = ({ options, activeFilter, onFilterChange, tabSpacing = 10 }) 
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.flatListContent}
-        getItemLayout={(data, index) => ({
-          length: Metrix.HorizontalSize(60), // estimated tab width
-          offset: Metrix.HorizontalSize(60) * index,
-          index,
-        })}
+      
       />
     </View>
   );
@@ -61,6 +57,8 @@ const styles = StyleSheet.create({
   },
   flatListContent: {
     alignItems: 'center',
+        paddingLeft: Metrix.HorizontalSize(10), // ✅ ensures first tab hugs left edge
+
   },
   tab: {
     paddingHorizontal: Metrix.HorizontalSize(13),

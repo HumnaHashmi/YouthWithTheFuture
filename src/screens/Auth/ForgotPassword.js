@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     marginBottom: Metrix.VerticalSize(15),
   },
   description: {
-    fontSize: Metrix.FontSmalls,
+    fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.tertiaryText,
     lineHeight: Metrix.VerticalSize(24),

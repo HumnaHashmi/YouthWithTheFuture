@@ -48,11 +48,13 @@ const CommunityStories = ({ navigation }) => {
   const [posts, setPosts] = useState([
     {
       id: 1,
-      name: 'Adrian John',
-      time: 'Just Now',
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-      image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
+        name: 'Alexander Kane',
+      time: '20 July',
+    type: 'bookReview',
+    bookTitle: 'Atomic Habits',
+    review: 'An amazing book that really changed how I approach daily habits.',
+ avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
+    image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
       likes: 5,
       liked: false,
     },
@@ -60,9 +62,10 @@ const CommunityStories = ({ navigation }) => {
       id: 2,
       name: 'Alexander Kane',
       time: '20 July',
-      text: '',
-      image: null,
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
+    type: 'bookReview',
+    bookTitle: 'Atomic Habits',
+    review: 'An amazing book that really changed how I approach daily habits.',
+ avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
     image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
       likes: 0,
       liked: false,
@@ -71,13 +74,26 @@ const CommunityStories = ({ navigation }) => {
       id: 3,
       name: 'Alexander Kane',
       time: '20 July',
-      text: '',
-      image: null,
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
+    type: 'bookReview',
+    bookTitle: 'Atomic Habits',
+    review: 'An amazing book that really changed how I approach daily habits.',
+ avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
     image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
       liked: false,
       likes: 0,
     },
+     {
+    id: 4,
+    name: 'Alexander Kane',
+      time: '20 July',
+    type: 'bookReview',
+    bookTitle: 'Atomic Habits',
+    review: 'An amazing book that really changed how I approach daily habits.',
+ avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
+    image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
+       likes: 10,
+    liked: false,
+  },
   ]);
 
 const toggleLike = (postId) => {
@@ -113,33 +129,32 @@ const toggleLike = (postId) => {
         </TouchableOpacity>
       </View>
         {/* Show menu when this post is active */}
-    {activeMenu === post.id && (
-      <View style={styles.dropdownMenu}>
-        {/* <TouchableOpacity onPress={() => alert("Edit Post")}>
-          <Text style={styles.menuItem}>Edit</Text>
-        </TouchableOpacity> */}
-        <Trash 
-        name='trash'
-        color={COLORS.red}
-        size={20}
-        style={styles.trash}
-        />
-        <TouchableOpacity onPress={() =>  Toast.show({
-        // type: 'success', // 'error' | 'info' | 'success'
+   {activeMenu === post.id && (
+  <View style={styles.dropdownMenu}>
+    <TouchableOpacity 
+      style={styles.removeRow}
+      onPress={() => Toast.show({
         text1: 'Removed',
-        text2: 'This post was removed successfully!',
+        text2: 'Post Removed Successfully!',
         position:'bottom',
-      })}>
+      })}
+    >
+      <Trash name='trash' color={COLORS.red} size={20} style={styles.trash} />
+      <Text style={styles.menuItem}>Remove</Text>
+    </TouchableOpacity>
+  </View>
+)}
 
-          <Text style={styles.menuItem}>Remove</Text>
-        </TouchableOpacity>
-      </View>
-    )}
 
-      {post.text ? (
-        <Text style={styles.postText}>{post.text}</Text>
-      ) : null}
-      
+     {post.type === 'bookReview' ? (
+  <View style={styles.bookReview}>
+    <Text style={styles.bookTitle}>{post.bookTitle}</Text>
+    <Text style={styles.bookReviewText}>{post.review}</Text>
+  </View>
+) : post.text ? (
+  <Text style={styles.postText}>{post.text}</Text>
+) : null}
+
       {post.image ? (
         <Image source={{ uri: post.image }} style={styles.postImage} />
       ) : null}
@@ -379,7 +394,7 @@ postButtonText: {
   },
   postCard: {
     backgroundColor: COLORS.white,
-    marginBottom: Metrix.VerticalSize(10),
+    marginBottom: Metrix.VerticalSize(8),
     borderRadius: Metrix.LightRadius,
     shadowColor: '#000',
     shadowOffset: {
@@ -389,6 +404,7 @@ postButtonText: {
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 2,
+    
   },
   postHeader: {
     flexDirection: 'row',
@@ -433,7 +449,7 @@ postButtonText: {
     color: COLORS.primaryText,
     lineHeight: 22,
     paddingHorizontal: Metrix.HorizontalSize(15),
-    paddingVertical: Metrix.VerticalSize(15),
+    paddingBottom: Metrix.VerticalSize(10),
   },
   postImage: {
     width: '100%',
@@ -506,14 +522,33 @@ menuItem: {
   fontFamily: FONTS.GilroyRegular,
   // paddingVertical: Metrix.VerticalSize(8),
   color: COLORS.error,
-  textDecorationLine:'underline',
-    paddingHorizontal:Metrix.HorizontalSize(5),
-    paddingVertical:Metrix.VerticalSize(5)
+  textDecorationLine: 'underline',
+  paddingHorizontal: Metrix.HorizontalSize(5),
+  paddingVertical: Metrix.VerticalSize(5)
 
 },
-trash:{
-  // marginTop:Metrix.VerticalSize(8),
-}
+removeRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+bookReview: {
+  paddingHorizontal: Metrix.HorizontalSize(15),
+  paddingVertical: Metrix.VerticalSize(10),
+  borderRadius: Metrix.Radius,
+  marginBottom: Metrix.VerticalSize(10),
+},
+bookTitle: {
+  fontFamily: FONTS.GilroyBold,
+  fontSize: Metrix.FontRegular,
+  color: COLORS.primary,
+  marginBottom: Metrix.VerticalSize(4),
+},
+bookReviewText: {
+  fontFamily: FONTS.GilroyRegular,
+  fontSize: Metrix.FontSmall,
+  color: COLORS.primaryText,
+  lineHeight: 20,
+},
 });
 
 export default CommunityStories;

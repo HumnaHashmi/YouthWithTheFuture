@@ -7,17 +7,13 @@ import {
   StyleSheet,
   ScrollView,
   SafeAreaView,
-  Alert,
   Image,
-  TouchableWithoutFeedback,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
 import useForm from '../hooks/useForm';
 import { validateProfile } from '../utils/validators';
 import Header from '../components/ui/Header';
-import AntDesign from 'react-native-vector-icons/AntDesign'
-import { Dropdown } from 'react-native-element-dropdown';
 import Toast from 'react-native-toast-message';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useFocusEffect } from '@react-navigation/native';
@@ -187,7 +183,6 @@ useFocusEffect(
 
 
   return (
-    <TouchableWithoutFeedback onPress={() => {setOpenCountry(false)}}>
       <SafeAreaView style={styles.container}>
         <ScrollView 
               // contentContainerStyle={styles.scrollContent}
@@ -299,7 +294,6 @@ useFocusEffect(
         </View>
       </ScrollView>
       </SafeAreaView>
-    </TouchableWithoutFeedback>
   );
 };
 
@@ -316,7 +310,7 @@ const styles = StyleSheet.create({
     marginBottom:Metrix.VerticalSize(20)
   },
   profileImageContainer: {
-    marginBottom: Metrix.VerticalSize(10),
+    marginBottom: Metrix.VerticalSize(15),
   },
   profileImage: {
     width: Metrix.HorizontalSize(80),
@@ -380,7 +374,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: Metrix.FontSmall,
     // fontFamily: FONTS.GilroyRegular,
-    color:'red',
+    color:COLORS.primaryText,
   },
   multilineInput: {
     minHeight: Metrix.VerticalSize(80),

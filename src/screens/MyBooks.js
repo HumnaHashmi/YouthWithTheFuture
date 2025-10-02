@@ -21,6 +21,7 @@ const MyBooks = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
   const [showFeedback, setShowFeedback] = useState(false)
+const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
 
   const handleMarkCompletePress = (book) => {
     setSelectedBook(book);
@@ -58,6 +59,10 @@ const MyBooks = () => {
       text2: 'Book marked as completed!',
       position: 'bottom',
     });
+    setTimeout(() => {
+      setSelectedBook(selectedBook); 
+    setShowFeedback(true);
+  }, 600);
   };
 
   const cancelMarkComplete = () => {
@@ -83,20 +88,22 @@ const MyBooks = () => {
   }
 
   const handleFeedbackSubmit = (feedback, isPublic) => {
-    // Handle feedback submission logic here
-    console.log('Feedback submitted:', {
-      book: selectedBook?.title,
-      feedback: feedback,
-      isPublic: isPublic
-    });
-    closeFeedbackModal();
-    Toast.show({
-      type: 'success',
-      text1: 'Thank you!',
-      text2: 'Your feedback has been submitted.',
-      position: 'bottom',
-    });
-  };
+  if (selectedBook) {
+    setSubmittedFeedbacks(prev => new Map(prev).set(selectedBook.id, {
+      feedback,
+      isPublic
+    }));
+  }
+
+  closeFeedbackModal();
+  Toast.show({
+    type: 'success',
+    text1: 'Thank you!',
+    text2: 'Your feedback has been submitted.',
+    position: 'bottom',
+  });
+};
+
 
   const renderBookItem = ({ item }) => {
     const completed = isCompleted(item.id);
@@ -154,7 +161,7 @@ const MyBooks = () => {
                     style={styles.checkmarkCircle}
                   />
                   <Text style={styles.markCompleteText}>
-                    Mark As{'\n'}Complete
+                    Mark as{'\n'}Complete
                   </Text>
                 </TouchableOpacity>
 
@@ -248,12 +255,15 @@ const MyBooks = () => {
         confirmText="Yes"
       />
       
-      <FeedbackModal
-        visible={showFeedback}
-        onClose={closeFeedbackModal}
-        onSubmit={handleFeedbackSubmit}
-        book={selectedBook}
-      />
+    <FeedbackModal
+  visible={showFeedback}
+  onClose={closeFeedbackModal}
+  onSubmit={handleFeedbackSubmit}
+  book={selectedBook}
+  isReadOnly={selectedBook ? submittedFeedbacks.has(selectedBook.id) : false}
+  existingFeedback={selectedBook ? submittedFeedbacks.get(selectedBook.id) : null}
+/>
+
       </>
   );
 };

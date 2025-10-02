@@ -15,10 +15,14 @@ import SuccessModal from '../components/ui/SuccessModal';
 import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+
 const Opportunities = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
+  const [signedUpOpportunities, setSignedUpOpportunities] = useState(new Set());
+
   const navigation=useNavigation()
   const opportunities = [
     {
@@ -61,10 +65,14 @@ const Opportunities = () => {
 };
 
 
-  const handleConfirmSignUp = () => {
-    setShowConfirmModal(false);
-    setShowSuccessModal(true);
-  };
+const handleConfirmSignUp = () => {
+  if (selectedOpportunity) {
+    setSignedUpOpportunities(prev => new Set([...prev, selectedOpportunity.id]));
+  }
+  setShowConfirmModal(false);
+  setShowSuccessModal(true);
+};
+
 
   const handleCloseModals = () => {
     setShowConfirmModal(false);
@@ -91,13 +99,36 @@ const renderOpportunity = (item) => (
       <Text style={styles.opportunityTitle}>{item.title}</Text>
       <Text style={styles.opportunityDate}>{item.date}</Text>
 
-      <View style={{ marginTop: Metrix.VerticalSize(6) }}>
-        <Button 
-          text="Sign Up"
-          onPress={() => handleSignUp(item)}
-          style={styles.signUpButton}
-        />
-      </View>
+     <View style={{ marginTop: Metrix.VerticalSize(6) }}>
+  {signedUpOpportunities.has(item.id) ? (
+
+<Button
+  icon={
+    <Ionicons
+      name="checkmark"
+      size={12}
+      color={COLORS.white}
+      style={styles.checkmarkComplete}
+    />
+  }
+  text="Already Signed Up"
+  style={styles.alreadySignedUpButton} // 👈 smaller size
+  textStyle={styles.requestedButton}
+  disabled={true}
+/>
+
+            
+    
+  ) : (
+    <Button 
+      text="Sign Up"
+      onPress={() => handleSignUp(item)}
+      style={styles.signUpButton}
+    />
+    
+  )}
+</View>
+
     </View>
   </View>
 );
@@ -206,6 +237,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: Metrix.HorizontalSize(30),
     alignSelf:'flex-start'
   },
+  requestedButton:{
+    color:COLORS.primaryText
+
+  },
+  checkmarkComplete:{
+  padding: Metrix.HorizontalSize(1), // instead of fixed width/height
+  borderRadius: Metrix.Radius,
+  borderWidth: 2,
+//   borderColor:COLORS.success,
+  backgroundColor:COLORS.primaryText    ,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginRight: Metrix.HorizontalSize(6),
+  },
+  alreadySignedUpButton: {
+  backgroundColor: COLORS.secondary,
+  paddingVertical: Metrix.VerticalSize(10),  // smaller height
+  paddingHorizontal: Metrix.HorizontalSize(20), // smaller width
+  alignSelf: 'flex-start',
+  flexDirection: 'row', // icon + text inline
+  alignItems: 'center',
+  borderRadius: Metrix.Radius
+},
 
 });
 
