@@ -193,81 +193,110 @@ export const useHomeData = () => {
       }
     
     ];
-  const mockMentor=[
+ const mockMentor=[
       {
-          id:1,
+        id:1,
         title:"Jason Rybak",
         image:require("../Assets/images/mentor1.jpg"),
-        description:"Professor at Harvard"
+        description:"Professor at Harvard",
+        requested: true, // User has requested this mentor
+        status: 'connected', // 'connected', 'pending', 'requested'
+        email: 'jason.rybak@harvard.edu',
+        phone: '111-222-333-4444'
       },
-            {
-          id:2,
-        title:"Jason Rybak",
+      {
+        id:2,
+        title:"Sarah Mitchell",
         image:require("../Assets/images/mentor2.jpg"),
-        description:"Professor at Harvard"
+        description:"Senior Engineer at Google",
+        requested: true,
+        status: 'pending',
+        email: 'sarah.mitchell@google.com',
+        phone: '222-333-444-5555'
       },
-            {
-          id:3,
-        title:"Jason Rybak",
+      {
+        id:3,
+        title:"Michael Chen",
         image:require("../Assets/images/mentor3.jpg"),
-        description:"Professor at Harvard"
-      }
-      ,
-            {
-          id:4,
-        title:"Jason Rybak",
+        description:"Data Scientist at Meta",
+        requested: true,
+        status: 'requested',
+        email: 'michael.chen@meta.com',
+        phone: '333-444-555-6666'
+      },
+      {
+        id:4,
+        title:"Emily Rodriguez",
         image:require("../Assets/images/mentor4.jpg"),
-        description:"Professor at Harvard"
+        description:"Product Manager at Amazon",
+        requested: false, // Not requested yet
+        status: 'available',
       },
-            {
-          id:5,
-        title:"Jason Rybak",
+      {
+        id:5,
+        title:"David Kim",
         image:require("../Assets/images/mentor5.jpg"),
-        description:"Professor at Harvard"
+        description:"UX Designer at Apple",
+        requested: false,
+        status: 'available',
       },
-            {
-          id:6,
-        title:"Jason Rybak",
+      {
+        id:6,
+        title:"Lisa Anderson",
         image:require("../Assets/images/mentor6.jpg"),
-        description:"Professor at Harvard"
+        description:"Marketing Director at Netflix",
+        requested: false,
+        status: 'available',
       },
-            {
-          id:7,
-        title:"Jason Rybak",
+      {
+        id:7,
+        title:"James Wilson",
         image:require("../Assets/images/mentor7.jpg"),
-        description:"Professor at Harvard"
+        description:"AI Researcher at OpenAI",
+        requested: false,
+        status: 'available',
       },
-            {
-          id:8,
-        title:"Jason Rybak",
+      {
+        id:8,
+        title:"Maria Garcia",
         image:require("../Assets/images/mentor8.jpg"),
-        description:"Professor at Harvard"
+        description:"Startup Founder & CEO",
+        requested: false,
+        status: 'available',
       },
-            {
-          id:9,
-        title:"Jason Rybak",
+      {
+        id:9,
+        title:"Robert Taylor",
         image:require("../Assets/images/mentor9.jpg"),
-        mentor:"Professor at Harvard"
+        description:"Professor at MIT",
+        requested: false,
+        status: 'available',
       },
-         {
-          id:10,
-        title:"Jason Rybak",
+      {
+        id:10,
+        title:"Jennifer Lee",
         image:require("../Assets/images/mentor9.jpg"),
-        mentor:"Professor at Harvard"
+        description:"Software Architect",
+        requested: false,
+        status: 'available',
       },
-         {
-          id:11,
-        title:"Jason Rybak",
+      {
+        id:11,
+        title:"Chris Brown",
         image:require("../Assets/images/mentor9.jpg"),
-        mentor:"Professor at Harvard"
+        description:"Financial Analyst",
+        requested: false,
+        status: 'available',
       },
-         {
-          id:12,
-        title:"Jason Rybak",
+      {
+        id:12,
+        title:"Amanda White",
         image:require("../Assets/images/mentor9.jpg"),
-        mentor:"Professor at Harvard"
+        description:"Cybersecurity Expert",
+        requested: false,
+        status: 'available',
       }
-      ]
+    ];
     setTimeout(() => {
       setBooks(mockBooks);
       setFreshReadBooks(mockFreshRead);

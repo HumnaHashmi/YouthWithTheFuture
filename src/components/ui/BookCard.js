@@ -1,16 +1,25 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet, Linking } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import BookDetailsScreen from '../../screens/BookDetailsScreen';
-
 const BookCard = ({ book, onPress, showInfo = true }) => {
   const navigation=useNavigation()
   const isFree = book.price === 0 || book.isFree === true;
 console.log(book,'book')
-const handleBookPress=(book)=>{
-  navigation.navigate('BookDetailsScreen',{book})
-}
+const handleBookPress = (book) => {
+  // example fallback purchase link
+  const purchaseLink = book.purchaseLink || 
+    'https://www.amazon.com/48-Laws-Power-Robert-Greene/dp/0140280197';
+
+  if (book.isFree === true || book.price === 0) {
+    // Free book → open inside app
+    navigation.navigate('BookDetailsScreen', { book });
+  } else {
+    // Paid book → redirect to external purchase page
+    Linking.openURL(purchaseLink);
+  }
+};
   return (
     <TouchableOpacity style={styles.container} onPress={()=>handleBookPress(book)}>
       <Image 

@@ -48,6 +48,27 @@ useEffect(() => {
     return `${m}:${s < 10 ? `0${s}` : s}`;
   };
 
+ const Next = () => {
+    if (code.trim().length === 0) {
+      Toast.show({
+        type: 'error',
+        text1: 'Code Required',
+        text2: 'Please enter a verification code.',
+        position: 'bottom',
+      });
+      return;
+    }
+
+    // If code is entered, show success toast and navigate
+    Toast.show({
+      type: 'success',
+      text1: 'Success',
+      text2: 'Verification successful!',
+      position: 'bottom',
+    });
+    navigation.navigate('ResetPassword');
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -109,22 +130,14 @@ useEffect(() => {
           <View style={styles.buttonContainer}>
             <Button
               text="Next"
-              onPress={() => {
-                Toast.show({
-                  type: 'success',
-                  text1: 'Success',
-                  text2: 'Verification successful!',
-                  position: 'bottom',
-                });
-                navigation.navigate('ResetPassword');
-              }}
+              onPress={Next}
             />
           </View>
         </View>
       </View>
     </SafeAreaView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

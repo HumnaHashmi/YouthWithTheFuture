@@ -18,7 +18,10 @@ const navigation=useNavigation()
   const handleModalBackToHome = () => {
     setShowRequestModal(false);
     setMentorshipStatus('requested');
-navigation.navigate('Tabs', { screen: 'Home' });
+// navigation.navigate('Tabs', { screen: 'Home' });
+setTimeout(() => {
+  navigation.navigate('Tabs', { screen: 'Home' });
+}, 600);
   };
 
   const handleModalClose = () => {
