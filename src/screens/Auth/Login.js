@@ -15,18 +15,57 @@ import Octicons from 'react-native-vector-icons/Octicons';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import Toast from 'react-native-toast-message';
+import { useLoginUserMutation } from '../../api/authApi';
 const Login = ({setIsAuthenticated}) => {
   const navigation = useNavigation();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit = () => {
+  const [loginUser] = useLoginUserMutation();
 
- 
-    setIsAuthenticated(true)
-    navigation.navigate('HomeScreen')
+const handleSubmit = async () => {
+  try {
+    if (!email || !password) {
+      Toast.show({
+        type: 'error',
+        text1: 'Missing Fields',
+        text2: 'Please enter your email and password.',
+        position: 'bottom',
+      });
+      return;
+    }
+
+    const payload = { email, password };
+    console.log('Login Payload:', payload);
+
+    const response = await loginUser(payload).unwrap();
+    console.log('✅ Login Response:', response);
+
+    if (response?.statusCode === 200) {
+      setIsAuthenticated(true); // ✅ Auto-switches to DrawerStack → Home tab
+    } else {
+      Toast.show({
+        type: 'error',
+        text1: 'Login Failed',
+        text2: response?.message || 'Invalid credentials.',
+        position: 'bottom',
+      });
+      setIsAuthenticated(false);
+    }
+
+  } catch (error) {
+    console.log('❌ Login Error:', error);
+    Toast.show({
+      type: 'error',
+      text1: 'Error',
+      text2: error?.data?.message || error?.message || 'Unable to login.',
+      position: 'bottom',
+    });
+    setIsAuthenticated(false);
   }
+};
+
   return (
     <SafeAreaView style={styles.container}>
     

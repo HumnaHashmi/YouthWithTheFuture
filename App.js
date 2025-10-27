@@ -17,6 +17,10 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import Navigator from './src/Navigation';
+import { Provider } from 'react-redux';
+import { store } from './src/Redux/store';
+
+
 const App = () => {
 
   const toastConfig = {
@@ -49,7 +53,8 @@ const App = () => {
 const isIOS = Platform.OS === "ios";
 
   return (
-      <SafeAreaView style={styles.container}>
+    <Provider store={store}>
+         <SafeAreaView style={styles.container}>
       <StatusBar
         backgroundColor={COLORS.lightBackground}
         barStyle="light-content"
@@ -73,6 +78,7 @@ const isIOS = Platform.OS === "ios";
             bottomOffset={Platform.Version >= 35 ? 60 : 30}
             />
     </SafeAreaView>
+      </Provider>
   )
 };
 

@@ -13,11 +13,14 @@ import Button from '../../components/ui/Button';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import GoBack from '../../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
+import { useRoute } from '@react-navigation/native';
+import { useVerifyAuthCodeMutation, useResendAuthCodeMutation} from '../../api/authApi';
 const VerifyCode = () => {
   const navigation = useNavigation();
   const [code, setCode] = useState('');
   const [timer, setTimer] = useState(120); // 2 minutes countdown
-
+  const route = useRoute();
+  const { email } = route.params || {}; 
 useEffect(() => {
   if (timer > 0) {
     const interval = setInterval(() => {
@@ -47,8 +50,10 @@ useEffect(() => {
     const s = seconds % 60;
     return `${m}:${s < 10 ? `0${s}` : s}`;
   };
+  const [verifyAuthCode] = useVerifyAuthCodeMutation();
+  const [resendAuthCode, { isLoading: resendLoading }] = useResendAuthCodeMutation();
 
- const Next = () => {
+ const Next = async() => {
     if (code.trim().length === 0) {
       Toast.show({
         type: 'error',
@@ -59,16 +64,85 @@ useEffect(() => {
       return;
     }
 
-    // If code is entered, show success toast and navigate
-    Toast.show({
-      type: 'success',
-      text1: 'Success',
-      text2: 'Verification successful!',
-      position: 'bottom',
-    });
-    navigation.navigate('ResetPassword');
+  try{
+       const payload={
+         authCodeTypeId: 1,
+         userEmail: email,
+         authCode: code,
+
+       }
+       console.log("Verification Payload:", payload);
+       const response = await verifyAuthCode(payload).unwrap();
+       console.log("Verification Response:", response);
+      if(response?.statusCode===200){
+ 
+             Toast.show({
+               type: 'success',
+               text1: 'Success',
+               text2: 'Verification Successful!',
+               position: 'bottom',
+             });
+           navigation.navigate('ResetPassword', { email });
+ 
+      }else{
+           Toast.show({
+             type: 'error',
+             text1: 'Verification Failed',
+             text2: response?.message || 'Invalid verification code.',
+             position: 'bottom',
+           });
+      }
+ 
+     }catch (error) {
+       console.log('Verification Error:', error);
+       Toast.show({
+         type: 'error',
+         text1: 'Verification Failed',
+         text2: (error?.data?.message) || error?.message || 'Unable to verify code.',
+         position: 'bottom',
+       });
+     }
+ 
+ 
   };
 
+  const handleResend = async () => {
+    try {
+      const payload = {
+        emailAddress: email,
+        AuthCodeTypeId: 1,
+      };
+      console.log('Resend Payload:', payload);
+      const response = await resendAuthCode(payload).unwrap();
+      console.log('Resend Response:', response);
+
+      if (response?.statusCode === 200) {
+        setTimer(120);
+        Toast.show({
+          type: 'success',
+          text1: 'Code Resent',
+          text2: 'We’ve sent a new verification code to your email.',
+          position: 'bottom',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Resend Failed',
+          text2: response?.message || 'Unable to resend code.',
+          position: 'bottom',
+        });
+      }
+  
+    } catch (error) {
+      console.log('Resend Error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Resend Failed',
+        text2: error?.data?.message || error?.message || 'Unable to resend code.',
+        position: 'bottom',
+      });
+    }
+  };
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -79,7 +153,7 @@ useEffect(() => {
         <View style={styles.header}>
           <Text style={styles.title}>Enter a Code</Text>
           <Text style={styles.description}>
-            Please enter the verification code sent to your email address.
+            Please enter the verification code sent to your {email}.
           </Text>
         </View>
 
@@ -105,15 +179,7 @@ useEffect(() => {
                  <Text style={styles.resendText}>Didn't Get The Code? </Text>
              <TouchableOpacity 
              disabled={timer > 0}
-             onPress={() => {
-               setTimer(120); // reset timer
-               Toast.show({
-                 type: 'success',
-                 text1: 'Code Resent',
-                 text2: 'We’ve sent a new verification code to your email.',
-                 position: 'bottom',
-               });
-             }}
+             onPress={handleResend}
            >
              <Text style={[
                styles.resendLink,

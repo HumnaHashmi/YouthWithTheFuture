@@ -11,9 +11,8 @@ const Navigation = () => {
   return (
     <NavigationContainer>
        <View style={styles.appContainer}>
-   
-      {isAuthenticated ? <DrawerStack   setIsAuthenticated={setIsAuthenticated}/> : <AuthNavigator setIsAuthenticated={setIsAuthenticated} />}
-           </ View>
+      {isAuthenticated ? <DrawerStack setIsAuthenticated={setIsAuthenticated} /> : <AuthNavigator setIsAuthenticated={setIsAuthenticated} />}
+           </View>
     </NavigationContainer>
     
   );

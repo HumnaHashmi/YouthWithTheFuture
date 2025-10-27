@@ -14,6 +14,9 @@ import GoBack from '../../components/ui/GoBack';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Octicons from 'react-native-vector-icons/Octicons';
 import Toast from 'react-native-toast-message';
+import { useResetPasswordMutation } from '../../api/authApi';
+import { useRoute } from '@react-navigation/native';
+
 
 const ResetPassword = () => {
   const navigation = useNavigation();
@@ -21,6 +24,70 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [resetPassword] = useResetPasswordMutation();
+  const route = useRoute();
+  const { email } = route.params || {};
+  const handleSubmit = async () => {
+    try {
+      if (!password || !confirmPassword) {
+        Toast.show({
+          type: 'error',
+          text1: 'Missing Fields',
+          text2: 'Please enter your new password and confirm it.',
+          position: 'bottom',
+        });
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        Toast.show({
+          type: 'error',
+          text1: 'Password Mismatch',
+          text2: 'Please make sure both passwords match.',
+          position: 'bottom',
+        });
+        return;
+      }
+
+      const payload = 
+     {
+    emailTypeId: 2,
+    userEmail: email,
+    newPassword: password,
+    confirmPassword: confirmPassword
+  };
+      console.log('Reset Password Payload:', payload);
+
+      const response = await resetPassword(payload).unwrap();
+      console.log('✅ Reset Password Response:', response);
+
+      if (response?.statusCode === 200) {
+        Toast.show({
+                  type: 'success',
+                  text1: 'Success',
+                  text2: 'Password updated successfully!',
+                  position: 'bottom',
+                });
+        navigation.navigate('Login');
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Reset Failed',
+          text2: response?.message || 'Unable to reset password.',
+          position: 'bottom',
+        });
+      }
+
+    } catch (error) {
+      console.log('❌ Reset Password Error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error?.data?.message || error?.message || 'Unable to reset password.',
+        position: 'bottom',
+      });
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -91,15 +158,7 @@ const ResetPassword = () => {
           <View style={styles.buttonContainer}>
             <Button
               text="Update Password"
-              onPress={() => {
-                Toast.show({
-                  type: 'success',
-                  text1: 'Success',
-                  text2: 'Password updated successfully!',
-                  position: 'bottom',
-                });
-                navigation.navigate('Login');
-              }}
+              onPress={handleSubmit}
             />
           </View>
         </View>

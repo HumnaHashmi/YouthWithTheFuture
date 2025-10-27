@@ -10,9 +10,42 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import GoBack from '../../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
+import { useForgotPasswordMutation } from '../../api/authApi';
 const ForgotPassword = ({ navigation }) => {
   const [email, setEmail] = useState('');
+    
 
+  const [forgotPassword] = useForgotPasswordMutation();
+
+  const handleForgotPassword = async () => {
+    try {
+      const response = await forgotPassword({ emailAddress: email }).unwrap();
+      console.log("Forgot Password Response:", response);
+      if(response?.statusCode===200){
+         Toast.show({
+                  type: 'success',
+                  text1: 'Success',
+                  text2: 'Verification code sent to your email!',
+                  position: 'bottom',
+                });
+                navigation.navigate('VerifyCode', { email });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: response?.message || 'Failed to send reset email.',
+          position: 'bottom',
+        });
+      }
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error?.data?.message || 'Failed to send reset email.',
+        position: 'bottom',
+      });
+    }
+  };
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -48,15 +81,7 @@ const ForgotPassword = ({ navigation }) => {
           <View style={styles.buttonContainer}>
             <Button 
               text="Next"
-              onPress={() => {
-                Toast.show({
-                  type: 'success',
-                  text1: 'Success',
-                  text2: 'Verification code sent to your email!',
-                  position: 'bottom',
-                });
-                navigation.navigate('VerifyCode');
-              }}
+              onPress={handleForgotPassword}
             />
           </View>
         </View>

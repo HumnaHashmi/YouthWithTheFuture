@@ -12,6 +12,7 @@ import Toast from 'react-native-toast-message';
 import OTPTextInput from 'react-native-otp-textinput';
 import GoBack from '../../components/ui/GoBack';
 import { useRoute } from '@react-navigation/native';
+import { useVerifyAuthCodeMutation, useResendAuthCodeMutation} from '../../api/authApi';
 const OtpScreen = ({ navigation, setIsAuthenticated }) => {
   const [otp, setOtp] = useState('');
   const [canResend, setCanResend] = useState(false);
@@ -29,8 +30,11 @@ const OtpScreen = ({ navigation, setIsAuthenticated }) => {
    }
  }, [timer]);
 
-  const handleVerify = () => {
-    if (otp.trim().length < 4) {
+  const [verifyAuthCode] = useVerifyAuthCodeMutation();
+  const [resendAuthCode, { isLoading: resendLoading }] = useResendAuthCodeMutation();
+
+  const handleVerify = async () => {
+    if (otp.trim().length < 4 || otp.trim().length===0) {
       Toast.show({
         type: 'error',
         text1: 'Code Required',
@@ -39,18 +43,48 @@ const OtpScreen = ({ navigation, setIsAuthenticated }) => {
       });
       return;
     }
+    try{
+      const payload={
+        authCodeTypeId: 3,
+        userEmail: email,
+        authCode: otp,
 
-    setIsAuthenticated(true);
+      }
+      console.log("OTP Verification Payload:", payload);
+      const response = await verifyAuthCode(payload).unwrap();
+      console.log("OTP Verification Response:", response);
+     if(response?.statusCode===200){
 
-    Toast.show({
-      type: 'success',
-      text1: 'Success',
-      text2: 'OTP Verified Successfully!',
-      position: 'bottom',
-    });
+            Toast.show({
+              type: 'success',
+              text1: 'Success',
+              text2: 'OTP Verified Successfully!',
+              position: 'bottom',
+            });
+          setIsAuthenticated(true);
 
-    navigation.navigate('Home');
+     }else{
+          Toast.show({
+            type: 'error',
+            text1: 'Verification Failed',
+            text2: response?.message || 'Invalid verification code.',
+            position: 'bottom',
+          });
+     }
+
+    }catch (error) {
+      console.log('OTP Verification Error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Verification Failed',
+        text2: (error?.data?.message) || error?.message || 'Unable to verify code.',
+        position: 'bottom',
+      });
+    }
+
+
   };
+
 
 
 
@@ -59,6 +93,46 @@ const OtpScreen = ({ navigation, setIsAuthenticated }) => {
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+const handleResend = async () => {
+  try {
+    const payload = {
+      emailAddress: email,
+      AuthCodeTypeId: 1,
+    };
+    console.log('Resend OTP Payload:', payload);
+    const response = await resendAuthCode(payload).unwrap();
+    console.log('Resend OTP Response:', response);
+
+    if (response?.statusCode === 200) {
+      setTimer(120);
+      Toast.show({
+        type: 'success',
+        text1: 'Code Resent',
+        text2: 'We’ve sent a new verification code to your email.',
+        position: 'bottom',
+      });
+    } else {
+      Toast.show({
+        type: 'error',
+        text1: 'Resend Failed',
+        text2: response?.message || 'Unable to resend code.',
+        position: 'bottom',
+      });
+    }
+
+  } catch (error) {
+    console.log('Resend OTP Error:', error);
+    Toast.show({
+      type: 'error',
+      text1: 'Resend Failed',
+      text2: error?.data?.message || error?.message || 'Unable to resend code.',
+      position: 'bottom',
+    });
+  }
+};
+
+      
 
   return (
     <SafeAreaView style={styles.container}>
@@ -89,15 +163,7 @@ const OtpScreen = ({ navigation, setIsAuthenticated }) => {
           <Text style={styles.resendText}>Didn't Get The Code? </Text>
       <TouchableOpacity 
       disabled={timer > 0}
-      onPress={() => {
-        setTimer(120); // reset timer
-        Toast.show({
-          type: 'success',
-          text1: 'Code Resent',
-          text2: 'We’ve sent a new verification code to your email.',
-          position: 'bottom',
-        });
-      }}
+      onPress={handleResend}
     >
       <Text style={[
         styles.resendLink,

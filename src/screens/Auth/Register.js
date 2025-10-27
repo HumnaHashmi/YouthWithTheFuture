@@ -15,6 +15,8 @@ import Octicons from 'react-native-vector-icons/Octicons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import GoBack from '../../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
+import {useRegisterUserMutation} from '../../api/authApi';
+
   const InputField = ({
     label,
     placeholder,
@@ -54,10 +56,18 @@ import Toast from 'react-native-toast-message';
   );
 
 const Register = ({ navigation }) => {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [phone, setPhone] = useState("");
+
+
+  const [registerUser] = useRegisterUserMutation();
 
   const formatPhoneNumber = (value) => {
     if (!value) return value;
@@ -69,6 +79,68 @@ const Register = ({ navigation }) => {
     if (limited.length <= 10) return `${limited.slice(0, 3)}-${limited.slice(3, 6)}-${limited.slice(6)}`;
     return `${limited.slice(0, 1)}-${limited.slice(1, 4)}-${limited.slice(4, 7)}-${limited.slice(7)}`;
   };
+
+  const handleRegister=async()=>{
+    console.log("check")
+     if (!email || !password || !firstName || !lastName || !phone) {
+      Toast.show({ type: 'error', text1: 'All fields are required' });
+      return;
+    }
+        if (password !== confirmPassword) {
+      Toast.show({ type: 'error', text1: 'Passwords do not match' });
+      console.log("Passwords do not match");
+      return;
+    }
+    if(!agreedToTerms){
+      Toast.show({ type: 'error', text1: 'You must agree to the terms and conditions' });
+      return;
+    }
+    try{
+        const payload = {
+        userTypeId: 1,
+        email,
+        password,
+        firstName,
+        lastName,
+        phonenumber:phone,
+      };
+      console.log('➡️ Register payload:', payload);
+      const res = await registerUser(payload).unwrap();
+      console.log('✅ Register success:', res);
+      if(res?.statusCode===200){
+      Toast.show({
+                type: 'success',
+                text1: 'Success',
+                text2: 'Registration successful!',
+                position: 'bottom',
+              });
+              // Navigate to OtpScreen after showing toast
+          navigation.navigate("OtpScreen", { email: email });
+      }
+      else{
+          Toast.show({
+            type: 'error',
+            text1: 'Registration Failed',
+            text2: res?.message || 'Unable to register with provided details.',
+            position: 'bottom',
+          });
+      }
+    }  catch (error) {
+  console.error('❌ Register error:', error);
+  
+  const errorMessage = 
+    error?.data?.message || // API error message
+    error?.message ||       // JS error message
+    'Registration failed';  // fallback
+
+  Toast.show({
+    type: 'error',
+    text1: 'Registration failed',
+    text2: errorMessage,
+  });
+}
+
+            }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -91,10 +163,18 @@ const Register = ({ navigation }) => {
           <View style={styles.form}>
             <View style={styles.nameRow}>
               <View style={styles.nameField}>
-                <InputField label="First Name" placeholder="First name here" />
+                <InputField label="First Name"
+                 placeholder="First name here" 
+                 onChangeText={setFirstName}
+                 value={firstName}
+                 />
               </View>
               <View style={styles.nameField}>
-                <InputField label="Last Name" placeholder="Last name here" />
+                <InputField label="Last Name"
+                 placeholder="Last name here"
+                 onChangeText={setLastName}
+                 value={lastName}
+                 />
               </View>
             </View>
 
@@ -102,6 +182,8 @@ const Register = ({ navigation }) => {
               label="Email Address"
               placeholder="Enter your email address"
               keyboardType="email-address"
+              value={email}
+              onChangeText={setEmail}
             />
 
                <InputField
@@ -118,6 +200,8 @@ const Register = ({ navigation }) => {
               showPasswordToggle={true}
               showPassword={showPassword}
               onTogglePassword={() => setShowPassword(!showPassword)}
+              value={password}
+              onChangeText={setPassword}
             />
 
             <InputField
@@ -127,6 +211,8 @@ const Register = ({ navigation }) => {
               showPasswordToggle={true}
               showPassword={showConfirmPassword}
               onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)}
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
             />
 
             {/* Terms */}
@@ -153,16 +239,7 @@ const Register = ({ navigation }) => {
 
         <Button 
   text="Register" 
-  onPress={() => {
-    Toast.show({
-      type: 'success',
-      text1: 'Success',
-      text2: 'Registration successful!',
-      position: 'bottom',
-    });
-    // Navigate to OtpScreen after showing toast
-navigation.navigate("OtpScreen", { email: "test@example.com" });
-  }} 
+  onPress={handleRegister} 
 />
 
 

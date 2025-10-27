@@ -18,8 +18,8 @@ import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Button from './Button';
 import GoBack from './GoBack';
-import { Screen } from 'react-native-screens';
-
+import Toast from 'react-native-toast-message';
+import { useLogoutUserMutation } from '../../api/authApi';
 const DrawerContent = ({
   navigation,
   setIsAuthenticated = { setIsAuthenticated },
@@ -87,10 +87,42 @@ const DrawerContent = ({
     },
   ];
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    navigation.navigate('Login');
-  };
+const [logoutUser, { isLoading: logoutLoading }] = useLogoutUserMutation();
+
+const handleLogout = async () => {
+  try {
+    console.log('Logging out...');
+    const response = await logoutUser().unwrap();
+    console.log('Logout Response:', response);
+
+    if (response?.statusCode === 200) {
+      Toast.show({
+        type: 'success',
+        text1: 'Logged Out',
+        text2: response?.message || 'Logout successful.',
+        position: 'bottom',
+      });
+      setIsAuthenticated(false);
+      navigation.navigate('Login');
+    } else {
+      Toast.show({
+        type: 'error',
+        text1: 'Logout Failed',
+        text2: response?.message || 'Something went wrong.',
+        position: 'bottom',
+      });
+    }
+  } catch (error) {
+    console.log('Logout Error:', error);
+    Toast.show({
+      type: 'error',
+      text1: 'Logout Error',
+      text2: error?.data?.message || error?.message || 'Unable to logout.',
+      position: 'bottom',
+    });
+  }
+};
+
 
   // Function to render different icon types
   const renderIcon = item => {
