@@ -1,5 +1,5 @@
 // src/screens/HomeScreen.js
-import React from 'react';
+import {React,useEffect} from 'react';
 import {
   View,
   ScrollView,
@@ -17,9 +17,57 @@ import EventCard from '../components/ui/EventCard';
 import SearchComp from '../components/ui/SearchComp';
 import Greeting from '../components/ui/Greeting';
 import { useNavigation } from '@react-navigation/native';
+import { useGetBookPageListMutation, useGetFreshReadBookPageListMutation,useGetEventPageListMutation } from '../api/mainApi';
 const HomeScreen = () => {
-  const { books, freshReads, upcomingEvents, loading } = useHomeData();
+
   const navigation = useNavigation();
+
+
+  // ✅ Hooks from RTK Query
+  const [getBooks, { data: bookData, isLoading: loadingBooks, error: bookError }] =
+    useGetBookPageListMutation();
+ 
+  const [getFreshReads, { data: freshReadData, isLoading: loadingFreshReads, error: freshReadError }] =
+    useGetFreshReadBookPageListMutation();
+
+    const [getEvents, { data: eventData, isLoading: loadingEvents, error: eventError }] =
+    useGetEventPageListMutation();
+  // 🟡 Fetch books and fresh reads when component mounts
+  useEffect(() => {
+    console.log('Fetching books');
+    const payload = {
+      pageNumber: 1,
+      pageSize: 10,
+      recordCount: 0,
+      searchTerm: '',
+      bookTypeId: 0,
+      eventTypeId: 0,
+      userId: 1,
+    };
+
+    getBooks(payload);
+    getFreshReads(payload);
+    getEvents(payload);
+  }, []);
+
+  // Extracting data
+  const books = bookData?.data?.list || [];
+  console.log(books,'books')
+
+  const freshReads = freshReadData?.data?.list || [];
+  console.log(freshReads,'freshReads')
+
+  const loading = loadingBooks || loadingFreshReads;
+
+  const upcomingEvents = eventData?.data?.list || [];
+  console.log(upcomingEvents,'upcomingEvents')
+  // Handle errors (optional)
+  useEffect(() => {
+    if (bookError ) {
+      console.log('❌ Error fetching data:', bookError);
+    }
+  }, [bookError]);
+
 
   const handleBookPress = (book) => {
     console.log('Book pressed:', book.title);

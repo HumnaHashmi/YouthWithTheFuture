@@ -5,18 +5,17 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { COLORS, Metrix } from "../constants";
 import GoBack from "../components/ui/GoBack";
 import { useNavigation } from "@react-navigation/native";
-const BookDetailsScreen = () => {
-  const bookUrl = "https://icseindia.org/document/sample.pdf";
+const BookDetailsScreen = (book) => {
+  const bookUrl = book?.url || book?.bookLink;
   const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${bookUrl}`;
   
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const webViewRef = useRef(null);
   const navigation = useNavigation();
-  const onClose=() => {
+  const onClose = () => {
     navigation.goBack();
-
-  }
+  };
 
   // Timeout safeguard (e.g., 10s)
   React.useEffect(() => {

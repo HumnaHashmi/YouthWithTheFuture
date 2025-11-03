@@ -8,13 +8,15 @@ const FreshReadCard = ({ item, onPress,index }) => {
   const handleBookPress=(book)=>{
   navigation.navigate('BookDetailsScreen',{book})
 }
+
+console.log(item,'freshread item')
   return (
     <View style={[styles.container, index === 0 && { marginLeft: Metrix.HorizontalSize(17) }]}>
-      <TouchableOpacity style={[styles.card, { backgroundColor: item.bgColor || COLORS.primary }]} onPress={onPress}>
+      <TouchableOpacity style={[styles.card, { backgroundColor: COLORS.primary }]} onPress={onPress}>
         {/* Left Text Section */}
         <View style={styles.textContainer}>
           <Text style={styles.description}>
-            {item.description}
+            {item.descrption}
           </Text>
           
           <Button
@@ -27,7 +29,11 @@ const FreshReadCard = ({ item, onPress,index }) => {
 
         {/* Right Image with Free Tag */}
         <View style={styles.imageContainer}>
-          <Image source={item.cover} style={styles.coverImage} resizeMode="contain" />
+          <Image
+            source={{ uri: item.bookPircturePath }}
+            style={styles.coverImage}
+            resizeMode="contain"
+          />
           
           <View style={styles.priceTag}>
             <Text style={styles.priceText}>Free</Text>

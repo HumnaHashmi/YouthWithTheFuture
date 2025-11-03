@@ -5,8 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import BookDetailsScreen from '../../screens/BookDetailsScreen';
 const BookCard = ({ book, onPress, showInfo = true }) => {
   const navigation=useNavigation()
-  const isFree = book.price === 0 || book.isFree === true;
-console.log(book,'book')
+console.log(book,'only books')
 const handleBookPress = (book) => {
   // example fallback purchase link
   const purchaseLink = book.purchaseLink || 
@@ -20,17 +19,27 @@ const handleBookPress = (book) => {
     Linking.openURL(purchaseLink);
   }
 };
+
+const bookCategory = (book) => {
+  if(book.bookingTypeId===1){
+    return 'Free';
+  }if(book.bookingTypeId===2){
+    return 'Paid';
+  }if(book.bookingTypeId===3){
+    return 'Devotional';
+}
+}
   return (
     <TouchableOpacity style={styles.container} onPress={()=>handleBookPress(book)}>
       <Image 
-        source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover} 
+        source={typeof book.bookPicturePath === 'string' ? { uri: book.bookPicturePath } : book.bookPicturePath} 
         style={styles.cover} 
       />
       
       {/* Price Tag */}
       <View style={styles.priceTag}>
         <Text style={styles.priceText}>
-          {isFree ? 'Free' : 'Paid'}
+          {bookCategory(book)}
         </Text>
       </View>
 

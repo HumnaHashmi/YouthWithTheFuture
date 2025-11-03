@@ -2,28 +2,29 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ImageBackground, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-const EventCard = ({ event }) => {
-  const navigation=useNavigation()
-  const handleEventPress=()=>{
-navigation.navigate("EventDetails", { event });
+const EventCard = ({ item }) => {
+  const navigation = useNavigation();
+  const handleEventPress = () => {
+    navigation.navigate("EventDetails", { item });
+  };
+
+  console.log(item,'event card item')
+  if (item === null || item === undefined) {
+    return <Text>No Data Found</Text>;
   }
 
-if(event === null || event === undefined) {
-  return <Text>No Data Found</Text>
-}
-  
   return (
     <TouchableOpacity style={styles.container} onPress={handleEventPress}>
       <ImageBackground
-        source={event.image}
+        source={item.image}
         style={styles.image}
         resizeMode="cover"
         imageStyle={{ borderRadius: Metrix.LightRadius }}
       >
     
         <View style={styles.overlay}>
-          <Text style={styles.title}>{event.title}</Text>
-          <Text style={styles.date}>{event.date}</Text>
+          <Text style={styles.title}>{item.title}</Text>
+          <Text style={styles.date}>{item.date}</Text>
         </View>
       </ImageBackground>
     </TouchableOpacity>

@@ -5,7 +5,7 @@ export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: fetchBaseQuery({
     baseUrl: 'http://132.148.165.22:1597/api/', // ✅ only base URL (no /api)
-    prepareHeaders: (headers, { getState }) => {
+  prepareHeaders: (headers, { getState }) => {
       const token = getState()?.auth?.token;
       if (token) headers.set('Authorization', `Bearer ${token}`);
       return headers;
