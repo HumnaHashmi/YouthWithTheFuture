@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet,SafeAreaView,ScrollView } from 'react-native'
-import {React,useState,useMemo} from 'react'
+import {React,useState,useMemo,useEffect} from 'react'
 import Header from '../components/ui/Header'
 import CommonHeader from '../components/ui/CommonHeader'
 import SearchComp from '../components/ui/SearchComp'
@@ -13,10 +13,42 @@ import FilterTabs from '../components/ui/FilterTabs'
 import { useNavigation } from '@react-navigation/native'
 import { ActivityIndicator } from 'react-native'
 import { COLORS } from '../constants'
+import { useGetBookPageListMutation, useGetFreshReadBookPageListMutation } from '../api/mainApi';
 
 const Ebooks = () => {
-  const { books, freshReads, upcomingEvents, loading } = useHomeData();
-  const navigation=useNavigation()
+
+  const navigation = useNavigation();
+
+  // API hooks
+  const [getBooks, { data: bookData, isLoading: loadingBooks, error: bookError }] =
+    useGetBookPageListMutation();
+
+  const [getFreshReads, { data: freshReadData, isLoading: loadingFreshReads, error: freshReadError }] =
+    useGetFreshReadBookPageListMutation();
+
+  // Load Books + Fresh Reads when screen mounts
+  useEffect(() => {
+    const payload = {
+      pageNumber: 1,
+      pageSize: 10,
+      recordCount: 0,
+      searchTerm: '',
+      bookTypeId: 0,
+      eventTypeId: 0,
+      filterTypeId: 0,
+      storyTypeId: 0,
+      userId: 1,
+    };
+    getBooks(payload);
+    getFreshReads(payload);
+  }, []);
+
+  const books = bookData?.data?.list || [];
+  const freshReads = freshReadData?.data?.list || [];
+
+  console.log('Books:', books);
+  console.log('Fresh Reads:', freshReads);
+
   const handleReadNowPress = (item) => {
     console.log('Read now pressed:', item);
   };
@@ -35,44 +67,48 @@ const Ebooks = () => {
   );
  
   const renderBookItem = ({ item }) => (
+    console.log(item,'e book item'),
     <BookCard book={item} onPress={() => handleBookPress(item)} />
   );
 
 
-   const [activeFilter, setActiveFilter] = useState('All');
-  const handleFilterChange = (filterId) => {
-    setActiveFilter(filterId);
-  };
-  const filterOptions = [
-    { id: 'All', label: 'All' },
-    { id: 'Free', label: 'Free' },
-    { id: 'Paid', label: 'Paid' },
-    { id: 'Devotionals', label: 'Devotionals' },
+  // Filters
+  const [activeFilter, setActiveFilter] = useState('All');
+  const handleFilterChange = (filterId) => setActiveFilter(filterId);
 
+  const filterOptions = [
+    
+    { id: 0, label: 'All' },
+    { id: 1, label: 'Free' },
+    { id: 2, label: 'Paid' },
+    { id: 3, label: 'Devotionals' },
 
   ];
 
-  // Filter books based on active filter
-  const filteredBooks = useMemo(() => {
-    if (activeFilter === 'All') return books;
-    
-    return books.filter(book => {
-      switch (activeFilter) {
-        case 'Free':
-          return book.price === 0 || book.isFree === true;
-        case 'Paid':
-          return book.price > 0 || book.isFree === false;
-        case 'Devotionals':
-          return book.category === 'devotional' || 
-                 book.genre === 'devotional' ||
-                 book.tags?.includes('devotional');
-        default:
-          return true;
-      }
-    });
-  }, [books, activeFilter]);
+// Filter books based on active filter
+const filteredBooks = useMemo(() => {
+  console.log(activeFilter,'active filter');
+  if (activeFilter === 0) return books;
 
-if(loading){
+  return books.filter(book => {
+    console.log(book,'book for filtering');
+    switch (activeFilter) {
+      case 1:
+        console.log('Filtering Free books');
+        return book.bookingTypeId === 1;
+      case 2:
+        console.log('Filtering Paid books');
+        return book.bookingTypeId === 2;
+      case 3:
+        console.log('Filtering Devotional books');
+        return book.bookingTypeId === 3;
+      default:
+        return true;
+    }
+  });
+}, [books, activeFilter]);
+
+if(loadingBooks || loadingFreshReads){
   return(
     <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
       <ActivityIndicator  size="large"  color={COLORS.primary}/>
@@ -182,7 +218,7 @@ const styles = StyleSheet.create({
     paddingBottom: Metrix.VerticalSize(20),
   },
   row: {
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
     marginBottom: Metrix.VerticalSize(15),
     // paddingRight: Metrix.HorizontalSize(23),
 

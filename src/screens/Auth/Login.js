@@ -16,14 +16,13 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import Toast from 'react-native-toast-message';
 import { useLoginUserMutation } from '../../api/authApi';
-import { setToken } from '../../Redux/Slice/authSlice';
+import { setToken,setUserId,setUser } from '../../Redux/Slice/authSlice';
 import { useDispatch } from 'react-redux';
 const Login = ({setIsAuthenticated}) => {
   const navigation = useNavigation();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('b@yopmail.com');
-  const [password, setPassword] = useState('Abcd@1234');
-
+  const [password, setPassword] = useState('Abcd@1234');                                                               
   const [loginUser] = useLoginUserMutation();
 
     const dispatch = useDispatch();
@@ -48,7 +47,9 @@ const handleSubmit = async () => {
 
     if (response?.statusCode === 200) {
       setIsAuthenticated(true); // ✅ Auto-switches to DrawerStack → Home tab
-      dispatch(setToken(response.data.authToken)); // ✅ Save token to Redux
+      dispatch(setToken(response.data.authToken)); 
+      dispatch(setUser(response.data.user))
+      dispatch(setUserId(response.data.id)); 
     } else {
       Toast.show({
         type: 'error',

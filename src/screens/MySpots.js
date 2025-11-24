@@ -10,42 +10,76 @@ import {
   ImageBackground 
 } from 'react-native';
 import GoBack from '../components/ui/GoBack';
+import Button from '../components/ui/Button';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useHomeData } from '../hooks/useHomeData';
 import { ActivityIndicator } from 'react-native';
+import { useGetUserEventReservationMutation } from '../api/mainApi';
+import moment from 'moment';
 const MySpots = () => {
-  const { upcomingEvents, loading } = useHomeData();
-  const navigation = useNavigation();
-if(loading){
-  return(
-    <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
-      <ActivityIndicator  size="large"  color={COLORS.primary}/>
-    </View>
-  
 
-  )
-}   
-const calculateTimeLeft = (eventDate) => {
-  if (!eventDate) return { days: 0, hours: 0, minutes: 0 };
-  
-  const targetDate = new Date(eventDate);
-  if (isNaN(targetDate.getTime())) return { days: 0, hours: 0, minutes: 0 };
-  
-  const difference = targetDate - new Date();
-  
-  if (difference > 0) {
-    return {
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / 1000 / 60) % 60),
+  const [getEvents, { data: eventData, isLoading: loadingEvents, error: eventError }] = useGetUserEventReservationMutation();
+const [isReady, setIsReady] = useState(false);
+const [imagesLoaded, setImagesLoaded] = useState(false);
+
+  const fetchEvents = () => {
+    const payload = {
+        pageNumber: 1,
+        pageSize: 10,
+        recordCount: 0,
+        searchTerm: "",
+        bookTypeId: 0,
+        eventTypeId: 0,
+        filterTypeId: 0,
+        storyTypeId: 0,
+        userId: 0
     };
+
+    getEvents(payload);
+  };
+
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
+  const upcomingEvents = eventData?.data?.list || [];
+  console.log(upcomingEvents,'my spots events>>>>>>>>>>>>.');
+
+  useEffect(() => {
+  if (eventData?.data?.list) {
+    setIsReady(true);
   }
-  return { days: 0, hours: 0, minutes: 0 };
+}, [eventData]);
+
+  const navigation = useNavigation();
+if (loadingEvents || !isReady) {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <ActivityIndicator size="large" color={COLORS.primary} />
+    </View>
+  );
+}
+ 
+const calculateTimeLeft = (date, time) => {
+    if (!date) return { days: 0, hours: 0, minutes: 0 };
+    const eventDateTime = moment(`${date} ${time}`, 'YYYY-MM-DD HH:mm:ss');
+    const now = moment();
+    const diff = moment.duration(eventDateTime.diff(now));
+
+    if (diff.asMilliseconds() <= 0) return { days: 0, hours: 0, minutes: 0 };
+
+    return {
+      days: Math.floor(diff.asDays()),
+      hours: diff.hours(),
+      minutes: diff.minutes(),
+    };
 };
 
-  const TimeBox = ({ value, label }) => (
+
+
+   const TimeBox = ({ value, label }) => (
     <View style={styles.timeBox}>
       <Text style={styles.timeValue}>{value.toString().padStart(2, '0')}</Text>
       <Text style={styles.timeLabel}>{label}</Text>
@@ -53,81 +87,97 @@ const calculateTimeLeft = (eventDate) => {
   );
 
   const EventCard = ({ event, index }) => {
-    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(event.date));
+  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(event.date, event.time));
 
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setTimeLeft(calculateTimeLeft(event.date));
-      }, 1000);
+useEffect(() => {
+  const timer = setInterval(() => {
+    setTimeLeft(calculateTimeLeft(event.date, event.time));
+  }, 1000);
 
-      return () => clearInterval(timer);
-    }, [event.date]);
+  return () => clearInterval(timer);
+}, [event.date, event.time]);
+
+
 // Format date safely
-const formatEventDate = (dateValue) => {
-  if (!dateValue) return 'Date: July 29, 2025';
-  
-  const date = new Date(dateValue);
-  if (isNaN(date.getTime())) {
-    return 'Date: July 29, 2025';
-  }
-  
-  return `Date: ${date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })}`;
-};
+ const formatEventDate = (dateValue) => {
+      if (!dateValue) return 'Date: TBD';
+      const date = moment(dateValue);
+      return date.isValid() ? `Date: ${date.format('MMMM DD, YYYY')}` : 'Date: TBD';
+    };
+
+
+const getEventTypeLabel = (typeId) => {
+    switch(typeId) {
+      case 1: return 'Conference';
+      case 2: return 'Event';
+      case 3: return 'Workshop';
+      case 4: return 'Webinar';
+      default: return 'Event';
+    }
+  };
 
 return (
-      <TouchableOpacity style={styles.eventCard} onPress={() => navigation.navigate('EventDetails', { event: {...event, reserved: true} })}>
-        <ImageBackground
-          source={event.image || event.upcomingEvents
-            
-          }
-          style={styles.eventImage}
-          imageStyle={styles.eventImageStyle}
-        >
+      <TouchableOpacity style={styles.eventCard} onPress={() => navigation.navigate('EventDetails', { item: {...event, alreadyReserved: true} })}>
+   <ImageBackground
+  source={{ uri: event.eventPicture || 'https://via.placeholder.com/400x200.png?text=No+Image' }}
+  style={styles.eventImage}
+  imageStyle={styles.eventImageStyle}
+  onLoad={() => setImagesLoaded(true)}
+>
+
           {/* Overlay gradient effect */}
           <View style={styles.overlay} />
           
-          {/* Timer Section */}
+          {/* Timer */}
           <View style={styles.timerContainer}>
-            <TimeBox value={timeLeft.days} label="Days" />
-            <TimeBox value={timeLeft.hours} label="Hours" />
-            <TimeBox value={timeLeft.minutes} label="Mins" />
-          </View>
+  <TimeBox value={timeLeft.days} label="Days" />
+  <TimeBox value={timeLeft.hours} label="Hours" />
+  <TimeBox value={timeLeft.minutes} label="Mins" />
+</View>
+
 
           {/* Event Info */}
-          <View style={styles.eventInfo}>
+           <View style={styles.eventInfo}>
             <Text style={styles.eventTitle}>{event.title || 'Event Title'}</Text>
-           <Text style={styles.eventDate}>
-            {formatEventDate(event.date)}
-          </Text>
+            <Text style={styles.eventDate}>{formatEventDate(event.date)}</Text>
           </View>
+
 
           {/* Status Badge */}
           <View style={styles.statusBadge}>
-            <Text style={styles.statusText}>
-              {index === 0 ? 'Workshop' : 'Workshop'}
-            </Text>
-          </View>
+          <Text style={styles.statusText}>{getEventTypeLabel(event.eventTypeId)}</Text>
+        </View>
         </ImageBackground>
       </TouchableOpacity>
     );
   };
 
-  if (!upcomingEvents || upcomingEvents.length === 0) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <GoBack />
-        </View>
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}></Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
+if (!upcomingEvents || upcomingEvents.length === 0) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <GoBack />
+      </View>
+      <Text style={[styles.title, {marginLeft:Metrix.HorizontalSize(25)}]}>My Spots</Text>
+      <Image
+        source={require('../Assets/images/empty.png')} 
+        style={styles.emptyImage}
+      />
+      <View style={styles.assigned}>
+        <Text style={styles.subtitle}>No Spot Reserved</Text>
+        <Text style={styles.emptyDescription}>
+         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
+        </Text>
+      </View>
+      <Button
+        text="Explore Events"
+        onPress={() => navigation.navigate('Tabs', { screen: 'Events' })}
+        style={styles.emptyButton}
+      />
+    </SafeAreaView>
+  );
+}
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -213,7 +263,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: 8,
     alignItems: 'center',
-    backdropFilter: 'blur(10px)',
+    // backdropFilter: 'blur(10px)',
   },
   timeValue: {
     fontSize: Metrix.FontExtraTiny,
@@ -264,6 +314,37 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontRegular || 16,
     color: COLORS.gray || '#666666',
   },
+  emptyImage: {
+  width: '90%',
+  height: Metrix.VerticalSize(180),
+  alignSelf: 'center',
+  marginTop: Metrix.VerticalSize(15),
+  resizeMode: 'contain',
+},
+assigned: {
+  alignItems: 'center',
+  marginTop: Metrix.VerticalSize(10),
+  paddingHorizontal: Metrix.HorizontalSize(40),
+},
+subtitle: {
+  fontWeight: '700',
+  fontSize: Metrix.FontLarge,
+  marginBottom: Metrix.VerticalSize(10),
+  color: COLORS.primaryText,
+  textAlign: 'center',
+},
+emptyDescription: {
+  fontSize: Metrix.FontSmall,
+  fontFamily: FONTS.GilroyRegular,
+  color: COLORS.gray,
+  marginBottom: Metrix.VerticalSize(20),
+  lineHeight: Metrix.VerticalSize(20),
+  textAlign: 'center',
+},
+emptyButton:{
+  marginHorizontal: Metrix.HorizontalSize(40),
+},
+
 });
 
 export default MySpots;

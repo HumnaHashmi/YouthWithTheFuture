@@ -1,5 +1,5 @@
 import { View, Text,StyleSheet,FlatList,SafeAreaView,ScrollView} from 'react-native'
-import {React,useMemo,useState} from 'react'
+import {React,useEffect,useMemo,useState} from 'react'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -10,48 +10,79 @@ import { COLORS,Metrix,FONTS} from '../constants'
 import { useNavigation } from '@react-navigation/native'
 import EventCard from '../components/ui/EventCard'
 import { ActivityIndicator } from 'react-native'
+import { useGetEventPageListMutation } from '../api/mainApi';
 const Events = () => {
 const navigation=useNavigation()
-  const filterOptions=[
-    {id:'All',label:"All"},
-    {id:"Events",label:"Events"},
-    {id:"Workshops",label:"Workshops"},
-    {id:"Conferences",label:"Conferences"}]
+  const [getEvents, { data: eventData, isLoading: loadingEvents, error: eventError }] =useGetEventPageListMutation();
+  
+  useEffect(() => {
+    console.log('Fetching events');
+    const payload = {
+        pageNumber: 1,
+        pageSize: 10,
+        recordCount: 0,
+        searchTerm: "",
+        bookTypeId: 0,
+        eventTypeId: 0,
+        filterTypeId: 0,
+        storyTypeId: 0,
+        userId: 0
+    };
 
-const {upcomingEvents,loading}= useHomeData()
+    getEvents(payload);
+  }, []);
+
+  const upcomingEvents = eventData?.data?.list || [];
+  console.log(upcomingEvents,'events>>>>>>>>>>>>.');
+
+    const filterOptions=[
+    {id:0,label:"All"},
+    {id:2,label:"Events"},
+    {id:3,label:"Workshops"},
+    {id:1,label:"Conferences"}]
+
    const [activeFilter, setActiveFilter] = useState('All');
  const handleFilterChange = (filterId) => {
     setActiveFilter(filterId);
   };
    const filteredEvents = useMemo(() => {
-      if (activeFilter === 'All') return upcomingEvents;
+      if (activeFilter === 0) return upcomingEvents;
       
       return upcomingEvents.filter(event => {
         switch (activeFilter) {
-          case 'Events':
-            return event.category==='event';
-          case 'Workshops':
-            return  event.category==='workshop';
-          case 'Conferences':
-            return event.category === 'conference';
+          case 2:
+            return event.eventTypeId===2;
+          case 3:
+            return  event.eventTypeId===3;
+          case 1:
+            return event.eventTypeId === 1;
           default:
             return true;
         }
       });
     }, [upcomingEvents, activeFilter]);
 
-  const renderEventItem = ({ item }) => (
-  <View style={{ position: 'relative' }}>
-    <EventCard event={item} />
+const renderEventItem = ({ item }) => {
+  let statusText;
 
+  // Handle 0 or undefined eventTypeId
+  if (item.eventTypeId === 0 || item.eventTypeId === undefined) {
+    statusText = 'All';
+  } else {
+    statusText = filterOptions.find(f => f.id === item.eventTypeId)?.label || 'All';
+  }
 
-          <View style={styles.statusBadge}>
-            <Text style={styles.statusText}>
-              Workshop
-            </Text>
-          </View>
-  </View>
-);
+  return (
+    <View style={{ position: 'relative' }}>
+      <EventCard item={item} />
+
+      <View style={styles.statusBadge}>
+        <Text style={styles.statusText}>{statusText}</Text>
+      </View>
+    </View>
+  );
+};
+
 
 
     const handleShowEvents = (type) => {
@@ -59,15 +90,14 @@ const {upcomingEvents,loading}= useHomeData()
       navigation.navigate("mySpot", { type });
     };
 
-    if(loading){
-      return(
-        <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
-          <ActivityIndicator  size="large"  color={COLORS.primary}/>
-        </View>
-      
-    
-      )
-    } 
+    if(loadingEvents){
+  return(
+    <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+      <ActivityIndicator  size="large"  color={COLORS.primary}/>
+    </View>
+  )
+} 
+
   return (
       <ScrollView
                     style={styles.scrollView}

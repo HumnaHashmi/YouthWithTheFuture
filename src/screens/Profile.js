@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import {
   View,
   Text,
@@ -17,7 +17,11 @@ import Header from '../components/ui/Header';
 import Toast from 'react-native-toast-message';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useFocusEffect } from '@react-navigation/native';
-
+import { useSelector } from 'react-redux';
+import { ActivityIndicator } from 'react-native';
+import { launchCamera,launchImageLibrary } from 'react-native-image-picker';
+import { useGetCountryListMutation, useLazyGetStateListQuery,useLazyGetCityListQuery , useUpdateUserProfileMutation} from '../api/mainApi';
+import { Alert } from 'react-native';
 const InputField = ({ 
   label,
   placeholder, 
@@ -113,7 +117,20 @@ const InputField = ({
 
 
 const Profile = ({ navigation }) => {
-const initialValues = {
+const [itemsCountry, setItemsCountry] = useState([]);
+const [itemsState, setItemsState] = useState([]);
+const [itemsCity, setItemsCity] = useState([]);
+const [openCountry, setOpenCountry] = useState(false);
+const [openState, setOpenState] = useState(false);
+const [openCity,setOpenCity]=useState(false)
+const [profileImage,setProfileImage]=useState(null)
+const [showImagePicker, setShowImagePicker] = useState(false);
+  const [initializing, setInitializing] = useState(true);
+
+  const [getCountryList] = useGetCountryListMutation();
+  const [triggerGetStateList] = useLazyGetStateListQuery();
+  const [triggerGetCityList] = useLazyGetCityListQuery();
+  const initialValues = {
   firstName: '',
   lastName: '',
   email: '',
@@ -122,53 +139,208 @@ const initialValues = {
   city: '',
   state: '',
 };
-const countryData = [
-  'United States',
-  'Canada',
-  'UK',
-  'India',
-  'Australia',
-  'New Zealand',
-  'Ireland'
-].map(item => ({ label: item, value: item }));
 
-const [openCountry, setOpenCountry] = useState(false);
-const [valueCountry, setValueCountry] = useState(null);
-const [itemsCountry, setItemsCountry] = useState(countryData);
+const [updateUserProfile, { isLoading: updatingProfile }] = useUpdateUserProfileMutation();
+  const user = useSelector((state) => state.auth?.user);
+  console.log(user.id)
 
-useFocusEffect(
-     React.useCallback(() => {
-       // Reset dropdown state when screen comes into focus
-       setOpenCountry(false);
-     }, [])
-   );
-  const handleSubmit = () => {
-    // Handle profile form submission
-   Toast.show({
-      type: 'success',
-      text1: 'Profile Updated',
-      text2: 'Your profile has been updated successfully!',
-      position: 'bottom',
-    });
+
+  const pickImage = () => {
+setOpenCountry(false);
+    setOpenState(false);
+    setOpenCity(false);
+    setShowImagePicker(true);};
+
+const openCamera = () => {
+  launchCamera(
+    { mediaType: 'photo', quality: 0.7 },
+    (response) => {
+      if (!response.didCancel && !response.errorCode) {
+        const uri = response.assets[0].uri;
+        setProfileImage(uri);
+      }
+    }
+  );
+};
+
+const openGallery = () => {
+  launchImageLibrary(
+    { mediaType: 'photo', quality: 0.7 },
+    (response) => {
+      if (!response.didCancel && !response.errorCode) {
+        const uri = response.assets[0].uri;
+        setProfileImage(uri);
+      }
+    }
+  );
+};
+
+
+
+ const handleSubmit = async () => {
+  console.log("UPDATE PROFILE")
+    // Validate form first
+    const formErrors = validateProfile(values);
+    if (Object.keys(formErrors).length > 0) {
+      Toast.show({
+        type: 'error',
+        text1: 'Validation Error',
+        text2: 'Please fill all required fields correctly.',
+        position: 'bottom',
+      });
+      return;
+    }
+
+    try {
+     const payload = {
+      userId: user?.id, // ✅ add this
+      profilePicture: '', 
+      firstName: values.firstName,
+      lastName: values.lastName,
+      phoneNumber: values.phone.replace(/[^\d]/g, ''),
+      countryId: parseInt(values.country),
+      stateId: parseInt(values.state),
+      cityId: parseInt(values.city),
+    };
+
+      const response = await updateUserProfile(payload).unwrap();
+      console.log(response,"response update profile")
+      Toast.show({
+        type: 'success',
+        text1: 'Profile Updated',
+        text2: 'Your profile has been updated successfully!',
+        position: 'bottom',
+      });
+
+      // Optional: Update Redux store with new user data if needed
+      // dispatch(updateUser(response.data));
+
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Update Failed',
+        text2: error?.data?.message || 'Something went wrong.',
+        position: 'bottom',
+      });
+    }
   };
 
-  const { values, handleChange, handleSubmit: submitForm, errors } = useForm(
+  const { values, handleChange, handleSubmit: submitForm, errors, setValues } = useForm(
     initialValues,
     validateProfile,
     handleSubmit
   );
 
+  // Load user data on mount
+  useEffect(() => {
+    if (user) {
+      setValues({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        email: user.email || '',
+        phone: formatPhoneNumber(user.phoneNumber || ''),
+        country: user.countryId ? user.countryId.toString() : '',
+        state: user.stateId ? user.stateId.toString() : '',
+        city: user.cityId ? user.cityId.toString() : '',
+      });
+    }
+  }, [user]);
+
+  // Fetch countries on mount
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        const response = await getCountryList().unwrap();
+        const formattedCountries = response.data.map((country) => ({
+          label: country.name,
+          value: country.id.toString(),
+        }));
+        setItemsCountry(formattedCountries);
+      } catch (error) {
+        console.error('Error fetching country list:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to load countries',
+          position: 'bottom',
+        });
+      } finally {
+        setInitializing(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
+  // Fetch states when country changes
+  useEffect(() => {
+    const fetchStates = async () => {
+      if (!values.country) {
+        setItemsState([]);
+        return;
+      }
+      try {
+        const response = await triggerGetStateList(values.country).unwrap();
+        const formattedStates = response.data.map((state) => ({
+          label: state.name,
+          value: state.id.toString(),
+        }));
+        setItemsState(formattedStates);
+         // Reset state and city when country changes
+        if (values.state) {
+          handleChange('state', '');
+        }
+        if (values.city) {
+          handleChange('city', '');
+        }
+      } catch (error) {
+        console.error('Error fetching state list:', error);
+      }
+    };
+
+    fetchStates();
+  }, [values.country]);
+
+  // Fetch cities when state changes
+  useEffect(() => {
+    const fetchCities = async () => {
+      if (!values.state) {
+        setItemsCity([]);
+        return;
+      }
+      try {
+        const response = await triggerGetCityList(values.state).unwrap();
+        const formattedCities = response.data.map((city) => ({
+          label: city.name,
+          value: city.id.toString(),
+        }));
+        setItemsCity(formattedCities);
+        if (values.city) {
+          handleChange('city', '');
+        }
+      } catch (error) {
+        console.error('Error fetching city list:', error);
+      }
+    };
+
+    fetchCities();
+  }, [values.state]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      setOpenCountry(false);
+      setOpenState(false);
+      setOpenCity(false);
+    }, [])
+  );
 
   const formatPhoneNumber = (value) => {
     if (!value) return value;
 
-    // Remove all non-digits
     const phoneNumber = value.replace(/[^\d]/g, '');
-
-    // Limit to 11 digits (1 + 10 digit US number)
     const limitedPhoneNumber = phoneNumber.slice(0, 11);
 
-    // Format as xxx-xxx-xxxx
     if (limitedPhoneNumber.length <= 3) {
       return limitedPhoneNumber;
     } else if (limitedPhoneNumber.length <= 6) {
@@ -176,13 +348,26 @@ useFocusEffect(
     } else if (limitedPhoneNumber.length <= 10) {
       return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(3, 6)}-${limitedPhoneNumber.slice(6)}`;
     } else {
-      // Handle 11 digit numbers (with country code 1)
       return `${limitedPhoneNumber.slice(0, 1)}-${limitedPhoneNumber.slice(1, 4)}-${limitedPhoneNumber.slice(4, 7)}-${limitedPhoneNumber.slice(7)}`;
     }
   };
 
+if (initializing) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Header />
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+
 
   return (
+
+    
       <SafeAreaView style={styles.container}>
         <ScrollView 
               // contentContainerStyle={styles.scrollContent}
@@ -190,17 +375,50 @@ useFocusEffect(
               keyboardShouldPersistTaps="handled"
             >
       <Header />
-      
     
+{showImagePicker && (
+  <View style={styles.imagePickerModal}>
+    <View style={styles.imagePickerContainer}>
+      <Text style={styles.imagePickerTitle}>Select Image</Text>
+      
+      <TouchableOpacity
+        style={[styles.imagePickerButton, { borderTopWidth: 0 }]}
+        onPress={() => { openCamera(); setShowImagePicker(false); }}
+      >
+        <Text style={styles.imagePickerText}>Camera</Text>
+      </TouchableOpacity>
+      
+      <TouchableOpacity
+        style={styles.imagePickerButton}
+        onPress={() => { openGallery(); setShowImagePicker(false); }}
+      >
+        <Text style={styles.imagePickerText}>Gallery</Text>
+      </TouchableOpacity>
+      
+      <TouchableOpacity
+        style={styles.imagePickerButton}
+        onPress={() => setShowImagePicker(false)}
+      >
+        <Text style={[styles.imagePickerText, { color: COLORS.error }]}>Cancel</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+)}
+
         {/* Profile Header */}
         <View style={{ marginTop: -Metrix.VerticalSize(15) }}>
 
         <View style={styles.profileHeader}>
           <View style={styles.profileImageContainer}>
-          <Image 
-          source={{ uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' }}
-          style={styles.profileImage}
-        />
+<TouchableOpacity onPress={pickImage} style={styles.profileImageContainer}>
+  <Image 
+    source={profileImage ? { uri: profileImage } : { uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' }}
+    style={styles.profileImage}
+  />
+</TouchableOpacity>
+
+
+
           </View>
           <Text style={styles.profileName}>Adrian John</Text>
           <Text style={styles.profileEmail}>adrian.john@gmail.com</Text>
@@ -256,37 +474,57 @@ setValue={(callback) => {
     const newValue = typeof callback === "function" ? callback(values.country) : callback;
     handleChange('country', newValue);
   }}    setItems={setItemsCountry}
-    data={itemsCountry}
-  />
+              data={itemsCountry}  />
 </View>
 
 
           {/* City and State Row */}
           <View style={styles.nameRow}>
-            <View style={styles.nameField}>
+            <View style={[styles.nameField, { zIndex: 1000 }]}>
               <InputField
                 label="City"
                 placeholder="New York City"
+                 placeholderTextColor={COLORS.subText}
                 value={values.city}
                 onChangeText={(text) => handleChange('city', text)}
                 error={errors.city}
+                isDropdown={true}
+                open={openCity}
+                setOpen={setOpenCity}
+                setValue={(callback) => {
+                  const newValue = typeof callback === "function" ? callback(values.city) : callback;
+                  handleChange('city', newValue);
+                }}
+                setItems={setItemsCity}
+                data={itemsCity}
               />
             </View>
-            <View style={styles.nameField}>
+            <View style={[styles.nameField, { zIndex: 2000 }]}>
               <InputField
                 label="State"
                 placeholder="New York"
+                placeholderTextColor={COLORS.subText}
                 value={values.state}
                 onChangeText={(text) => handleChange('state', text)}
                 error={errors.state}
+                isDropdown={true}
+                open={openState}
+                setOpen={setOpenState}
+                setValue={(callback) => {
+                const newValue = typeof callback === "function" ? callback(values.state) : callback;
+                handleChange('state', newValue);
+              }}                
+                setItems={setItemsState}
+                data={itemsState}
               />
             </View>
           </View>
 
           <View style={styles.buttonContainer}>
-            <Button
-              text="Save Changes"
-              onPress={handleSubmit}
+          <Button
+              text={updatingProfile ? "Saving..." : "Save Changes"}
+              onPress={submitForm}
+              disabled={updatingProfile}
             />
             
             <TouchableOpacity style={styles.changePasswordButton}>
@@ -311,6 +549,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom:Metrix.VerticalSize(20)
   },
+  loadingContainer: {
+  flex: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  paddingTop: Metrix.VerticalSize(50),
+},
+loadingText: {
+  marginTop: Metrix.VerticalSize(10),
+  fontSize: Metrix.FontMedium,
+  fontFamily: FONTS.GilroyRegular,
+  color: COLORS.primaryText,
+},
   profileImageContainer: {
     marginBottom: Metrix.VerticalSize(15),
   },
@@ -483,6 +733,60 @@ anotherDropdownWrapper: {
 thirdDropdownWrapper: {
   zIndex: 1000, // lowest
   elevation: 1000,
+},
+ imagePickerModal: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    zIndex: 99999,           // ✅ Much higher z-index
+    elevation: 99999,
+  },
+  imagePickerOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // ✅ Darker overlay
+  },
+  imagePickerContainer: {
+    width: '100%',
+    backgroundColor: COLORS.white,
+    borderTopLeftRadius: Metrix.Radius * 2,
+    borderTopRightRadius: Metrix.Radius * 2,
+    paddingVertical: Metrix.VerticalSize(20),
+    paddingHorizontal: Metrix.HorizontalSize(20),
+    shadowColor: '#000',      // ✅ Add shadow for depth
+    shadowOffset: {
+      width: 0,
+      height: -2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+imagePickerTitle: {
+  fontSize: Metrix.FontMedium,
+  fontFamily: FONTS.GilroySemiBold,
+  color: COLORS.primaryText,
+  marginBottom: Metrix.VerticalSize(15),
+  textAlign: 'center',
+},
+imagePickerButton: {
+  width: '100%',
+  paddingVertical: Metrix.VerticalSize(14),
+  alignItems: 'center',
+  borderTopWidth: 1,
+  borderTopColor: '#E8E8E8',
+},
+imagePickerText: {
+  fontSize: Metrix.FontSmall,
+  fontFamily: FONTS.GilroySemiBold,
+  color: COLORS.primary,
 },
 
 

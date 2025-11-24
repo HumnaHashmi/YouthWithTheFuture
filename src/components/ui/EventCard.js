@@ -2,21 +2,23 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ImageBackground, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
 const EventCard = ({ item }) => {
   const navigation = useNavigation();
   const handleEventPress = () => {
     navigation.navigate("EventDetails", { item });
   };
 
-  console.log(item,'event card item')
+  console.log(item,'event card item???????????')
   if (item === null || item === undefined) {
     return <Text>No Data Found</Text>;
   }
 
+  const formattedDate=moment(item?.date).format('MMMM DD, YYYY')
   return (
     <TouchableOpacity style={styles.container} onPress={handleEventPress}>
       <ImageBackground
-        source={item.image}
+        source={{ uri: item.eventPicture }} 
         style={styles.image}
         resizeMode="cover"
         imageStyle={{ borderRadius: Metrix.LightRadius }}
@@ -24,7 +26,7 @@ const EventCard = ({ item }) => {
     
         <View style={styles.overlay}>
           <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.date}>{item.date}</Text>
+          <Text style={styles.date}>Date: {formattedDate}</Text>
         </View>
       </ImageBackground>
     </TouchableOpacity>

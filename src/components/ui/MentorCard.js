@@ -3,11 +3,11 @@ import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 const MentorCard = ({ mentor,onPress, showInfo = true }) => {
-
+  console.log(mentor,'mentorcard>>>>>>.');  
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <Image 
-        source={typeof mentor.image === 'string' ? { uri: mentor.image } : mentor.image} 
+        source={typeof mentor.mentorPircture === 'string' ? { uri: mentor.mentorPircture } : mentor.mentorPircture} 
         style={styles.cover} 
       />
       
@@ -17,7 +17,7 @@ const MentorCard = ({ mentor,onPress, showInfo = true }) => {
       {showInfo && (
         <View style={styles.info}>
           <Text style={styles.title} numberOfLines={2}>
-            {mentor.title}
+            {mentor.profession}
           </Text>
           <Text style={styles.description} numberOfLines={1}>
             {mentor.description}

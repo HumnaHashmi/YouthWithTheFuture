@@ -13,7 +13,7 @@ export const mainApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Book', 'Event', 'Common'],
+  tagTypes: ['Book', 'Event', 'Common', 'Mentor','Opportunity','Story','Setup'],
   endpoints: (builder) => ({
     // 🟢 Get All Books (Paginated)
     getBookPageList: builder.mutation({
@@ -74,39 +74,380 @@ export const mainApi = createApi({
 
     }),
 
-    getEventPageList: builder.mutation({
+getEventPageList: builder.mutation({
+  query: (body) => ({
+    url: 'Event/GetEventPageList',
+    method: 'POST',
+    body,
+  }),
+  transformResponse: (response) => ({
+    ...response,
+    data: {
+      ...response.data,
+      list:
+        response?.data?.list?.map((event) => {
+          const path = event.eventPicture;
+          const fullPath = path?.startsWith('http')
+            ? path
+            : `${BASE_IMAGE_URL}${path?.replace(/\\/g, '/')}`;
+          return {
+            ...event,
+            eventPicture: fullPath,
+          };
+        }) || [],
+    },
+  }),
+}),
+
+myBookPageList: builder.mutation({
+  query: (body) => ({
+    url: 'Book/MyBookPageList',
+    method: 'POST',
+    body,
+  }),
+  transformResponse: (response) => ({
+    ...response,
+    data: {
+      ...response.data,
+      list:
+        response?.data?.list?.map((book) => {
+          const path = book.bookPicturePath || book.bookPircturePath;
+          const fullPath = path?.startsWith('http')
+            ? path
+            : `${BASE_IMAGE_URL}${path?.replace(/\\/g, '/')}`;
+
+          return {
+            ...book,
+            bookPicturePath: fullPath,
+            bookPircturePath: fullPath,
+          };
+        }) || [],
+    },
+  }),
+}),
+
+updateUserBookStatus: builder.mutation({
+  query: (body) => ({
+    url: 'Book/UpdateUserBookStatus',
+    method: 'POST',
+    body,
+  }),
+}),
+
+addBookReview:builder.mutation({
+query: (body) => ({
+    url: 'Book/AddBookReview',
+    method: 'POST',
+    body,
+  }),
+}),
+
+getUserBookReview: builder.query({
+  query: ({ bookId, userId }) => ({
+    url: `Book/GetUserBookReview?BookId=${bookId}&UserId=${userId}`,
+    method: 'GET',
+  }),
+}),
+
+getMentorPageList: builder.mutation({
       query: (body) => ({
-        url: 'Event/GetEventPageList',
+        url: 'Mentor/GetMentorPageList',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response) => ({
+        ...response,
+        data: {
+          ...response.data,
+          list:
+            response?.data?.list?.map((mentor) => {
+              // Handle both possible keys: mentorPicture
+              const path = mentor.mentorPicture || mentor.mentorPircture;
+
+              return {
+                ...mentor,
+                mentorPicture: path
+                  ? `${BASE_IMAGE_URL}${path.replace(/\\/g, '/')}`
+                  : null,
+                  mentorPircture: path
+                    ? `${BASE_IMAGE_URL}${path.replace(/\\/g, '/')}`
+                    : null,
+              };
+            }) || [],
+        },
+      }),
+    }),
+
+    AddUserMentorRequest: builder.mutation({
+      query: (body) => ({
+        url: 'Mentor/AddUserMentorRequest',
         method: 'POST',
         body,
       }),
     }),
 
-           transformResponse: (response) => ({
-  ...response,
-  data: {
-    ...response.data,
-    list:
-      response?.data?.list?.map((event) => {
-        const path = event.eventPicturePath || event.eventPircturePath;
-        const fullPath = path?.startsWith('http')
-          ? path
-          : `${BASE_IMAGE_URL}${path?.replace(/\\/g, '/')}`;
 
-        return {
-          ...event,
-          eventPicturePath: fullPath,
-          eventPircturePath: fullPath,
-        };
-      }) || [],
+  getUserMentorPageList: builder.mutation({
+      query: (body) => ({
+        url: 'Mentor/GetUserMentorPageList',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response) => ({
+        ...response,
+        data: {
+          ...response.data,
+          list:
+            response?.data?.list?.map((mentor) => {
+              // Handle both possible keys: mentorPicture
+              const path = mentor.mentorPicture;
+
+              return {
+                ...mentor,
+                mentorPicture: path
+                  ? `${BASE_IMAGE_URL}${path.replace(/\\/g, '/')}`
+                  : null
+              };
+            }) || [],
+        },
+      }),
+
+    }),
+
+
+
+    getUserMentorByIdentifier: builder.query({
+  query: (identifier) => ({
+    url: `Mentor/GetUserMentorByIdentifier/${identifier}`,
+    method: 'GET',
+  }),
+    transformResponse: (response) => ({
+      ...response,
+      data: {
+        ...response.data,
+        mentorPicture: response?.data?.mentorPicture
+          ? `${BASE_IMAGE_URL}${response.data.mentorPicture.replace(/\\/g, '/')}`
+          : null,
+      },
+    }),
+}),
+
+getUserEventReservation: builder.mutation({
+  query: (body) => ({
+    url: 'Event/GetUserEventReservation',
+    method: 'POST',
+    body,
+  }),
+  transformResponse: (response) => ({
+    ...response,
+    data: {
+      ...response.data,
+      list: response?.data?.list?.map(event => ({
+        ...event,
+        eventPicture: event.eventPicture
+          ? `${BASE_IMAGE_URL}${event.eventPicture.replace(/\\/g, '/')}`
+          : null,
+      })) || [],
+    },
+  }),
+}),
+
+getOpportunityPageList: builder.mutation({
+      query: (body) => ({
+        url: 'Opportunity/GetOpportunityPageList',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response) => ({
+        ...response,
+        data: {
+          ...response.data,
+          list:
+            response?.data?.list?.map((opportunity) => {
+              const path = opportunity.opportunityPicture;
+              const fullPath = path?.startsWith('http')
+                ? path
+                : `${BASE_IMAGE_URL}${path?.replace(/\\/g, '/')}`;
+              return {
+                ...opportunity,
+                opportunityPicture: fullPath,
+              };
+            }) || [],
+        },
+      }),
+    }),
+
+getUserFeedStoriesPageList: builder.mutation({
+  query: (body) => ({
+    url: 'Story/GetUserFeedStoriesPageList',
+    method: 'POST',
+    body,
+  }),
+  transformResponse: (response) => {
+    const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
+    return {
+      ...response,
+      list:
+        response?.list?.map((story) => {
+          const path = story.storyPicture;
+          const fullPath = path?.startsWith('http')
+            ? path
+            : `${BASE_IMAGE_URL}${path?.replace(/\\/g, '/')}`;
+          return {
+            ...story,
+            storyPicture: fullPath,
+          };
+        }) || [],
+    };
   },
 }),
 
+ AddStoryLike: builder.mutation({
+      query: (body) => ({
+        url: 'Story/AddStoryLike',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+deleteStory: builder.query({
+    query:(storyId)=>(
+      {
+         url: `Story/DeleteStory/${storyId}`,
+      method:"POST"
+      }
+    )
+}),
+AddContactUs: builder.mutation({
+      query: (body) => ({
+        url: 'Setup/AddContactUs',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+getCountryList: builder.mutation({
+      query: (body) => ({
+        url: 'Setup/GetCountry',
+        method: 'GET',
+        body,
+      }),
+    }),
+getStateList:builder.query({
+      query:(countryId)=>(
+        {
+        url:`Setup/GetState/${countryId}`,
+        method:'GET',
+      }
+      )
+}),
+ 
+getCityList:builder.query({
+  query:(stateId)=>{
+    return {
+      url:`Setup/GetCity/${stateId}`,
+      method:'GET'
+    }
+  }
+}),
+AddOpportunityUserSignUp: builder.mutation({
+      query: (body) => ({
+        url: 'Opportunity/AddOpportunityUserSignUp',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+getOpportunityUserPageList: builder.mutation({
+      query: (body) => ({
+        url: 'Opportunity/GetUserOpportunityPageList',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response) => ({
+        ...response,
+        data: {
+          ...response.data,
+          list:
+            response?.data?.list?.map((opportunity) => {
+              const path = opportunity.opportunityPicture;
+              const fullPath = path?.startsWith('http')
+                ? path
+                : `${BASE_IMAGE_URL}${path?.replace(/\\/g, '/')}`;
+              return {
+                ...opportunity,
+                opportunityPicture: fullPath,
+              };
+            }) || [],
+        },
+      }),
+    }),
+
+
+addStory : builder.mutation({
+  query:(formData)=>({
+    url:`Story/AddStory`,
+    method:"POST",
+    body:    formData,
+    formData: true,
+
+  })
+}),
+
+// Add this endpoint inside your endpoints builder
+addUserEventReservation: builder.mutation({
+  query: (body) => ({
+    url: 'Event/AddUserEventReservation',
+    method: 'POST',
+    body,
   }),
+}),
+
+UpdateUserProfile: builder.mutation({
+  query: (body) => ({
+    url: 'Setup/UpdateUserProfile',
+    method: 'POST',
+    body,
+  }),
+}),
+
+getSetup: builder.query({
+  query: (setupTypeId) => ({
+    url: `/Setup/GetSetup?SetupTypeId=${setupTypeId}`,
+    method: 'GET',
+  }),
+}),
+
+  }),
+
 });
 
 export const {
   useGetBookPageListMutation,
   useGetFreshReadBookPageListMutation,
   useGetEventPageListMutation,
+  useMyBookPageListMutation,
+  useUpdateUserBookStatusMutation,
+  useAddBookReviewMutation,
+  useGetUserBookReviewQuery,
+  useGetMentorPageListMutation,
+  useAddUserMentorRequestMutation,
+  useGetUserMentorPageListMutation,
+  useGetUserMentorByIdentifierQuery,
+  useGetUserEventReservationMutation,
+  useGetOpportunityPageListMutation,
+  useGetUserFeedStoriesPageListMutation,
+  useAddStoryLikeMutation,
+  useLazyDeleteStoryQuery,
+  useAddContactUsMutation,
+  useGetCountryListMutation,
+  useGetStateListQuery,
+  useLazyGetStateListQuery,
+  useLazyGetCityListQuery,
+  useAddOpportunityUserSignUpMutation,
+  useGetOpportunityUserPageListMutation,
+  useAddStoryMutation,
+  useAddUserEventReservationMutation,
+  useUpdateUserProfileMutation,
+  useGetSetupQuery,
 } = mainApi;

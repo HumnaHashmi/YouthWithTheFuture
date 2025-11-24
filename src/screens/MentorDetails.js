@@ -6,17 +6,37 @@ import Button from '../components/ui/Button';
 import RequestModal from '../components/ui/RequestModal';
 import Ionicons  from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
+import { ActivityIndicator } from 'react-native';
+import { useGetUserMentorByIdentifierQuery } from '../api/mainApi';
+import moment from 'moment';
 const MentorDetails = ({ route }) => {
-  const { mentor } = route.params;
+
+   const { identifier } = route.params;
+    console.log(identifier,"identifier")
+  const { data, error, isLoading } = useGetUserMentorByIdentifierQuery(identifier);
+
+  if (isLoading) {
+    return (
+      <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+        <ActivityIndicator size="large" color={COLORS.primary}/>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+        <Text style={{color:'red'}}>Failed to load mentor details.</Text>
+      </View>
+    );
+  }
+  const mentor = data?.data;
+
   console.log("Mentor Details:", mentor);
 const navigation = useNavigation();
 
-const generateEmail = (name) => {
-  if (!name) return 'N/A';
-  const emailName = name.toLowerCase().replace(/\s+/g, '.');
-  return `${emailName}@gmail.com`;
-};
-
+const registrationDate =moment(mentor?.registrationDate).format('MMMM DD, YYYY')
+const assignedDate =moment(mentor?.assignedDate).format('MMMM DD, YYYY')
   return (
     <View style={styles.container}>
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -26,29 +46,29 @@ const generateEmail = (name) => {
 
         {/* Profile Section */}
         <View style={styles.profileSection}>
-          <Image source={mentor?.image} style={styles.profileImage} />
+          <Image source={{uri:mentor.mentorPicture}} style={styles.profileImage} />
           
-          <Text style={styles.name}>{mentor?.title}</Text>
-          <Text style={styles.title}>{mentor?.description || mentor?.mentor}</Text>
+          <Text style={styles.name}>{mentor?.firstName} {mentor?.lastName}</Text>
+          <Text style={styles.title}>{mentor?.profession}</Text>
           
           {/* Stats Row */}
           <View style={styles.horizontalDivider} />
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>August 12, 2025</Text>
+              <Text style={styles.statNumber}>{registrationDate}</Text>
               <Text style={styles.statLabel}>Registration Date</Text>
             </View>
             
             <View style={styles.statDivider} />
             
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>200+</Text>
+              <Text style={styles.statNumber}>{mentor.studentsCoached}</Text>
               <Text style={styles.statLabel}>Students Coached</Text>
             </View>
               <View style={styles.statDivider} />
             
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>July 12, 2025</Text>
+              <Text style={styles.statNumber}>{assignedDate}</Text>
               <Text style={styles.statLabel}>Assigned Date</Text>
             </View>
           </View>
@@ -59,10 +79,10 @@ const generateEmail = (name) => {
         <View style={styles.aboutSection}>
           <Text style={styles.aboutTitle}>
             <Text style={{color: COLORS.primaryText}}>About </Text>
-            <Text style={{color: COLORS.primary}}>{mentor?.title}</Text>
+            <Text style={{color: COLORS.primary}}>{mentor?.profession}</Text>
           </Text>
           <Text style={styles.aboutText}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+            {mentor?.aboutMember}
           </Text>
         </View>
 
@@ -76,7 +96,7 @@ const generateEmail = (name) => {
        <View style={styles.contact}>
          <Text style={styles.contactTitle}>Email Address:</Text>
 
-    <Text style={styles.contactText}>{generateEmail(mentor?.title)}</Text>
+    <Text style={styles.contactText}>{mentor.email}</Text>
        </View>
     </View>
 
@@ -87,7 +107,7 @@ const generateEmail = (name) => {
 
                   <Text style={styles.contactTitle}>Phone Number:</Text>
 
-      <Text style={styles.contactText}>111-222-333-4444</Text>
+      <Text style={styles.contactText}>{mentor.phoneNumber}</Text>
       </View>
     </View>
 
@@ -98,29 +118,48 @@ const generateEmail = (name) => {
          <Text style={styles.contactTitle}>Location:</Text>
 
 
-      <Text style={styles.contactText}>Abc house, xyz road, California, USA</Text>
+      <Text style={styles.contactText}>{mentor.location}</Text>
       </View>
     </View>
 
-    {/* Availability */}
-    <View style={styles.row}>
-      <Ionicons name="time-outline" size={20} color={COLORS.primary} />
-      <Text style={{  marginLeft: Metrix.HorizontalSize(8)}}>Availability Timings:</Text>
-    </View>
-
-   <View style={styles.availabilityBox}>
-  <View>
-    <Text style={styles.availabilityDay}>Monday</Text>
-    <Text style={styles.availabilityTime}>1:00 pm – 08:30 pm</Text>
-  </View>
-
-  <View style={styles.horizontalDivider} />
-
-  <View>
-    <Text style={styles.availabilityDay}>Friday</Text>
-    <Text style={styles.availabilityTime}>1:00 pm – 05:00 pm</Text>
-  </View>
+ {/* Availability */}
+<View style={styles.row}>
+  <Ionicons name="time-outline" size={20} color={COLORS.primary} />
+  <Text style={{ marginLeft: Metrix.HorizontalSize(8) }}>
+    Availability Timings:
+  </Text>
 </View>
+
+{mentor?.mentorAvailabilities?.length > 0 ? (
+  <View style={styles.availabilityBox}>
+    {mentor.mentorAvailabilities
+      .filter((slot) => !slot.isOff)
+      .map((slot, index, arr) => (
+        <React.Fragment key={slot.id || index}>
+          <View>
+            {/* Day Name */}
+            <Text style={styles.availabilityDay}>
+              {moment(slot.startTime).format('dddd')}  {/* Monday, Tuesday etc */}
+            </Text>
+
+            {/* Time Range */}
+            <Text style={styles.availabilityTime}>
+              {moment(slot.startTime).format('hh:mm A')} – {moment(slot.endTime).format('hh:mm A')}
+            </Text>
+          </View>
+
+          {/* Divider */}
+          {index !== arr.length - 1 && <View style={styles.horizontalDivider} />}
+        </React.Fragment>
+      ))}
+  </View>
+) : (
+  <Text style={{ color: COLORS.subText, marginTop: 6 }}>
+    No availability listed
+  </Text>
+)}
+
+
 
   </View>
 

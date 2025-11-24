@@ -10,14 +10,20 @@ const FreshReadCard = ({ item, onPress,index }) => {
 }
 
 console.log(item,'freshread item')
+console.log(item.freshReadContent, "fresh read content")
   return (
     <View style={[styles.container, index === 0 && { marginLeft: Metrix.HorizontalSize(17) }]}>
-      <TouchableOpacity style={[styles.card, { backgroundColor: COLORS.primary }]} onPress={onPress}>
+      <TouchableOpacity style={[styles.card, { backgroundColor: index%2===0 ? COLORS.primary : COLORS.secondary }]} onPress={onPress}>
         {/* Left Text Section */}
         <View style={styles.textContainer}>
-          <Text style={styles.description}>
-            {item.descrption}
-          </Text>
+        <Text
+  style={styles.description}
+  numberOfLines={3}       // limit to 3 lines
+  ellipsizeMode="tail"    // add "..." at the end if overflow
+>
+  {item.freshReadContent}
+</Text>
+
           
           <Button
             text="Read Now"
@@ -32,7 +38,7 @@ console.log(item,'freshread item')
           <Image
             source={{ uri: item.bookPircturePath }}
             style={styles.coverImage}
-            resizeMode="contain"
+            resizeMode="cover"
           />
           
           <View style={styles.priceTag}>
@@ -94,7 +100,7 @@ const styles = StyleSheet.create({
   },
   coverImage: {
     height: '100%',
-    width: '100%',
+    width: '80%',
   },
 priceTag: {
     position: 'absolute',

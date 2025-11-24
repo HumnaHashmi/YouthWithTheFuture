@@ -14,6 +14,7 @@ import Button from '../components/ui/Button';
 import GoBack from '../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
+import { useAddContactUsMutation } from '../api/mainApi';
 const InputField = ({
   label,
   placeholder,
@@ -66,7 +67,20 @@ const ContactUs = () => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = () => {
+  const [addContactUs]=useAddContactUsMutation();
+  const handleSubmit = async () => {
+    try{
+      const payload={
+        firstName:form.firstName,
+        lastName:form.lastName,
+        email:form.email,
+        phoneNumber:form.phone,
+        subject:form.subject,
+        message:form.message,
+      }
+      console.log("Submitting Contact Us form with payload:", payload);
+      const res =await addContactUs(payload).unwrap();
+      console.log("Contact Us form submitted successfully:", res);
     navigation.navigate('MainStack', { screen: 'Tabs', params: { screen: 'Home' } });
     Toast.show({
       type: 'success',
@@ -74,7 +88,16 @@ const ContactUs = () => {
       text2: 'Thank you for contacting us!',
       position: 'bottom',
     });
-  };
+  }catch(error){
+    console.log("Error submitting contact us form:", error);
+    Toast.show({
+      type: 'error',
+      text1: 'Submission Failed',
+      text2: 'Please try again later.',
+      position: 'bottom',
+    });
+  }
+};
 
   const formatPhoneNumber = (value) => {
     if (!value) return value;

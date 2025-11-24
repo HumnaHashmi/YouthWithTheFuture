@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useGetOpportunityPageListMutation,useAddOpportunityUserSignUpMutation,useGetOpportunityUserPageListMutation } from '../api/mainApi';
 
 const Opportunities = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -23,55 +24,81 @@ const Opportunities = () => {
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
   const [signedUpOpportunities, setSignedUpOpportunities] = useState(new Set());
 
+  const [getOpportunity, { data: opportunityData, isLoading: loadingOpportunity, error: opportunityError }] =useGetOpportunityPageListMutation();
+  const [getUserOpportunity, {data:getUserOpportunityData}]=useGetOpportunityUserPageListMutation();
+  const [AddOpportunitySignUp,{data:signUpResponse,Loading:signupLoading}]=useAddOpportunityUserSignUpMutation();
+
+  useEffect(()=>{
+    const payload ={
+      
+        pageNumber: 1,
+        pageSize: 10,
+        recordCount: 0,
+        searchTerm: "",
+        bookTypeId: 0,
+        eventTypeId: 0,
+        filterTypeId: 0,
+        storyTypeId: 0
+
+    }
+
+    getOpportunity(payload)
+    getUserOpportunity(payload)
+
+  },[])
+
+  useEffect(()=>{
+    if(getUserOpportunityData){
+      const ids= getUserOpportunityData?.data?.list.map((item)=>item.id);
+      setSignedUpOpportunities(new Set(ids))
+    }
+
+  },[getUserOpportunityData])
+  const opportunity=opportunityData?.data?.list || []
+  console.log(opportunity,"opportunity")
+  const userOpportunity=getUserOpportunityData?.data?.list || []
   const navigation=useNavigation()
-  const opportunities = [
-    {
-      id: 1,
-      image: require('../Assets/images/Opportunities1.jpg'),
-      title: 'Provide Student Transportation to workshop events',
-      date: 'Date: July 20, 2025'
-    },
-    {
-      id: 2,
-      image: require('../Assets/images/Opportunities2.jpg'),
-      title: 'Prepare or Serve Meals for attendees',
-      date: 'Date: July 20, 2025'
-    },
-    {
-      id: 3,
-      image: require('../Assets/images/Opportunities3.jpg'),
-      title: 'Photography or Videography during sessions',
-      date: 'Date: July 20, 2025'
-    },
-    {
-      id: 4,
-      image: require('../Assets/images/Opportunities4.jpg'),
-      title: 'Support Workshop Activities and planning',
-      date: 'Date: July 20, 2025'
-    },
-    {
-      id: 5,
-      image: require('../Assets/images/Opportunities5.jpg'),
-      title: 'Social Media Development & outreach',
-      date: 'Date: July 20, 2025'
-    },
-  ];
+
 
  const handleSignUp = (opportunity) => {
-  console.log("Sign Up pressed for:", opportunity.title);
+  console.log("Sign Up pressed for:", opportunity);
   setSelectedOpportunity(opportunity);
   setShowConfirmModal(true);
   console.log("Modal should be visible now!");
 };
 
 
-const handleConfirmSignUp = () => {
-  if (selectedOpportunity) {
+const handleConfirmSignUp = async () => {
+  if (!selectedOpportunity) return;
+
+  try {
+    const payload = {
+      userId: 0, 
+      opportunityId: selectedOpportunity.id
+    };
+
+    console.log("SIGNUP PAYLOAD:", payload);
+
+    const result = await AddOpportunitySignUp(payload).unwrap();
+
+    console.log("SIGNUP RESULT:", result);
+
+    // Mark as signed up
     setSignedUpOpportunities(prev => new Set([...prev, selectedOpportunity.id]));
+
+    setShowConfirmModal(false);
+    setShowSuccessModal(true);
+
+  } catch (error) {
+    console.log("SIGNUP ERROR:", error);
+    Toast.show({
+      type: 'error',
+      text1: 'Error',
+      text2: 'Unable to sign up for opportunity.',
+    });
   }
-  setShowConfirmModal(false);
-  setShowSuccessModal(true);
 };
+
 
 
   const handleCloseModals = () => {
@@ -92,15 +119,20 @@ const handleConfirmSignUp = () => {
     });
   };
 
-const renderOpportunity = (item) => (
-  <View key={item.id} style={styles.opportunityContainer}>
-    <Image source={item.image} style={styles.opportunityImage} />
+const renderOpportunity = (item) => {
+  const isSignedUp = signedUpOpportunities.has(item.id);
+ return (
+   <View key={item.id} style={styles.opportunityContainer}>
+<Image 
+  source={{ uri: item.opportunityPicture }} 
+  style={styles.opportunityImage} 
+/>
     <View style={styles.opportunityDetails}>
-      <Text style={styles.opportunityTitle}>{item.title}</Text>
-      <Text style={styles.opportunityDate}>{item.date}</Text>
+      <Text style={styles.opportunityTitle}>{item?.title}</Text>
+      <Text style={styles.opportunityDate}>{item?.date}</Text>
 
      <View style={{ marginTop: Metrix.VerticalSize(6) }}>
-  {signedUpOpportunities.has(item.id) ? (
+  {isSignedUp ? (
 
 <Button
   icon={
@@ -112,7 +144,7 @@ const renderOpportunity = (item) => (
     />
   }
   text="Already Signed Up"
-  style={styles.alreadySignedUpButton} // 👈 smaller size
+  style={styles.alreadySignedUpButton} 
   textStyle={styles.requestedButton}
   disabled={true}
 />
@@ -131,7 +163,8 @@ const renderOpportunity = (item) => (
 
     </View>
   </View>
-);
+ )
+};
 
 
   return (
@@ -150,7 +183,7 @@ const renderOpportunity = (item) => (
         We're looking for passionate individuals ready to contribute their time, energy, and talent to make the YWAF program a success!
       </Text>
 
-      {opportunities.map(renderOpportunity)}
+      {opportunity.map(renderOpportunity)}
     </ScrollView>
 
     <ConfirmSignUpModal

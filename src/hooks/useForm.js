@@ -6,8 +6,13 @@ const useForm = (initialValues, validate, onSubmit) => {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
 
-  const handleChange = (field, value) => {
+const handleChange = (field, value) => {
     setValues({ ...values, [field]: value });
+    
+    // Clear error for this field when user starts typing
+    if (errors[field]) {
+      setErrors({ ...errors, [field]: '' });
+    }
   };
 
   const handleSubmit = () => {
@@ -19,9 +24,13 @@ const useForm = (initialValues, validate, onSubmit) => {
     }
   };
 
-  
+    const resetForm = () => {
+    setValues(initialValues);
+    setErrors({});
+  };
 
-  return { values, handleChange, handleSubmit, errors };
+
+  return { values,setValues, handleChange, handleSubmit,resetForm,setErrors, errors };
 };
 
 export default useForm;

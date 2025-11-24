@@ -18,11 +18,17 @@ import SearchComp from '../components/ui/SearchComp';
 import Greeting from '../components/ui/Greeting';
 import { useNavigation } from '@react-navigation/native';
 import { useGetBookPageListMutation, useGetFreshReadBookPageListMutation,useGetEventPageListMutation } from '../api/mainApi';
+import { useSelector } from 'react-redux';
 const HomeScreen = () => {
 
   const navigation = useNavigation();
 
+const { user, token, userId } = useSelector((state) => state.auth);
 
+console.log("User email:", user?.email);
+console.log("user name",user?.fullName)
+console.log("User ID:", userId);
+console.log("Token:", token);
   // ✅ Hooks from RTK Query
   const [getBooks, { data: bookData, isLoading: loadingBooks, error: bookError }] =
     useGetBookPageListMutation();
@@ -60,7 +66,7 @@ const HomeScreen = () => {
   const loading = loadingBooks || loadingFreshReads;
 
   const upcomingEvents = eventData?.data?.list || [];
-  console.log(upcomingEvents,'upcomingEvents')
+  console.log(upcomingEvents,'upcomingEvents>>>>>>>>>>>>>>>>')
   // Handle errors (optional)
   useEffect(() => {
     if (bookError ) {
@@ -100,7 +106,8 @@ const HomeScreen = () => {
   );
 
   const renderEventItem = ({ item }) => (
-    <EventCard event={item} onPress={() => handleEventPress(item)} />
+    console.log(item,'event item???????????'),
+    <EventCard item={item} onPress={() => handleEventPress(item)} />
   );
 
   const renderFreshReadItem = ({ item,index }) => (
@@ -114,7 +121,7 @@ const HomeScreen = () => {
         bounces={false}
       >
       <Header  />
-      <Greeting name="Adrian" />
+      <Greeting name={user?.firstName} />
       <SearchComp />
 
      

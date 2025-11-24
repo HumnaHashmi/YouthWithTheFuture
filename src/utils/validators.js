@@ -139,10 +139,48 @@ function validateContactUs(values) {
   return errors;
 }
 
+// src/utils/validate.js
+
+function validateProfile(values) {
+  const errors = {};
+const phoneRegex = /^[\+]?[0-9-]{10,16}$/;
+
+  if (!values.firstName?.trim()) {
+    errors.firstName = 'First name is required';
+  }
+
+  if (!values.lastName?.trim()) {
+    errors.lastName = 'Last name is required';
+  }
+
+  if (!values.phone?.trim()) {
+    errors.phone = 'Phone number is required';
+  } else if (!phoneRegex.test(values.phone)) {
+    errors.phone = 'Please enter a valid phone number';
+  }
+
+  if (!values.country) {
+    errors.country = 'Country is required';
+  }
+
+  if (!values.state) {
+    errors.state = 'State is required';
+  }
+
+  if (!values.city) {
+    errors.city = 'City is required';
+  }
+
+  return errors;
+}
+
+
+
 export { 
   validateLogin, 
   validateRegister, 
   validateForgotPassword, 
   validateVerifyCode, 
-  validateContactUs 
+  validateContactUs ,
+  validateProfile
 };

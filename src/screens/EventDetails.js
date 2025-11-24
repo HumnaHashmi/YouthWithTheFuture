@@ -1,5 +1,5 @@
-import React,{useState} from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity,SafeAreaView } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, Platform,Linking } from 'react-native';
 import GoBack from '../components/ui/GoBack';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -7,18 +7,144 @@ import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import ReservedModal from '../components/ui/ReservedModal';
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+import moment from 'moment';
+import { useAddUserEventReservationMutation } from '../api/mainApi';
+import { useSelector } from 'react-redux';
+import RNCalendarEvents from 'react-native-calendar-events';
 
 const EventDetails = ({ route }) => {
-      const [modalVisible, setModalVisible] = useState(false);
-  const [eventStatus, setEventStatus] = useState('upcoming');
-  const { event } = route.params;
-  const navigation = useNavigation();
-  const handleReserved = () => {
-    setModalVisible(true);
-  };
+  const [modalVisible, setModalVisible] = useState(false);
+const { item } = route.params;
+
+console.log(item?.alreadyReserved,"alreadyReserved")
+const navigation = useNavigation();
+  const [addUserEventReservation, { isLoading }] = useAddUserEventReservationMutation();
+
+  const formattedDate = moment(item?.date).format('MMMM DD, YYYY');
+  const formattedTime = moment(item.time, 'HH:mm:ss').format('hh:mm A');
+  const registerationDeadline = moment(item?.date).format('MMMM DD, YYYY');
+const [isReserved, setIsReserved] = useState(item?.alreadyReserved || false);
+
+
+  const handleReserved = async () => {
+  console.log("🚀 handleReserved triggered");
+  try {
+    console.log("event id :", item.id);
+
+    const response = await addUserEventReservation({
+      userId:0,
+      eventId: item.id,
+      isReservation: true,
+    }).unwrap();
+
+    console.log("📡 Reservation API response:", response);
+
+    if (response?.statusCode === 200) {
+  console.log("✅ Reservation successful");
+  setModalVisible(true);
+  setIsReserved(true);
+
+  await addToDeviceCalendar();
+} else {
+  console.warn("⚠️ Reservation failed:", response?.message);
+  Alert.alert("Error", response?.message);
+}
+
+  } catch (error) {
+    console.error("❌ Reservation error:", error);
+    Alert.alert("Error", "Failed to reserve the event.");
+  }
+};
+
+  // Function to add event to device calendar
+const addToDeviceCalendar = async () => {
+  console.log("📅 Starting addToDeviceCalendar...");
+
+  try {
+    const hasPermission = await RNCalendarEvents.requestPermissions();
+    console.log("📅 Calendar permission:", hasPermission);
+
+    if (hasPermission !== "authorized") {
+      Alert.alert(
+        "Permission Required",
+        "Please enable calendar access to continue."
+      );
+      return;
+    }
+
+    const startDate = moment(
+      `${item.date} ${item.time}`,
+      "YYYY-MM-DD HH:mm:ss"
+    ).toISOString();
+    const endDate = moment(startDate).add(2, "hours").toISOString();
+
+    console.log("📅 Computed startDate:", startDate);
+    console.log("📅 Computed endDate:", endDate);
+
+    const eventDetails = {
+      title: item?.title || "Event",
+      notes: item?.about || "",
+      startDate,
+      endDate,
+      alarms: [
+        { date: moment(startDate).subtract(1, "hour").toISOString() }
+      ],
+    };
+
+    console.log("📅 Saving event with details:", eventDetails);
+
+    const eventId = await RNCalendarEvents.saveEvent(
+      eventDetails.title,
+      eventDetails
+    );
+
+    console.log("📅 Event saved. eventId:", eventId);
+
+    if (!eventId) {
+      console.log("❌ eventId is NULL — calendar cannot open.");
+      return;
+    }
+
+    // 🔵 iOS — Works natively
+    if (Platform.OS === "ios") {
+      console.log("📱 iOS detected — opening event...");
+      await RNCalendarEvents.openEvent(eventId);
+      return;
+    }
+
+    // 🔵 ANDROID — must use deep link (because openEvent doesn't work)
+    console.log("🤖 Android detected — trying to open calendar intent.");
+
+    const androidIntent = `content://com.android.calendar/events/${eventId}`;
+    const calendarUrl = `content://com.android.calendar/time/${Date.now()}`;
+
+    const supported = await Linking.canOpenURL(calendarUrl);
+    console.log("📅 Android calendar URL supported:", supported);
+
+    if (supported) {
+      await Linking.openURL(calendarUrl);
+      console.log("📅 Android calendar opened successfully");
+    } else {
+      console.log("⚠️ Calendar app not found, opening fallback settings...");
+      Linking.openSettings();
+    }
+
+  } catch (error) {
+    console.log("❌ Calendar Error:", error);
+    Alert.alert("Error", "Unable to open calendar.");
+  }
+};
+
+
+
+
+
+
+
   const handleCloseModal = () => {
     setModalVisible(false);
   };
+
   return (
     <View>
       {/* Back Button */}
@@ -27,27 +153,25 @@ const EventDetails = ({ route }) => {
       </View>
 
       {/* Event Image */}
-     <Image
-  source={typeof event.image === 'string' ? { uri: event.image } : event.image}
-  style={styles.image}
-/>
-
+      <Image
+        source={{ uri: item?.eventPicture }}
+        style={styles.image}
+      />
 
       {/* Content */}
       <View style={styles.content}>
-        <Text style={styles.title}>{event?.title || 'Summer Workshop'}</Text>
+        <Text style={styles.title}>{item?.title || 'Summer Workshop'}</Text>
 
         <Text style={styles.subtitle}>Description</Text>
         <Text style={styles.description}>
-          {event?.description ||
-            'Our workshops are fun, challenging, and designed to help students develop leadership and technical skills that enable them to compete in an increasingly technological environment.'}
+          {item?.about}
         </Text>
 
         {/* Date */}
         <View style={styles.infoRow}>
           <Icon name="calendar-outline" size={24} color={COLORS.primary} />
           <Text style={styles.infoText}>
-             {event?.date || 'July 20, 2025'}
+            {formattedDate}
           </Text>
         </View>
 
@@ -55,51 +179,57 @@ const EventDetails = ({ route }) => {
         <View style={styles.infoRow}>
           <Icon name="time-outline" size={24} color={COLORS.primary} />
           <Text style={styles.infoText}>
-            Time: {event?.time || '04:30 am'}
+            Time: {formattedTime}
           </Text>
         </View>
-         <View style={styles.infoRow}>
-          <MaterialIcons   name="event-note"
-           size={24} color={COLORS.primary} />
+
+        <View style={styles.infoRow}>
+          <MaterialIcons name="event-note" size={24} color={COLORS.primary} />
           <Text style={styles.infoText}>
-            Registration Deadline: {event?.deadline || 'July 15, 2025'}
+            Registration Deadline: {registerationDeadline}
           </Text>
         </View>
-       
-        {event.reserved ? (
-          <Button
-            icon={
-              <Icon
-                name="checkmark"
-                size={15}
-                color={COLORS.white}
-                style={styles.checkmarkComplete}
-              />
-            }
-            text="Already Reserved"
-            // onPress={handleRequestMentorship}
-            style={{ backgroundColor: COLORS.secondary }} // ✅ This overrides accent
-            textStyle={styles.requestedButton}
-          />
-        ) : (
-          <Button
-            text="Reserve Your Spot Now!"
-            onPress={handleReserved}
-            style={{ marginTop: Metrix.VerticalSize(20) }}
-          />
-        )}
-        <ReservedModal visible={modalVisible} onClose={handleCloseModal} event={event} />
+
+     {isReserved ? (
+  <Button
+    icon={
+      <Icon
+        name="checkmark"
+        size={16}
+        color={COLORS.white}
+        style={styles.checkmarkComplete}
+      />
+    }
+    text="Already Reserved"
+    disabled={true}
+    style={{ backgroundColor: COLORS.secondary }}
+    textStyle={{ color: COLORS.black }}
+  />
+) : (
+  <Button
+    text={isLoading ? "Reserving..." : "Reserve Your Spot Now!"}
+    onPress={handleReserved}
+    disabled={isLoading}
+    style={{ marginTop: Metrix.VerticalSize(20) }}
+  />
+)}
+
+        <ReservedModal 
+          visible={modalVisible} 
+          onClose={handleCloseModal} 
+          event={item} 
+        />
       </View>
-
-
     </View>
-    
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, },
-  header: { paddingHorizontal: Metrix.HorizontalSize(20), paddingTop: Metrix.VerticalSize(5) },
+  container: { flex: 1 },
+  header: { 
+    paddingHorizontal: Metrix.HorizontalSize(20), 
+    paddingTop: Metrix.VerticalSize(5) 
+  },
   image: {
     width: '90%',
     height: Metrix.VerticalSize(220),
@@ -125,11 +255,10 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: Metrix.FontSmall,
-    fontFamily:FONTS.GilroyRegular,
+    fontFamily: FONTS.GilroyRegular,
     color: COLORS.gray,
     marginBottom: Metrix.VerticalSize(30),
     lineHeight: Metrix.VerticalSize(20),
-    
   },
   infoRow: {
     flexDirection: 'row',
@@ -140,33 +269,15 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontSmall,
     marginLeft: Metrix.VerticalSize(10),
     color: COLORS.black,
-    
   },
-  button: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 12,
-    borderRadius: 25,
+  checkmarkComplete: {
+    padding: Metrix.HorizontalSize(1),
+    borderRadius: Metrix.Radius,
+    borderWidth: 2,
+    backgroundColor: COLORS.primaryText,
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 15,
-  },
-  buttonText: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  checkmarkComplete:{
-padding: Metrix.HorizontalSize(1), // instead of fixed width/height
-  borderRadius: Metrix.Radius,
-  borderWidth: 2,
-//   borderColor:COLORS.success,
-  backgroundColor:COLORS.primaryText    ,
-  justifyContent: 'center',
-  alignItems: 'center',
-  marginRight: Metrix.HorizontalSize(8),
-  },
-  requestedButton:{
-    color:COLORS.primaryText
-
+    marginRight: Metrix.HorizontalSize(8),
   },
 });
 

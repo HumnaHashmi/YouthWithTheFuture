@@ -19,7 +19,9 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import Button from './Button';
 import GoBack from './GoBack';
 import Toast from 'react-native-toast-message';
+import { useSelector } from 'react-redux';
 import { useLogoutUserMutation } from '../../api/authApi';
+
 const DrawerContent = ({
   navigation,
   setIsAuthenticated = { setIsAuthenticated },
@@ -87,7 +89,9 @@ const DrawerContent = ({
     },
   ];
 
-const [logoutUser, { isLoading: logoutLoading }] = useLogoutUserMutation();
+const { user, token, userId } = useSelector((state) => state.auth);
+
+  const [logoutUser, { isLoading: logoutLoading }] = useLogoutUserMutation();
 
 const handleLogout = async () => {
   try {
@@ -204,8 +208,8 @@ const handleLogout = async () => {
           />
 
           <View style={styles.user}>
-            <Text style={styles.userName}>Adrian John</Text>
-            <Text style={styles.userEmail}>adrianjohn@gmail.com</Text>
+            <Text style={styles.userName}>{user?.fullName}</Text>
+            <Text style={styles.userEmail}>{user?.email}</Text>
           </View>
         </View>
       </View>

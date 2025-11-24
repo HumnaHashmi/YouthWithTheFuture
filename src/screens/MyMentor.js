@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, use } from 'react';
 import { 
   View, 
   Text, 
@@ -12,11 +12,48 @@ import {
 import GoBack from '../components/ui/GoBack';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Icon from 'react-native-vector-icons/Ionicons';
+import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import { useHomeData } from '../hooks/useHomeData';
 import { ActivityIndicator } from 'react-native';
+import { useGetUserMentorPageListMutation } from '../api/mainApi';
 const MyMentor = () => {
-  const { mentor, loading } = useHomeData();
+
+const [getUserMentorPageList] = useGetUserMentorPageListMutation();
+
+  const [mentor, setMentor] = useState([]); // ✅ store fetched mentors
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchMentors = async () => {
+      try {
+        const payload = {
+          pageNumber: 1,
+          pageSize: 10,
+          recordCount: 0,
+          searchTerm: "",
+          bookTypeId: 0,
+          eventTypeId: 0,
+          filterTypeId: 0,
+          storyTypeId: 0,
+          userId: 0,
+        };
+
+        const mentorResponse = await getUserMentorPageList(payload).unwrap(); // ✅ unwrap to get actual data
+        console.log('✅ Mentor Response:', mentorResponse);
+
+        setMentor(mentorResponse?.data?.list || []);
+      } catch (error) {
+        console.error('❌ Error fetching user mentors:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMentors();
+  }, [getUserMentorPageList]);
+
+
   const navigation = useNavigation();
 if(loading){
   return(
@@ -52,80 +89,69 @@ const calculateTimeLeft = (eventDate) => {
     </View>
   );
 
-  const EventCard = ({ event, index }) => {
-    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(event.date));
+ const EventCard = ({ event, index }) => {
+  if (!event) return null; // ✅ safe check
 
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setTimeLeft(calculateTimeLeft(event.date));
-      }, 1000);
+  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(event.date));
 
-      return () => clearInterval(timer);
-    }, [event.date]);
-// Format date safely
-const formatEventDate = (dateValue) => {
-  if (!dateValue) return 'Date: July 29, 2025';
-  
-  const date = new Date(dateValue);
-  if (isNaN(date.getTime())) {
-    return 'Date: July 29, 2025';
-  }
-  
-  return `Date: ${date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })}`;
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft(event.date));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [event.date]);
+
+
+
+  return (
+    <TouchableOpacity
+      style={styles.eventCard}
+      onPress={() =>
+        navigation.navigate('MentorDetails', { identifier: event.identifier })
+      }
+    >
+      <ImageBackground
+        source={{ uri: event.mentorPicture }}
+        style={styles.eventImage}
+        imageStyle={styles.eventImageStyle}
+      >
+        <View style={styles.overlay} />
+        <View style={styles.eventInfo}>
+          <Text style={styles.eventTitle}>
+            {event.firstName} {event.lastName}
+          </Text>
+          <Text style={styles.eventDate}>{event.profession}</Text>
+        </View>
+      </ImageBackground>
+    </TouchableOpacity>
+  );
 };
 
-return (
-      <TouchableOpacity style={styles.eventCard} onPress={() => navigation.navigate('MentorDetails', { mentor: {...event, reserved: true} })}>
-        <ImageBackground
-          source={event.image || event.mentor
-            
-          }
-          style={styles.eventImage}
-          imageStyle={styles.eventImageStyle}
-        >
-          {/* Overlay gradient effect */}
-          <View style={styles.overlay} />
-          
-          {/* Timer Section */}
-          <View style={styles.timerContainer}>
-            {/* <TimeBox value={timeLeft.days} label="Days" />
-            <TimeBox value={timeLeft.hours} label="Hours" />
-            <TimeBox value={timeLeft.minutes} label="Mins" /> */}
-          </View>
-
-          {/* Event Info */}
-          <View style={styles.eventInfo}>
-            <Text style={styles.eventTitle}>{event.title || 'Event Title'}</Text>
-           <Text style={styles.eventDate}>
-            {event.description || 'Mentor Description'}
-          </Text>
-          </View>
-
-          {/* Status Badge */}
-          {/* <View style={styles.statusBadge}>
-            <Text style={styles.statusText}>
-              {index === 0 ? 'Workshop' : 'Workshop'}
-            </Text>
-          </View> */}
-        </ImageBackground>
-      </TouchableOpacity>
-    );
-  };
 
   if (!mentor || mentor.length === 0) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <GoBack />
-        </View>
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}></Text>
-        </View>
-      </SafeAreaView>
+     return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <GoBack />
+      </View>
+      <Text style={[styles.title, {marginLeft:Metrix.HorizontalSize(25)}]}>My Mentor</Text>
+      <Image
+        source={require('../Assets/images/empty.png')} 
+        style={styles.emptyImage}
+      />
+      <View style={styles.assigned}>
+        <Text style={styles.subtitle}>No Mentor Assigned</Text>
+        <Text style={styles.emptyDescription}>
+          You haven’t connected with a mentor yet. Explore available mentors and start your journey today!
+        </Text>
+      </View>
+      <Button
+        text="Find a Mentor"
+        onPress={() => navigation.navigate('Tabs',{screen:'Mentorship'})} // Go to mentor list
+        style={styles.emptyButton}
+      />
+    </SafeAreaView>
+  
     );
   }
 
@@ -255,15 +281,36 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontWeight: '600',
   },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: Metrix.FontRegular || 16,
-    color: COLORS.gray || '#666666',
-  },
+  emptyImage: {
+  width: '90%',
+  height: Metrix.VerticalSize(180),
+  alignSelf: 'center',
+  marginTop: Metrix.VerticalSize(15),
+  resizeMode: 'contain',
+},
+assigned: {
+  alignItems: 'center',
+  marginTop: Metrix.VerticalSize(10),
+  paddingHorizontal: Metrix.HorizontalSize(40),
+},
+subtitle: {
+  fontWeight: '700',
+  fontSize: Metrix.FontLarge,
+  marginBottom: Metrix.VerticalSize(10),
+  color: COLORS.primaryText,
+  textAlign: 'center',
+},
+emptyDescription: {
+  fontSize: Metrix.FontSmall,
+  fontFamily: FONTS.GilroyRegular,
+  color: COLORS.gray,
+  marginBottom: Metrix.VerticalSize(20),
+  lineHeight: Metrix.VerticalSize(20),
+  textAlign: 'center',
+},
+emptyButton:{
+  marginHorizontal: Metrix.HorizontalSize(40),
+},
 });
 
 export default MyMentor;

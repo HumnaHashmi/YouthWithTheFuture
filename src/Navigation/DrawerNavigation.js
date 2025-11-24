@@ -11,6 +11,7 @@ import ContactUs from '../screens/ContactUs';
 import TermsConditions from '../screens/TermsAndCondition';
 import PrivacyPolicy from '../screens/PrivacyPolicy';
 import DrawerContent from '../components/ui/DrawerContent';
+import ImagePickerComponent from '../components/ImagePickerComponent';
 const Drawer = createDrawerNavigator();
 
 export default function DrawerStack( {setIsAuthenticated}) {
@@ -34,6 +35,7 @@ export default function DrawerStack( {setIsAuthenticated}) {
       <Drawer.Screen name="Opportunities" component={Opportunities} />
       <Drawer.Screen name="CommunityStories" component={CommunityStories}/>
       <Drawer.Screen name="CreatePost" component={CreatePost} />
+      <Drawer.Screen name="ImagePickerComponent" component={ImagePickerComponent} />
       <Drawer.Screen name="ContactUs" component={ContactUs} />
       <Drawer.Screen name='TermsAndCondition' component={TermsConditions} />
       <Drawer.Screen name='PrivacyPolicy' component={PrivacyPolicy} />

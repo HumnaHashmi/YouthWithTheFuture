@@ -1,5 +1,5 @@
 // src/screens/CommunityStories.js
-import React, { useState } from 'react';
+import React, { useState,useEffect, use } from 'react';
 import {
   View,
   Text,
@@ -15,111 +15,253 @@ import { COLORS, FONTS, Metrix } from '../constants';
 import GoBack from '../components/ui/GoBack';
 import Like from 'react-native-vector-icons/EvilIcons'
 import Dots from 'react-native-vector-icons/Entypo'
-import Button from '../components/ui/Button';
-import Gallery from 'react-native-vector-icons/FontAwesome';
-import Camera from 'react-native-vector-icons/Octicons'
-import CloseIcon from 'react-native-vector-icons/AntDesign'
 import Trash from 'react-native-vector-icons/FontAwesome'
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Toast from 'react-native-toast-message';
+import { useGetUserFeedStoriesPageListMutation,useAddStoryLikeMutation,useLazyDeleteStoryQuery,useAddStoryMutation } from '../api/mainApi';
+import StoryLike from '../components/ui/StoryLike';
+import { useSelector } from 'react-redux';
+import ImagePickerComponent from '../components/ImagePickerComponent';
+import { launchCamera, launchImageLibrary } from "react-native-image-picker";
+import { PermissionsAndroid, Platform } from 'react-native';
+const CommunityStories = () => {
 
-const CommunityStories = ({ navigation }) => {
-
+    const {user}=useSelector((state)=>state.auth)
     const [addPost , setAddPost]=useState(false)
     const [createPost , setCreatePost]=useState(false)
-    const [showImage, setShowImage] = useState(false)
-    const [postText, setPostText] = useState("");
-    const [activeMenu, setActiveMenu] = useState(null);
-    const [like,setLike]=useState(false)
+    const [showImage, setShowImage]=useState(false)
+    const [postText, setPostText]=useState("");
+    const [deleteStory,setDeleteStory]=useState({})
+    const [activeMenu, setActiveMenu]=useState(null);
+    const [storiesList, setStoriesList]=useState([]);
+    const [getStories, { data: storiesData, isLoading, error }] = useGetUserFeedStoriesPageListMutation();
+    const [AddStory]=useAddStoryMutation();
+    const [addStoryLike] = useAddStoryLikeMutation();
+    const [triggerDeleteStory] = useLazyDeleteStoryQuery();
+    const [likedStories, setLikedStories] = useState({});
+    const [selectedImage, setSelectedImage] = useState(null); 
+
+const fetchStories = async () => {
+  try {
+    const payload = {
+      pageNumber: 1,
+      pageSize: 10,
+      recordCount: 0,
+      searchTerm: "",
+      bookTypeId: 0,
+      eventTypeId: 0,
+      filterTypeId: 0,
+      storyTypeId: 0,
+      userId: 0,
+    };
+    const result = await getStories(payload).unwrap();
+    console.log("GET STORIES API Response:", result);
+    const stories = (result?.list || []).map((story)=>({
+      ...story,
+    }));
+    setStoriesList(stories);
+
+    // Initialize likedStories state
+    const initialLikedStories = {};
+    stories.forEach(story => {
+
+      // If story belongs to current user, mark as liked
+      if (story.user.id === user.id) {
+                  console.log(user.id,story.user.id,"user id")
+
+        initialLikedStories[story.id] = true;
+      } else {
+        initialLikedStories[story.id] = false;
+      }
+    });
+    setLikedStories(initialLikedStories);
+
+
+
+    console.log(stories,'mapped stories>>>>>>>>>>.');
+  } catch (error) {
+    console.error("❌ Error fetching stories:", error);
+  }
+};
+
+
+  useEffect(() => {
+    fetchStories();
+  }, []);
+
+const stories = storiesData?.list || [];
+  console.log(stories,'stories data>>>>>>>>>>>>>.');
+
+
+
     const toggleMenu = (postId) => {
       setActiveMenu(activeMenu === postId ? null : postId);
     };
 
-    const handlePost =()=>{
-        setCreatePost(true)
-    }
+   const handlePost = async () => {
+  if (!postText && !selectedImage) {
+    Toast.show({
+      type: 'error',
+      text1: 'Please add text or image before posting',
+    });
+    return;
+  }
+
+  try {
+    const payload = {
+      description: postText,
+      storyPicture: selectedImage || "",
+    };
+
+    const result = await AddStory(payload).unwrap();
+
+    console.log("Story added successfully:", result);
+    Toast.show({
+      type: 'success',
+      text1: 'Story posted successfully!',
+    });
+
+    // Reset input
+    setPostText("");
+    setSelectedImage(null);
+    setShowImage(false);
+    setAddPost(false);
+
+    // Refresh stories
+    fetchStories();
+  } catch (error) {
+    console.error("❌ Error adding story:", error);
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to post story',
+    });
+  }
+};
+
      const handleGalleryPress = () => {
+      const option={
+        mediaType:'photo',
+        quality:0.7,
+      };
+      launchImageLibrary(option, (response=>{
+       if( response.didCancel) return;
+      
+    if (response.assets && response.assets[0]) {
+          setSelectedImage(response.assets[0].uri);
+          setShowImage(true);
+        }      
+      }))
+
         setShowImage(true)
     }
- const removeImage = () => {
+
+  const requetCameraPermission=async()=>{
+    console.log("request camera")
+   try{
+     if(Platform.OS==='android'){
+      const granted =await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.CAMERA,{
+          title: "Camera Permission",
+        message: "App needs access to your camera",
+        buttonNeutral: "Ask Me Later",
+        buttonNegative: "Cancel",
+        buttonPositive: "OK"
+
+        }
+      );
+              console.log(granted,"grantedd")
+
+          return granted === PermissionsAndroid.RESULTS.GRANTED;
+
+    }
+   }catch(error){
+      console.log(error)
+    }
+    return true;
+  }
+
+const handleCameraPress = async () => {
+  console.log("camera acces")
+  const hasPermission = await requetCameraPermission();
+  if (!hasPermission) return;
+
+  const options = {
+    mediaType: 'photo',
+    quality: 0.7,
+    saveToPhotos: true,
+  };
+
+  launchCamera(options, (response) => {
+    if (response.didCancel) return;
+    if (response.errorCode) {
+      console.log('Camera Error:', response.errorMessage);
+      return;
+    }
+    if (response.assets && response.assets[0]) {
+      setSelectedImage(response.assets[0].uri);
+      setShowImage(true);
+    }
+  });
+};
+
+ const removeImage = async () => {
+    setSelectedImage(null)
         setShowImage(false)
     }
 
-  const [posts, setPosts] = useState([
-    {
-      id: 1,
-        name: 'Alexander Kane',
-      time: '20 July',
-    type: 'bookReview',
-    bookTitle: 'Atomic Habits',
-    review: 'An amazing book that really changed how I approach daily habits.',
- avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-    image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
-      likes: 5,
-      liked: false,
-    },
-    {
-      id: 2,
-      name: 'Alexander Kane',
-      time: '20 July',
-    type: 'bookReview',
-    bookTitle: 'Atomic Habits',
-    review: 'An amazing book that really changed how I approach daily habits.',
- avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-    image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
-      likes: 0,
-      liked: false,
-    },
-     {
-      id: 3,
-      name: 'Alexander Kane',
-      time: '20 July',
-    type: 'bookReview',
-    bookTitle: 'Atomic Habits',
-    review: 'An amazing book that really changed how I approach daily habits.',
- avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-    image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
-      liked: false,
-      likes: 0,
-    },
-     {
-    id: 4,
-    name: 'Alexander Kane',
-      time: '20 July',
-    type: 'bookReview',
-    bookTitle: 'Atomic Habits',
-    review: 'An amazing book that really changed how I approach daily habits.',
- avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-    image: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=300&fit=crop',
-       likes: 10,
-    liked: false,
-  },
-  ]);
+ 
 
-const toggleLike = (postId) => {
-  setPosts((prevPosts) =>
-    prevPosts.map((post) =>
-      post.id === postId
-        ? {
-            ...post,
-            liked: !post.liked,
-            likes: post.liked ? post.likes - 1 : post.likes + 1,
-          }
-        : post
-    )
-  );
+const toggleLike = async (storyId) => {
+  console.log("Toggling like for story ID and liked:", storyId);
+    const isLiked = likedStories[storyId];
+
+  const payload={
+    storyId: storyId,
+    isLiked: !isLiked
+  }
+  console.log("payload", payload)
+  try{
+  const like= await addStoryLike(payload).unwrap();
+   setLikedStories(prev => ({
+      ...prev,
+      [storyId]: !isLiked
+    }));    
+    fetchStories();
+    console.log("story like successfully",like)
+  }catch(error){
+    console.error("❌ Error liking story:", error);
+  }
 };
 
+const handleDeleteStory = (storyId) => async () => {
+  console.log("Removing story with ID:", storyId);
+  try{
+    const payload={
+    storyId: storyId,
+  }
+console.log("Payload for deletion:", payload);
+const res=await triggerDeleteStory(storyId).unwrap();
+    setDeleteStory(prev => ({ ...prev, [storyId]: true }));
+console.log(res,'delete story response>>>>>>>>>>.');
 
-  const PostCard = ({ post }) => (
+}catch(error){
+  console.error("❌ Error deleting story:", error);
+}
+};
+  const StoryCard = ({ story }) => {
+    if(deleteStory[story.id]){
+      return     <View style={styles.postCard}></View>
+
+    }
+    return (
     <View style={styles.postCard}>
       <View style={styles.postHeader}>
-        <Image source={{ uri: post.avatar }} style={styles.avatar} />
+        <Image source={{ uri: story.user.profilePicture  }} style={styles.avatar} />
         <View style={styles.userInfo}>
-          <Text style={styles.userName}>{post.name}</Text>
-          <Text style={styles.postTime}>{post.time}</Text>
+          <Text style={styles.userName}>{story.user.firstName} {story.user.lastName}</Text>
+          <Text style={styles.postTime}>{story.time || 'unknown time'}</Text>
         </View>
-        <TouchableOpacity style={styles.moreButton}         onPress={() => toggleMenu(post.id)}
+        <TouchableOpacity style={styles.moreButton}         onPress={() => toggleMenu(story.id)}
 >
          <Dots
          name='dots-three-vertical'
@@ -128,16 +270,12 @@ const toggleLike = (postId) => {
          />
         </TouchableOpacity>
       </View>
-        {/* Show menu when this post is active */}
-   {activeMenu === post.id && (
+        {/* Show menu when this story is active */}
+   {activeMenu === story.id && (
   <View style={styles.dropdownMenu}>
     <TouchableOpacity 
       style={styles.removeRow}
-      onPress={() => Toast.show({
-        text1: 'Removed',
-        text2: 'Post Removed Successfully!',
-        position:'bottom',
-      })}
+      onPress={handleDeleteStory(story.id)}
     >
       <Trash name='trash' color={COLORS.red} size={20} style={styles.trash} />
       <Text style={styles.menuItem}>Remove</Text>
@@ -146,33 +284,30 @@ const toggleLike = (postId) => {
 )}
 
 
-     {post.type === 'bookReview' ? (
+     {story.type === 'bookReview' ? (
   <View style={styles.bookReview}>
-    <Text style={styles.bookTitle}>{post.bookTitle}</Text>
-    <Text style={styles.bookReviewText}>{post.review}</Text>
+    <Text style={styles.bookTitle}>{story.bookTitle}</Text>
+    <Text style={styles.bookReviewText}>{story.review}</Text>
   </View>
-) : post.text ? (
-  <Text style={styles.postText}>{post.text}</Text>
+) : story.description ? (
+  <Text style={styles.postText}>{story.description}</Text>
 ) : null}
 
-      {post.image ? (
-        <Image source={{ uri: post.image }} style={styles.postImage} />
+      {story.storyPicture ? (
+        <Image source={{ uri: story.storyPicture }} style={styles.postImage} />
       ) : null}
       
-    <View style={styles.likesSection}>
-  <TouchableOpacity onPress={() => toggleLike(post.id)}>
-    <AntDesign
-      name={post.liked ? "like1" : "like2"}
-      size={23}
-      color={post.liked ? COLORS.primary : COLORS.likeColor}
-    />
-  </TouchableOpacity>
-  <Text style={styles.likeCount}>{post.likes}</Text>
-</View>
+ <StoryLike 
+  storyId={story.id}
+  likeCount={story.likeCount}
+  isLiked={likedStories[story.id]}
+  onToggleLike={toggleLike}
+/>
 
 
     </View>
-  );
+    )
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -194,7 +329,7 @@ const toggleLike = (postId) => {
      <View style={styles.addPostSection}>
   <View style={styles.row}>
     <Image
-      source={{ uri: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" }}
+      source={ user.profilePicture ? user.profilePicture : {uri: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" }}
       style={styles.userAvatar}
     />
     
@@ -206,7 +341,7 @@ const toggleLike = (postId) => {
       <Text style={styles.addPostText}>Type something</Text>
     </TouchableOpacity>
 ) : (
-  <Text style={styles.username}>Adrian John</Text>
+  <Text style={styles.username}>{user.fullName}</Text>
 )}
   </View>
 
@@ -226,51 +361,23 @@ const toggleLike = (postId) => {
   multiline
 />
 
-                            <View style={styles.actionRow}>
-                                <TouchableOpacity
-                                    style={[styles.mediaButton, { backgroundColor: "#FDB8241A" }]}
-                                    onPress={handleGalleryPress}
-                                >
-                                    <Gallery name="photo" size={18} color={COLORS.secondary} />
-                                </TouchableOpacity>
-                                
-                                <TouchableOpacity style={[styles.mediaButton, { backgroundColor: "#6E5FF41A" }]}>
-                                    <Camera name="device-camera" size={18} color={COLORS.primary} />
-                                </TouchableOpacity>
-                                
-                                <View style={styles.postButton}>
-                                    <Button text="Post" style={styles.postButtonText}
-                                        onPress={handlePost}
-                                    />
-                                </View>
-                            </View>
-                            {showImage && (
-                                <View style={styles.selectedImageContainer}>
-                                    <Image
-                                        source={{ uri: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' }}
-                                        style={styles.selectedImage}
-                                    />
-                                    <TouchableOpacity
-                                        style={styles.removeImageButton}
-                                        onPress={removeImage}
-                                    >
-                                        <CloseIcon name="close" size={12} color={COLORS.white} />
-                                    </TouchableOpacity>
-                                </View>
-                            )}
+<ImagePickerComponent showImage={showImage}
+ handleGalleryPress={handleGalleryPress}
+  handleCameraPress={handleCameraPress}
+ handlePost={handlePost}
+removeImage={removeImage}
+selectedImage={selectedImage}
+
+/>
+
                         </>
                     )}
                 </View>
 
-
-
-
-
-
         {/* Posts Feed */}
         <View style={styles.feedContainer}>
-          {posts.map((post) => (
-            <PostCard key={post.id} post={post} />
+          {storiesList.map((post) => (
+            <StoryCard key={post.id} story={post} />
           ))}
         </View>
       </ScrollView>
@@ -351,42 +458,6 @@ textInput: {
   fontFamily: FONTS.GilroyRegular,
   color: COLORS.primaryText,
   textAlignVertical: 'top',
-},
-
-actionRow: {
-  flexDirection: 'row',
-  justifyContent: 'flex-start',
-  alignItems: 'center',
-  marginTop: Metrix.VerticalSize(10),
-},
-
-mediaButton: {
-  width: Metrix.HorizontalSize(35),
-  height: Metrix.HorizontalSize(35),
-  borderRadius: Metrix.Radius,
-  justifyContent: 'center',
-  alignItems: 'center',
-  marginRight: Metrix.HorizontalSize(10),
-},
-
-mediaButtonText: {
-  fontSize: Metrix.FontSmall,
-  fontFamily: FONTS.GilroyBold,
-  color: COLORS.white,
-  fontWeight: 'bold',
-},
-
-postButton:{
-    marginLeft:Metrix.HorizontalSize(120),
-    marginTop:Metrix.VerticalSize(20)
-},
-
-postButtonText: {
-  color: COLORS.white,
-  fontFamily: FONTS.GilroyBold,
-  fontSize: Metrix.FontSmall,
-  paddingHorizontal: Metrix.HorizontalSize(35),
-  paddingVertical: Metrix.VerticalSize(12),
 },
 
   feedContainer: {
@@ -470,30 +541,7 @@ postButtonText: {
     color: COLORS.likeColor,
     marginTop:Metrix.VerticalSize(4)
   },
-    selectedImageContainer: {
-        borderRadius: Metrix.Radius,
-        paddingTop:'5'
-    },
-
-    selectedImage: {
-        width: '29%',
-        height: Metrix.VerticalSize(100),
-        borderRadius: Metrix.LightRadius,
-        resizeMode: 'cover',
-
-    },
-
-    removeImageButton: {
-        position: 'absolute',
-        top: Metrix.VerticalSize(0),
-        left : Metrix.HorizontalSize(75),
-        backgroundColor: COLORS.red,
-        borderRadius: Metrix.LightRadius,
-        width: Metrix.HorizontalSize(21),
-        height: Metrix.VerticalSize(21),
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
+   
     username:{
       fontWeight:'700',
       fontSize:Metrix.FontRegular,

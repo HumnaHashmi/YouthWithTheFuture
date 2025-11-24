@@ -1,5 +1,5 @@
 import { View, Text, SafeAreaView, StyleSheet, FlatList, TouchableOpacity, ScrollView, Image } from 'react-native';
-import { React, useState } from 'react';
+import { React, useState,useEffect } from 'react';
 import SectionHeader from '../components/ui/SectionHeader';
 import SearchComp from '../components/ui/SearchComp';
 import { useHomeData } from '../hooks/useHomeData';
@@ -15,21 +15,76 @@ import Trash from 'react-native-vector-icons/FontAwesome'
 import noResult from '../Assets/images/noResult.png'
 import { ActivityIndicator } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { skipToken } from '@reduxjs/toolkit/query';
+
+import { useMyBookPageListMutation,useUpdateUserBookStatusMutation,useAddBookReviewMutation,useGetUserBookReviewQuery } from '../api/mainApi';
 const MyBooks = () => {
-  const { books, loading } = useHomeData();
   const [completedBooks, setCompletedBooks] = useState(new Set());
   const [showModal, setShowModal] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
   const [showFeedback, setShowFeedback] = useState(false)
-const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
+  const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
 
-  const handleMarkCompletePress = (book) => {
-    setSelectedBook(book);
-    setShowModal(true);
+const [getMyBooks, { data: myBookData, isLoading: loadingMyBooks, error: myBookError }] =
+  useMyBookPageListMutation();
+
+ const [updateUserBookStatus, { isLoading: updatingStatus }] = useUpdateUserBookStatusMutation();
+
+  const [addBookReview, { isLoading: loadingReviewBook }] = 
+    useAddBookReviewMutation();
+
+const {
+  data: reviewData,
+  isLoading: reviewLoading,
+  isError: reviewError,
+  refetch: refetchReview,
+} = useGetUserBookReviewQuery(
+  selectedBook ? { bookId: selectedBook.id, userId: 0 } : skipToken
+);
+
+
+    const fetchMyBooks = async () => {
+    const payload = {
+      pageNumber: 1,
+      pageSize: 10,
+      recordCount: 0,
+      searchTerm: "",
+      bookTypeId: 0,
+      eventTypeId: 0,
+      filterTypeId: 0,
+      storyTypeId: 0,
+      userId: 1, 
+    };
+
+    try {
+      const result = await getMyBooks(payload).unwrap();
+      console.log(result, 'Fetched books successfully');
+      return result;
+    } catch (error) {
+      console.error('Error fetching books:', error);
+      throw error;
+    }
   };
 
+
+
+  // Initial fetch on mount
+  useEffect(() => {
+    fetchMyBooks();
+  }, []);
+
+const books = myBookData?.data?.list || [];
+console.log(books,'my books>>>>>>>>>>>>.');
+
+const handleMarkCompletePress = (book) => {
+  console.log('Pressed book:', book);
+  setSelectedBook(book);
+  setShowModal(true);
+};
+
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [filteredBooks, setFilteredBooks] = useState(books);
+  const [filteredBooks, setFilteredBooks] = useState([]);
 
   const handleSearch = (query) => {
     setSearchQuery(query); // store what user typed
@@ -47,22 +102,42 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
     setFilteredBooks(results);
   };
 
-  const confirmMarkComplete = () => {
-    if (selectedBook) {
-      setCompletedBooks(prev => new Set([...prev, selectedBook.id]));
+  const confirmMarkComplete = async () => {
+
+if (!selectedBook) {
+    console.warn('No selected book!'); // <-- safety check
+    return;
+  }
+  console.log("Book ID to mark complete:", selectedBook.id);
+      try {
+       await updateUserBookStatus({
+        userId: 0, // set the correct userId here
+        bookId: selectedBook.id,
+        status: 1,
+      }).unwrap();
+      console.log('Book marked as completed:', selectedBook.id);
+      const res=await fetchMyBooks();
+      console.log(res,'updated my books after marking complete');
+      if (selectedBook) {
+        setCompletedBooks(prev => new Set([...prev, selectedBook.id]));
+      }
+      setShowModal(false);
+      setSelectedBook(null);
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Book marked as completed!',
+        position: 'bottom',
+      });
+      setTimeout(() => {
+        setSelectedBook(selectedBook);
+        setShowFeedback(true);
+      }, 600);
+    } catch (error) {
+      console.error('Error updating book status:', error);
     }
-    setShowModal(false);
-    setSelectedBook(null);
-    Toast.show({
-      type: 'success',
-      text1: 'Success',
-      text2: 'Book marked as completed!',
-      position: 'bottom',
-    });
-    setTimeout(() => {
-      setSelectedBook(selectedBook); 
-    setShowFeedback(true);
-  }, 600);
+
+   
   };
 
   const cancelMarkComplete = () => {
@@ -70,12 +145,31 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
     setSelectedBook(null);
   };
 
-  const handleRemove = (bookId) => {
-    // Add your remove logic here
-    console.log('Remove book:', bookId);
-  };
+const handleRemove = async (item) => {
+      console.log('Book removed:', item.id);
 
-  const isCompleted = (bookId) => completedBooks.has(bookId);
+  try {
+    await updateUserBookStatus({
+      userId: 0,
+      bookId: item.id,
+      status: 2,
+    }).unwrap();
+
+
+    await fetchMyBooks(); // ✅ re-fetch list from server
+
+    Toast.show({
+      type: 'success',
+      text1: 'Removed',
+      text2: 'Book removed from your list.',
+      position: 'bottom',
+    });
+  } catch (error) {
+    console.error('Error removing book:', error);
+  }
+};
+
+
 
   const handleFeedbackPress = (book) => {
     setSelectedBook(book);
@@ -87,27 +181,56 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
     setShowFeedback(false)
   }
 
-  const handleFeedbackSubmit = (feedback, isPublic) => {
-  if (selectedBook) {
-    setSubmittedFeedbacks(prev => new Map(prev).set(selectedBook.id, {
-      feedback,
-      isPublic
-    }));
-  }
+ const handleFeedbackSubmit = async (feedback, isPublic) => {
+  console.log('Submitting feedback:', feedback, 'Public:', isPublic);
+    if (!selectedBook) return;
 
-  closeFeedbackModal();
-  Toast.show({
-    type: 'success',
-    text1: 'Thank you!',
-    text2: 'Your feedback has been submitted.',
-    position: 'bottom',
-  });
-};
+    try {
+      // Submit review to API
+      const reviewPayload = {
+        bookId: selectedBook.id,
+        userId: 0, 
+        review: feedback,
+        isCommunityShared: isPublic
+      };
+
+      await addBookReview(reviewPayload).unwrap();
+     await refetchReview();
+
+      console.log('Book review submitted successfully');
+
+
+      // Store in local state
+      setSubmittedFeedbacks(prev => new Map(prev).set(selectedBook.id, {
+        feedback,
+        isPublic
+      }));
+
+      closeFeedbackModal();
+      
+      Toast.show({
+        type: 'success',
+        text1: 'Thank you!',
+        text2: 'Your feedback has been submitted.',
+        position: 'bottom',
+      });
+
+    } catch (error) {
+      console.error('Error submitting book review:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to submit feedback. Please try again.',
+        position: 'bottom',
+      });
+    }
+  };
 
 
   const renderBookItem = ({ item }) => {
-    const completed = isCompleted(item.id);
-
+    console.log(item.status,'my book statusitem');
+    const completed =item.status===1;
+    console.log(completed,'is completed??????');
     return (
       <View style={styles.bookRow}>
         {/* Book image */}
@@ -117,20 +240,22 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
 
         {/* Book details */}
         <View style={styles.bookDetails}>
-          <View style={styles.titleRow}>
-            {completed ? (
-              <TouchableOpacity style={styles.icon} onPress={() => handleFeedbackPress(item)}>
-                <MaterialCommunityIcons
-                  name="comment-question-outline"
-                  size={25}
-                  color={COLORS.primaryText}
-                />
-              </TouchableOpacity>
-            ) : (
-              <Text style={styles.titleRow} numberOfLines={3}></Text>
-            )}
-            <Text style={styles.bookTitle}>{item.title}</Text>
-          </View>
+        <View style={styles.titleRow}>
+  <Text style={styles.bookTitle} numberOfLines={3} ellipsizeMode="tail">
+    {item.title}
+  </Text>
+  {completed && (
+    <TouchableOpacity style={styles.icon} onPress={() => handleFeedbackPress(item)}>
+      <MaterialCommunityIcons
+        name="comment-question-outline"
+        size={25}
+        color={COLORS.primaryText}
+      />
+    </TouchableOpacity>
+  )}
+</View>
+
+
           <Text style={styles.bookAuthor}>{item.author}</Text>
 
           {/* Completion badge */}
@@ -153,6 +278,7 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
                 <TouchableOpacity
                   style={styles.markCompleteBtn}
                   onPress={() => handleMarkCompletePress(item)}
+                  disabled={updatingStatus}
                 >
                   <Ionicons
                     name="checkmark"
@@ -171,15 +297,8 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
                 {/* Remove button only if not completed */}
                 <TouchableOpacity
                   style={styles.removeBtn}
-                  onPress={() => {
-                    Toast.show({
-                      type: 'success',
-                      text1: 'Removed',
-                      text2: 'Book removed from your list.',
-                      position: 'bottom',
-                    });
-                    handleRemove(item.id);
-                  }}
+                 onPress={() => handleRemove(item)}
+
                 >
                   <Trash
                     name='trash'
@@ -199,7 +318,7 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
 
   return (
     <>
-      {loading ? (
+      {loadingMyBooks ? (
         <View style={styles.fullScreenLoadingContainer}>
           <ActivityIndicator size="large" color={COLORS.primary} />
         </View>
@@ -255,14 +374,22 @@ const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
         confirmText="Yes"
       />
       
-    <FeedbackModal
+<FeedbackModal
   visible={showFeedback}
   onClose={closeFeedbackModal}
   onSubmit={handleFeedbackSubmit}
   book={selectedBook}
-  isReadOnly={selectedBook ? submittedFeedbacks.has(selectedBook.id) : false}
-  existingFeedback={selectedBook ? submittedFeedbacks.get(selectedBook.id) : null}
+  isReadOnly={!!reviewData?.data} // ✅ readonly if server review exists
+  existingFeedback={
+    reviewData?.data
+      ? {
+          feedback: reviewData.data.review,
+          isPublic: reviewData.data.isCommunityShared,
+        }
+      : null
+  }
 />
+
 
       </>
   );
@@ -368,20 +495,29 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.lightGray,
     marginHorizontal: Metrix.HorizontalSize(8),
   },
-  titleRow: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    marginLeft: Metrix.HorizontalSize(50)
-  },
-  icon: {
-    width: Metrix.HorizontalSize(40),
-    height: Metrix.VerticalSize(40),
-    borderRadius: Metrix.Radius,
-    backgroundColor: COLORS.secondary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Metrix.HorizontalSize(10),
-  },
+titleRow: {
+  flexDirection: 'row',       
+  justifyContent: 'space-between', 
+  alignItems: 'center',
+  marginBottom: Metrix.VerticalSize(5),
+},
+bookTitle: {
+  fontSize: Metrix.FontRegular,
+  fontWeight: '700',
+  fontFamily: FONTS.GilroyBold,
+  color: COLORS.primaryText,
+  flexShrink: 1,               
+},
+icon: {
+  width: Metrix.HorizontalSize(40),
+  height: Metrix.VerticalSize(40),
+  borderRadius: Metrix.Radius,
+  backgroundColor: COLORS.secondary,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginLeft: Metrix.HorizontalSize(10), 
+},
+
   markCompleteBtn: {
     flexDirection: 'row',
     alignItems: 'center',

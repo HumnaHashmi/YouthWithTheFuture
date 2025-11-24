@@ -1,5 +1,5 @@
 import { View, Text,StyleSheet,FlatList,SafeAreaView,ScrollView, ActivityIndicator} from 'react-native'
-import React from 'react'
+import React, { useEffect } from 'react'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -8,10 +8,32 @@ import MentorCard from '../components/ui/MentorCard'
 import { useHomeData } from '../hooks/useHomeData'
 import { COLORS, Metrix } from '../constants'
 import { useNavigation } from '@react-navigation/native'
+import { useGetMentorPageListMutation } from '../api/mainApi';
+
 const Mentorship = () => {
-  const { mentor,loading } = useHomeData();
   const navigation=useNavigation()
- 
+  const [getMentors, { data: mentorData, isLoading: loadingMentors, error: mentorError }] =useGetMentorPageListMutation();
+
+
+  useEffect(() => {
+    const payload = {
+        pageNumber: 1,
+        pageSize: 10,
+        recordCount: 0,
+        searchTerm:"",
+        bookTypeId: 0,
+        eventTypeId: 0,
+        filterTypeId: 0,
+        storyTypeId: 0,
+        userId: 0
+    };
+
+    getMentors(payload);
+  }, []);
+
+  const mentor = mentorData?.data?.list || [];
+  console.log(mentor,'mentors page list >>>>>>>>>>>>.');
+
   const renderMentorItem = ({ item }) => {
   return (
     <MentorCard 
@@ -28,7 +50,7 @@ const handleShowMentorsaCard = (mentor) => {
 const handleShowMentors = (item) => {
   navigation.navigate("MyMentor", { mentors: item })
 }
-if(loading){
+if(loadingMentors){
   return(
     <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
       <ActivityIndicator  size="large"  color={COLORS.primary}/>

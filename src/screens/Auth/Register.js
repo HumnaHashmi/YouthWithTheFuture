@@ -97,7 +97,7 @@ const Register = ({ navigation }) => {
     }
     try{
         const payload = {
-        userTypeId: 1,
+        userTypeId: 2,
         email,
         password,
         firstName,

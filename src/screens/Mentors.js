@@ -6,12 +6,41 @@ import Button from '../components/ui/Button';
 import RequestModal from '../components/ui/RequestModal';
 import Ionicons  from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
+import { useAddUserMentorRequestMutation } from '../api/mainApi';
+import moment from 'moment';
 const Mentors = ({ route }) => {
   const { mentor } = route.params;
-  const [mentorhipStatus, setMentorshipStatus] = useState('initial'); // 'initial', 'requested', 'none'
+  console.log(mentor,'mentordetails>>>>>>.');
+const [mentorhipStatus, setMentorshipStatus] = useState(
+  mentor?.alreadyRequested ? 'requested' : 'initial'
+);
   const [showRequestModal, setShowRequestModal] = useState(false);
-const navigation=useNavigation()
-  const handleRequestMentorship = () => {
+  const navigation=useNavigation()
+  const [addUserMentorRequest] = useAddUserMentorRequestMutation();
+  
+  React.useEffect(() => {
+  if (mentor?.alreadyRequested) {
+    setMentorshipStatus('requested');
+  } else {
+    setMentorshipStatus('initial');
+  }
+}, [mentor]);
+
+  const handleRequestMentorship = async () => {
+    console.log('Requesting mentorship for mentor:', mentor);
+    try{
+      const payload = {
+        userId: 0,
+        mentorId: mentor.id,
+        userMentorStatusTypeId: 1
+      };
+      console.log('Mentorship request payload:', payload);
+      const response = await addUserMentorRequest(payload).unwrap();
+      console.log('Mentorship request response:', response);
+      // setMentorshipStatus('success');
+    } catch (error) {
+      console.error('Error requesting mentorship:', error);
+    }
     setShowRequestModal(true);
   };
 
@@ -32,7 +61,7 @@ setTimeout(() => {
   if (mentorhipStatus === 'none') {
     return <NoMentorScreen />;
   }
-
+const registerationDate=moment(mentor?.registerationDate).format('MMMM DD, YYYY')
   return (
     <View style={styles.container}>
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -42,23 +71,24 @@ setTimeout(() => {
 
         {/* Profile Section */}
         <View style={styles.profileSection}>
-          <Image source={mentor?.image} style={styles.profileImage} />
-          
-          <Text style={styles.name}>{mentor?.title}</Text>
-          <Text style={styles.title}>{mentor?.description || mentor?.mentor}</Text>
+          <Image   source={{ uri: mentor?.mentorPicture || mentor?.mentorPircture }} 
+style={styles.profileImage} />
+
+          <Text style={styles.name}>{mentor?.firstName} {mentor?.lastName}</Text>
+          <Text style={styles.title}>{mentor?.profession}</Text>
           
           {/* Stats Row */}
           <View style={styles.horizontalDivider} />
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>August 12, 2025</Text>
+              <Text style={styles.statNumber}>{registerationDate}</Text>
               <Text style={styles.statLabel}>Registration Date</Text>
             </View>
             
             <View style={styles.statDivider} />
             
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>200+</Text>
+              <Text style={styles.statNumber}>{mentor?.studentsCoached}</Text>
               <Text style={styles.statLabel}>Students Coached</Text>
             </View>
           </View>
@@ -72,92 +102,33 @@ setTimeout(() => {
             <Text style={{color: COLORS.primary}}>{mentor?.title}</Text>
           </Text>
           <Text style={styles.aboutText}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+            {mentor?.aboutMember}
           </Text>
         </View>
 
         {mentorhipStatus === 'initial' && (
-            <Button
-                text={showRequestModal ? "Connect & Learn" : "Request Mentorship"}
-                onPress={handleRequestMentorship}
-            />
-            )}
-
-            {mentorhipStatus === 'requested' && (
-                 <Button
-                icon={<Ionicons
-                                  name="checkmark"
-                                  size={15}
-                                  color={COLORS.white}
-                                  style={styles.checkmarkComplete}
-                                />}
-                text="Already Requested"
-                onPress={handleRequestMentorship}
-                    style={{ backgroundColor: COLORS.secondary }} // ✅ This overrides accent
-
-                textStyle={styles.requestedButton}
-            />
-            
-            )}
-            {mentorhipStatus === 'success' && (
-  <View style={styles.contactCard}>
-    <Text style={styles.sectionTitle}>Contact Details</Text>
-
-    {/* Email */}
-    <View style={styles.row}>
-      <Ionicons name="mail-outline" size={20} color={COLORS.primary} />
-       <View style={styles.contact}>
-         <Text style={styles.contactTitle}>Email Address:</Text>
-
-      <Text style={styles.contactText}>Jason.rybak@gmail.com</Text>
-       </View>
-    </View>
-
-    {/* Phone */}
-    <View style={styles.row}>
-      <Ionicons name="call-outline" size={20} color={COLORS.primary} />
-             <View style={styles.contact}>
-
-                  <Text style={styles.contactTitle}>Phone Number:</Text>
-
-      <Text style={styles.contactText}>111-222-333-4444</Text>
-      </View>
-    </View>
-
-    {/* Location */}
-    <View style={styles.row}>
-      <Ionicons name="location-outline" size={20} color={COLORS.primary} />
-             <View style={styles.contact}>
-         <Text style={styles.contactTitle}>Location:</Text>
-
-
-      <Text style={styles.contactText}>Abc house, xyz road, California, USA</Text>
-      </View>
-    </View>
-
-    {/* Availability */}
-    <View style={styles.row}>
-      <Ionicons name="time-outline" size={20} color={COLORS.primary} />
-      <Text style={{  marginLeft: Metrix.HorizontalSize(8)}}>Availability Timings:</Text>
-    </View>
-
-   <View style={styles.availabilityBox}>
-  <View>
-    <Text style={styles.availabilityDay}>Monday</Text>
-    <Text style={styles.availabilityTime}>1:00 pm – 08:30 pm</Text>
-  </View>
-
-  <View style={styles.horizontalDivider} />
-
-  <View>
-    <Text style={styles.availabilityDay}>Friday</Text>
-    <Text style={styles.availabilityTime}>1:00 pm – 05:00 pm</Text>
-  </View>
-</View>
-
-  </View>
+    <Button
+        text={showRequestModal ? "Connect & Learn" : "Request Mentorship"}
+        onPress={handleRequestMentorship}
+    />
 )}
 
+{mentorhipStatus === 'requested' && (
+     <Button
+        icon={<Ionicons
+                          name="checkmark"
+                          size={15}
+                          color={COLORS.white}
+                          style={styles.checkmarkComplete}
+                        />}
+        text="Already Requested"
+        style={{ backgroundColor: COLORS.secondary }}
+        textStyle={styles.requestedButton}
+    />
+)}
+
+            
+            
 
       </ScrollView>
 
