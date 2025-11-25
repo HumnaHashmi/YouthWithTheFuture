@@ -245,7 +245,6 @@ const openGallery = () => {
 
     try {
      const payload = {
-      userId: user?.id, // ✅ add this
       profilePicture: '', 
       firstName: values.firstName,
       lastName: values.lastName,
@@ -291,7 +290,7 @@ const openGallery = () => {
         firstName: user.firstName || '',
         lastName: user.lastName || '',
         email: user.email || '',
-        phone: formatPhoneNumber(user.phoneNumber || ''),
+        phone: formatPhoneNumber(user.phonenumber || ''),
         country: user.countryId ? user.countryId.toString() : '',
         state: user.stateId ? user.stateId.toString() : '',
         city: user.cityId ? user.cityId.toString() : '',
@@ -472,8 +471,8 @@ if (initializing) {
 
 
           </View>
-          <Text style={styles.profileName}>Adrian John</Text>
-          <Text style={styles.profileEmail}>adrian.john@gmail.com</Text>
+          <Text style={styles.profileName}>{user?.fullName}</Text>
+          <Text style={styles.profileEmail}>{user?.email}</Text>
         </View>
 </View>
         {/* Form */}
@@ -551,7 +550,7 @@ setValue={(callback) => {
                 data={itemsCity}
               />
             </View>
-            <View style={[styles.nameField, { zIndex: 2000 }]}>
+            <View style={[styles.nameField, { zIndex: 3000 }]}>
               <InputField
                 label="State"
                 placeholder="New York"
