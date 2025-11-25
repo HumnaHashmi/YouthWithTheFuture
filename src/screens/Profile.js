@@ -8,6 +8,8 @@ import {
   ScrollView,
   SafeAreaView,
   Image,
+  PermissionsAndroid,
+  Platform
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
@@ -151,17 +153,67 @@ setOpenCountry(false);
     setOpenCity(false);
     setShowImagePicker(true);};
 
-const openCamera = () => {
-  launchCamera(
-    { mediaType: 'photo', quality: 0.7 },
-    (response) => {
-      if (!response.didCancel && !response.errorCode) {
-        const uri = response.assets[0].uri;
-        setProfileImage(uri);
+
+ // ✅ Fixed camera permission request
+  const requestCameraPermission = async () => {
+    if (Platform.OS === 'android') {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+          {
+            title: 'Camera Permission',
+            message: 'App needs access to your camera to take photos.',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          }
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } catch (err) {
+        console.warn(err);
+        return false;
       }
     }
-  );
-};
+    return true; // iOS handles permissions automatically
+  };
+
+  // ✅ Fixed camera opening with permission check
+  const openCamera = async () => {
+    console.log("Opening camera...");
+    
+    const hasPermission = await requestCameraPermission();
+    
+    if (!hasPermission) {
+      Alert.alert(
+        'Permission Denied',
+        'Camera permission is required to take photos.',
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+
+    launchCamera(
+      { 
+        mediaType: 'photo', 
+        quality: 0.7,
+        saveToPhotos: true,
+      },
+      (response) => {
+        console.log("Camera response:", response);
+        
+        if (response.didCancel) {
+          console.log('User cancelled camera');
+        } else if (response.errorCode) {
+          console.log('Camera Error: ', response.errorMessage);
+          Alert.alert('Error', response.errorMessage || 'Failed to open camera');
+        } else if (response.assets && response.assets.length > 0) {
+          const uri = response.assets[0].uri;
+          setProfileImage(uri);
+          console.log("Image captured:", uri);
+        }
+      }
+    );
+  };
 
 const openGallery = () => {
   launchImageLibrary(
