@@ -14,6 +14,8 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 import GoBack from '../../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
 import { useRoute } from '@react-navigation/native';
+import useForm from '../../hooks/useForm';
+import { validateVerifyCode } from '../../utils/validators';
 import { useVerifyAuthCodeMutation, useResendAuthCodeMutation} from '../../api/authApi';
 const VerifyCode = () => {
   const navigation = useNavigation();
@@ -53,58 +55,45 @@ useEffect(() => {
   const [verifyAuthCode] = useVerifyAuthCodeMutation();
   const [resendAuthCode, { isLoading: resendLoading }] = useResendAuthCodeMutation();
 
- const Next = async() => {
-    if (code.trim().length === 0) {
-      Toast.show({
-        type: 'error',
-        text1: 'Code Required',
-        text2: 'Please enter a verification code.',
-        position: 'bottom',
-      });
-      return;
-    }
+ const { values, handleChange, handleSubmit, errors } = useForm(
+    { code: '' },
+    validateVerifyCode,
+    async () => {
+      try {
+        const payload = {
+          authCodeTypeId: 1,
+          userEmail: email,
+          authCode: values.code,
+        };
+        const response = await verifyAuthCode(payload).unwrap();
 
-  try{
-       const payload={
-         authCodeTypeId: 1,
-         userEmail: email,
-         authCode: code,
-
-       }
-       console.log("Verification Payload:", payload);
-       const response = await verifyAuthCode(payload).unwrap();
-       console.log("Verification Response:", response);
-      if(response?.statusCode===200){
- 
-             Toast.show({
-               type: 'success',
-               text1: 'Success',
-               text2: 'Verification Successful!',
-               position: 'bottom',
-             });
-           navigation.navigate('ResetPassword', { email });
- 
-      }else{
-           Toast.show({
-             type: 'error',
-             text1: 'Verification Failed',
-             text2: response?.message || 'Invalid verification code.',
-             position: 'bottom',
-           });
+        if (response?.statusCode === 200) {
+          Toast.show({
+            type: 'success',
+            text1: 'Success',
+            text2: 'Verification Successful!',
+            position: 'bottom',
+          });
+          navigation.navigate('ResetPassword', { email });
+        } else {
+          Toast.show({
+            type: 'error',
+            text1: 'Verification Failed',
+            text2: response?.message || 'Invalid verification code.',
+            position: 'bottom',
+          });
+        }
+      } catch (error) {
+        Toast.show({
+          type: 'error',
+          text1: 'Verification Failed',
+          text2: error?.data?.message || error?.message || 'Unable to verify code.',
+          position: 'bottom',
+        });
       }
- 
-     }catch (error) {
-       console.log('Verification Error:', error);
-       Toast.show({
-         type: 'error',
-         text1: 'Verification Failed',
-         text2: (error?.data?.message) || error?.message || 'Unable to verify code.',
-         position: 'bottom',
-       });
-     }
- 
- 
-  };
+    }
+  );
+
 
   const handleResend = async () => {
     try {
@@ -167,11 +156,14 @@ useEffect(() => {
                 style={styles.input}
                 placeholder="Enter code"
                 placeholderTextColor={COLORS.subText}
-                value={code}
-                onChangeText={setCode}
+                 value={values.code}                  // use values.code from useForm
+      onChangeText={(text) => handleChange('code', text)}  // update useForm state
+  
                 keyboardType="numeric"
               />
             </View>
+                      {errors.code && <Text style={styles.errorText}>{errors.code}</Text>}
+
           </View>
 
           {/* Resend Code */}
@@ -196,7 +188,7 @@ useEffect(() => {
           <View style={styles.buttonContainer}>
             <Button
               text="Next"
-              onPress={Next}
+              onPress={handleSubmit}
             />
           </View>
         </View>
@@ -267,6 +259,8 @@ const styles = StyleSheet.create({
     marginLeft: Metrix.HorizontalSize(5),
   },
   buttonContainer: { marginTop: Metrix.VerticalSize(20) },
+    errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(9) },
+
 });
 
 export default VerifyCode;

@@ -81,15 +81,28 @@ function validateForgotPassword(values) {
 
 function validateVerifyCode(values) {
     const errors = {};
-    const codeRegex = /^[0-9]{6}$/; // Assuming a 6-digit code
     if (!values.code?.trim()) {
         errors.code = 'Code is required';
-    } else if (!codeRegex.test(values.code)) {
-        errors.code = 'Invalid code format';
-    }
+    } 
     return errors;
 }
+function validateResetPassword(values) {
+  const errors = {};
 
+  if (!values.password?.trim()) {
+    errors.password = 'Password is required';
+  } else if (values.password.length < 6) {
+    errors.password = 'Password must be at least 6 characters';
+  }
+
+  if (!values.confirmPassword?.trim()) {
+    errors.confirmPassword = 'Please confirm your password';
+  } else if (values.password !== values.confirmPassword) {
+    errors.confirmPassword = 'Passwords do not match';
+  }
+
+  return errors;
+}
 function validateContactUs(values) {
   const errors = {};
   const emailRegex = /\S+@\S+\.\S+/;
@@ -142,6 +155,23 @@ function validateContactUs(values) {
 
 // src/utils/validate.js
 
+// src/utils/validators.js
+
+export function validateCurrentPassword(values, checkpassword) {
+  const errors = {};
+
+  if (!values.password?.trim()) {
+    errors.password = 'Password is required';
+  } else if (values.password.length < 6) {
+    errors.password = 'Password must be at least 6 characters';
+  } else if (values.password !== checkpassword) {
+    errors.password = 'Password does not match';
+  }
+
+  return errors;
+}
+
+
 function validateProfile(values) {
   const errors = {};
 const phoneRegex = /^[\+]?[0-9-]{10,16}$/;
@@ -183,5 +213,6 @@ export {
   validateForgotPassword, 
   validateVerifyCode, 
   validateContactUs ,
-  validateProfile
+  validateProfile,
+  validateResetPassword,
 };

@@ -12,24 +12,55 @@ import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import GoBack from '../components/ui/GoBack';
 import Octicons from 'react-native-vector-icons/Octicons';
+import useForm from '../hooks/useForm';
+import { validateResetPassword } from '../utils/validators';
 import Toast from 'react-native-toast-message';
+import { useChangePasswordMutation } from '../api/authApi';
+import { useSelector } from 'react-redux';
 const UpdatePassword = () => {
   const navigation = useNavigation();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  
+  const {user}=useSelector((state)=>state.auth)
+  console.log(user.email)
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const handleUpdatePassword = () => {
-    Toast.show({
-      type: 'success',
-      text1: 'Password Updated',
-      text2: 'Your password has been successfully updated.',
-      position: 'bottom',
-    });
-    navigation.navigate('Tabs', { screen: 'Profile' });
-  };
+const [changePassword, { isLoading }] = useChangePasswordMutation();
+
+  const { values, handleChange, handleSubmit, errors } = useForm(
+    { password: '', confirmPassword: '' },
+    validateResetPassword,
+    async () => {
+      try {
+        const body = {
+          emailTypeId: 2, // adjust according to backend
+          userEmail:user.email,
+          newPassword: values.password,
+          confirmPassword: values.confirmPassword,
+        };
+
+        const response = await changePassword(body).unwrap();
+
+        Toast.show({
+          type: 'success',
+          text1: 'Password Updated',
+          text2: 'Your password has been successfully updated.',
+          position: 'bottom',
+        });
+
+        navigation.navigate('Tabs', { screen: 'Profile' });
+      } catch (error) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: error?.data?.message || 'Failed to update password',
+          position: 'bottom',
+        });
+      }
+    }
+  );
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -54,8 +85,8 @@ const UpdatePassword = () => {
                 style={styles.input}
                 placeholder="Enter a new password"
                 placeholderTextColor={COLORS.subText}
-                value={password}
-                onChangeText={setPassword}
+                value={values.password}
+                onChangeText={(text) => handleChange('password', text)}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
               />
@@ -70,6 +101,8 @@ const UpdatePassword = () => {
                 />
               </TouchableOpacity>
             </View>
+                        {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+
           </View>
 
           {/* Confirm Password */}
@@ -80,8 +113,8 @@ const UpdatePassword = () => {
                 style={styles.input}
                 placeholder="Confirm password"
                 placeholderTextColor={COLORS.subText}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
+                value={values.confirmPassword}
+                onChangeText={(text) => handleChange('confirmPassword', text)}
                 secureTextEntry={!showConfirmPassword}
                 autoCapitalize="none"
               />
@@ -96,13 +129,15 @@ const UpdatePassword = () => {
                 />
               </TouchableOpacity>
             </View>
+            {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
+
           </View>
 
           {/* Update Button */}
           <View style={styles.buttonContainer}>
             <Button 
               text="Update Password"
-              onPress={handleUpdatePassword}
+              onPress={handleSubmit}
             />
           </View>
         </View>
@@ -170,6 +205,8 @@ const styles = StyleSheet.create({
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
+        errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(9) },
+
 });
 
 export default UpdatePassword;

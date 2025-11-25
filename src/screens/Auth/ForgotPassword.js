@@ -10,6 +10,8 @@ import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
 import GoBack from '../../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
+import useForm from '../../hooks/useForm';
+import { validateForgotPassword } from '../../utils/validators';
 import { useForgotPasswordMutation } from '../../api/authApi';
 const ForgotPassword = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -17,35 +19,39 @@ const ForgotPassword = ({ navigation }) => {
 
   const [forgotPassword] = useForgotPasswordMutation();
 
-  const handleForgotPassword = async () => {
-    try {
-      const response = await forgotPassword({ emailAddress: email }).unwrap();
-      console.log("Forgot Password Response:", response);
-      if(response?.statusCode===200){
-         Toast.show({
-                  type: 'success',
-                  text1: 'Success',
-                  text2: 'Verification code sent to your email!',
-                  position: 'bottom',
-                });
-                navigation.navigate('VerifyCode', { email });
-      } else {
+const { values, handleChange, handleSubmit, errors } = useForm(
+    { email: '' },
+    validateForgotPassword,
+    async () => {
+      try {
+        const response = await forgotPassword({ emailAddress: values.email }).unwrap();
+        if (response?.statusCode === 200) {
+          Toast.show({
+            type: 'success',
+            text1: 'Success',
+            text2: 'Verification code sent to your email!',
+            position: 'bottom',
+          });
+          navigation.navigate('VerifyCode', { email: values.email });
+        } else {
+          Toast.show({
+            type: 'error',
+            text1: 'Error',
+            text2: response?.message || 'Failed to send reset email.',
+            position: 'bottom',
+          });
+        }
+      } catch (error) {
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: response?.message || 'Failed to send reset email.',
+          text2: error?.data?.message || 'Failed to send reset email.',
           position: 'bottom',
         });
       }
-    } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: error?.data?.message || 'Failed to send reset email.',
-        position: 'bottom',
-      });
     }
-  };
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -69,19 +75,23 @@ const ForgotPassword = ({ navigation }) => {
                 style={styles.input}
                 placeholder="Enter your email address"
                 placeholderTextColor={COLORS.subText}
-                value={email}
-                onChangeText={setEmail}
+                  value={values.email}
+                onChangeText={(text) => handleChange('email', text)}
+             
                 keyboardType="email-address"
                 autoCapitalize="none"
               />
+
             </View>
+                                      {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+
           </View>
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
             <Button 
               text="Next"
-              onPress={handleForgotPassword}
+              onPress={handleSubmit}
             />
           </View>
         </View>
@@ -144,6 +154,8 @@ const styles = StyleSheet.create({
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
+    errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(9) },
+
 });
 
 export default ForgotPassword;

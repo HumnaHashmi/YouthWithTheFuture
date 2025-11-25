@@ -17,6 +17,8 @@ import Button from '../../components/ui/Button';
 import Toast from 'react-native-toast-message';
 import { useLoginUserMutation } from '../../api/authApi';
 import { setToken,setUserId,setUser } from '../../Redux/Slice/authSlice';
+import useForm from '../../hooks/useForm';
+import { validateLogin } from '../../utils/validators';
 import { useDispatch } from 'react-redux';
 const Login = ({setIsAuthenticated}) => {
   const navigation = useNavigation();
@@ -27,50 +29,43 @@ const Login = ({setIsAuthenticated}) => {
 
     const dispatch = useDispatch();
 
-const handleSubmit = async () => {
-  try {
-    if (!email || !password) {
+const { values, handleChange, handleSubmit, errors } = useForm(
+  {
+    email: '',
+    password: '',
+  },
+  validateLogin,
+  async () => {
+    try {
+      const payload = { email: values.email, password: values.password };
+      const response = await loginUser(payload).unwrap();
+      console.log(response)
+      if (response?.statusCode === 200) {
+        setIsAuthenticated(true);
+        dispatch(setToken(response.data.authToken)); 
+        dispatch(setUser(response.data.user));
+        dispatch(setUserId(response.data.id)); 
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Login Failed',
+          text2: response?.message || 'Invalid credentials.',
+          position: 'bottom',
+        });
+        setIsAuthenticated(false);
+      }
+    } catch (error) {
       Toast.show({
         type: 'error',
-        text1: 'Missing Fields',
-        text2: 'Please enter your email and password.',
-        position: 'bottom',
-      });
-      return;
-    }
-
-    const payload = { email, password };
-    console.log('Login Payload:', payload);
-
-    const response = await loginUser(payload).unwrap();
-    console.log('✅ Login Response:', response);
-
-    if (response?.statusCode === 200) {
-      setIsAuthenticated(true); // ✅ Auto-switches to DrawerStack → Home tab
-      dispatch(setToken(response.data.authToken)); 
-      dispatch(setUser(response.data.user))
-      dispatch(setUserId(response.data.id)); 
-    } else {
-      Toast.show({
-        type: 'error',
-        text1: 'Login Failed',
-        text2: response?.message || 'Invalid credentials.',
+        text1: 'Error',
+        text2: error?.data?.message || error?.message || 'Unable to login.',
         position: 'bottom',
       });
       setIsAuthenticated(false);
     }
-
-  } catch (error) {
-    console.log('❌ Login Error:', error);
-    Toast.show({
-      type: 'error',
-      text1: 'Error',
-      text2: error?.data?.message || error?.message || 'Unable to login.',
-      position: 'bottom',
-    });
-    setIsAuthenticated(false);
   }
-};
+);
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -107,12 +102,14 @@ const handleSubmit = async () => {
                   style={styles.input}
                   placeholder="Enter your email address"
                   placeholderTextColor={COLORS.subText}
-                  value={email}
-                  onChangeText={setEmail}
+                   value={values.email}
+                  onChangeText={(text) => handleChange('email', text)}
                   autoCapitalize="none"
                   keyboardType="email-address"
                 />
               </View>
+                {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+
             </View>
 
             {/* Password Field */}
@@ -135,8 +132,8 @@ const handleSubmit = async () => {
                   placeholder="Enter your password"
                   placeholderTextColor={COLORS.subText}
                   secureTextEntry={!showPassword}
-                  value={password}
-                  onChangeText={setPassword}
+                   value={values.password}
+                   onChangeText={(text) => handleChange('password', text)}
                   autoCapitalize="none"
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
@@ -147,6 +144,8 @@ const handleSubmit = async () => {
                   />
                 </TouchableOpacity>
               </View>
+                {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+
             </View>
 
             {/* Button */}
@@ -239,4 +238,11 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontWeight: '500',
   },
+  errorText: {
+  color: 'red',
+  fontSize: Metrix.FontExtraSmall,
+  marginTop: 4,
+  marginLeft: Metrix.HorizontalSize(9),
+},
+
 });

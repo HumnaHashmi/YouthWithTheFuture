@@ -11,14 +11,22 @@ import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
 import GoBack from '../components/ui/GoBack';
 import Octicons from 'react-native-vector-icons/Octicons';
-
+import useForm from '../hooks/useForm';
+import { useSelector } from 'react-redux';
+import { validateCurrentPassword } from '../utils/validators';
 const ChangePassword = ({ navigation }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleChangePassword = () => {
-    navigation.navigate('UpdatePassword');
-  };
+const { user } = useSelector((state) => state.auth);
+  const checkpassword=user.password
+  console.log(checkpassword)
+
+  const { values, handleChange, handleSubmit, errors } = useForm(
+    { password: '' },
+  (values) => validateCurrentPassword(values, checkpassword),
+    () => navigation.navigate('UpdatePassword')
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -43,8 +51,9 @@ const ChangePassword = ({ navigation }) => {
                 style={styles.input}
                 placeholder="Enter your password"
                 placeholderTextColor={COLORS.subText}
-                value={password}
-                onChangeText={setPassword}
+                value={values.password}
+                onChangeText={(text) => handleChange('password', text)}
+            
                 secureTextEntry={!showPassword}
               />
               <TouchableOpacity
@@ -58,11 +67,14 @@ const ChangePassword = ({ navigation }) => {
                 />
               </TouchableOpacity>
             </View>
+             {errors.password && (
+              <Text style={styles.errorText}>{errors.password}</Text>
+            )}
           </View>
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
-            <Button text="Next" onPress={handleChangePassword} />
+            <Button text="Next" onPress={handleSubmit} />
           </View>
         </View>
       </View>
@@ -129,6 +141,8 @@ const styles = StyleSheet.create({
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
+      errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(9) },
+
 });
 
 export default ChangePassword;
