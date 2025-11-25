@@ -18,16 +18,18 @@ const { item } = route.params;
 
 console.log(item?.alreadyReserved,"alreadyReserved")
 const navigation = useNavigation();
-  const [addUserEventReservation, { isLoading }] = useAddUserEventReservationMutation();
+  const [addUserEventReservation] = useAddUserEventReservationMutation();
 
   const formattedDate = moment(item?.date).format('MMMM DD, YYYY');
   const formattedTime = moment(item.time, 'HH:mm:ss').format('hh:mm A');
   const registerationDeadline = moment(item?.date).format('MMMM DD, YYYY');
 const [isReserved, setIsReserved] = useState(item?.alreadyReserved || false);
+const [isLoading, setIsLoading] = useState(false);
 
 
   const handleReserved = async () => {
   console.log("🚀 handleReserved triggered");
+  setIsLoading(true); 
   try {
     console.log("event id :", item.id);
 
@@ -53,6 +55,8 @@ const [isReserved, setIsReserved] = useState(item?.alreadyReserved || false);
   } catch (error) {
     console.error("❌ Reservation error:", error);
     Alert.alert("Error", "Failed to reserve the event.");
+  }finally{
+    setIsLoading(false); 
   }
 };
 
@@ -209,7 +213,7 @@ const addToDeviceCalendar = async () => {
   <Button
     text={isLoading ? "Reserving..." : "Reserve Your Spot Now!"}
     onPress={handleReserved}
-    disabled={isLoading}
+    disabled={isLoading || isReserved}
     style={{ marginTop: Metrix.VerticalSize(20) }}
   />
 )}

@@ -16,7 +16,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import GoBack from '../../components/ui/GoBack';
 import Toast from 'react-native-toast-message';
 import {useRegisterUserMutation} from '../../api/authApi';
-
+import useForm from '../../hooks/useForm';
+import { validateRegister } from '../../utils/validators';
   const InputField = ({
     label,
     placeholder,
@@ -26,7 +27,8 @@ import {useRegisterUserMutation} from '../../api/authApi';
     showPassword: isPasswordVisible,
     keyboardType = 'default',
     onChangeText,
-    value
+    value,
+    error
   }) => (
     <View style={styles.inputContainer}>
       {label && <Text style={styles.inputLabel}>{label}</Text>}
@@ -52,41 +54,20 @@ import {useRegisterUserMutation} from '../../api/authApi';
           </TouchableOpacity>
         )}
       </View>
+          {error && <Text style={styles.errorText}>{error}</Text>} 
+
     </View>
   );
 
 const Register = ({ navigation }) => {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
-
-  const [registerUser] = useRegisterUserMutation();
-
-  const formatPhoneNumber = (value) => {
-    if (!value) return value;
-    const phoneNumber = value.replace(/[^\d]/g, ''); // only digits
-    const limited = phoneNumber.slice(0, 11);
-
-    if (limited.length <= 3) return limited;
-    if (limited.length <= 6) return `${limited.slice(0, 3)}-${limited.slice(3)}`;
-    if (limited.length <= 10) return `${limited.slice(0, 3)}-${limited.slice(3, 6)}-${limited.slice(6)}`;
-    return `${limited.slice(0, 1)}-${limited.slice(1, 4)}-${limited.slice(4, 7)}-${limited.slice(7)}`;
-  };
-
-  const handleRegister=async()=>{
+const handleRegister=async()=>{
     console.log("check")
-     if (!email || !password || !firstName || !lastName || !phone) {
+    if (!values.email || !values.password || !values.firstName || !values.lastName || !values.phone) {
       Toast.show({ type: 'error', text1: 'All fields are required' });
       return;
     }
-        if (password !== confirmPassword) {
+if (values.password !== values.confirmPassword){
       Toast.show({ type: 'error', text1: 'Passwords do not match' });
       console.log("Passwords do not match");
       return;
@@ -96,14 +77,15 @@ const Register = ({ navigation }) => {
       return;
     }
     try{
-        const payload = {
+       const payload = {
         userTypeId: 2,
-        email,
-        password,
-        firstName,
-        lastName,
-        phonenumber:phone,
+        email: values.email,
+        password: values.password,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        phonenumber: values.phone,
       };
+
       console.log('➡️ Register payload:', payload);
       const res = await registerUser(payload).unwrap();
       console.log('✅ Register success:', res);
@@ -115,7 +97,7 @@ const Register = ({ navigation }) => {
                 position: 'bottom',
               });
               // Navigate to OtpScreen after showing toast
-          navigation.navigate("OtpScreen", { email: email });
+          navigation.navigate("OtpScreen", { email: values.email });
       }
       else{
           Toast.show({
@@ -141,6 +123,36 @@ const Register = ({ navigation }) => {
 }
 
             }
+  const { values, handleChange, handleSubmit, errors } = useForm(
+    {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    },
+    validateRegister,
+    handleRegister
+  );
+const [showPassword, setShowPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+const [agreedToTerms, setAgreedToTerms] = useState(false);
+
+  const [registerUser] = useRegisterUserMutation();
+
+  const formatPhoneNumber = (value) => {
+    if (!value) return value;
+    const phoneNumber = value.replace(/[^\d]/g, ''); // only digits
+    const limited = phoneNumber.slice(0, 11);
+
+    if (limited.length <= 3) return limited;
+    if (limited.length <= 6) return `${limited.slice(0, 3)}-${limited.slice(3)}`;
+    if (limited.length <= 10) return `${limited.slice(0, 3)}-${limited.slice(3, 6)}-${limited.slice(6)}`;
+    return `${limited.slice(0, 1)}-${limited.slice(1, 4)}-${limited.slice(4, 7)}-${limited.slice(7)}`;
+  };
+
+  
 
   return (
     <SafeAreaView style={styles.container}>
@@ -165,15 +177,19 @@ const Register = ({ navigation }) => {
               <View style={styles.nameField}>
                 <InputField label="First Name"
                  placeholder="First name here" 
-                 onChangeText={setFirstName}
-                 value={firstName}
+                onChangeText={(text) => handleChange("firstName", text)}
+                 value={values.firstName}
+                   error={errors.firstName} // Add error prop
+
                  />
               </View>
               <View style={styles.nameField}>
                 <InputField label="Last Name"
                  placeholder="Last name here"
-                 onChangeText={setLastName}
-                 value={lastName}
+                  onChangeText={(text) => handleChange("lastName", text)}
+                 value={values.lastName}
+                   error={errors.lastName} // Add error prop
+
                  />
               </View>
             </View>
@@ -182,16 +198,20 @@ const Register = ({ navigation }) => {
               label="Email Address"
               placeholder="Enter your email address"
               keyboardType="email-address"
-              value={email}
-              onChangeText={setEmail}
+              value={values.email}
+              onChangeText={(text) => handleChange("email", text)}
+             error={errors.email} // Add error prop
+
             />
 
                <InputField
               label="Phone Number"
               placeholder="Enter your phone number"
               keyboardType="phone-pad"
-              value={phone}
-              onChangeText={(text) => setPhone(formatPhoneNumber(text))} // ✅ formatting applied
+              value={values.phone}
+              onChangeText={(text) => handleChange("phone", formatPhoneNumber(text))}
+             error={errors.phone} // Add error prop
+
             />
             <InputField
               label="Password"
@@ -200,8 +220,10 @@ const Register = ({ navigation }) => {
               showPasswordToggle={true}
               showPassword={showPassword}
               onTogglePassword={() => setShowPassword(!showPassword)}
-              value={password}
-              onChangeText={setPassword}
+              value={values.password}
+              onChangeText={(text) => handleChange("password", text)}
+                error={errors.password} // Add error prop
+
             />
 
             <InputField
@@ -211,8 +233,10 @@ const Register = ({ navigation }) => {
               showPasswordToggle={true}
               showPassword={showConfirmPassword}
               onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
+              value={values.confirmPassword}
+              onChangeText={(text) => handleChange("confirmPassword", text)}
+  error={errors.confirmPassword} // Add error prop
+
             />
 
             {/* Terms */}
@@ -239,7 +263,7 @@ const Register = ({ navigation }) => {
 
         <Button 
   text="Register" 
-  onPress={handleRegister} 
+  onPress={handleSubmit} 
 />
 
 
@@ -302,6 +326,12 @@ const styles = StyleSheet.create({
   loginContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: Metrix.VerticalSize(30) },
   loginText: { fontSize: Metrix.FontRegular, fontFamily: FONTS.GilroyRegular, color: COLORS.tertiaryText },
   loginLink: { fontSize: Metrix.FontRegular, fontFamily: FONTS.GilroySemiBold, color: COLORS.primary },
+  errorText: {
+  color: COLORS.error,
+  fontSize: Metrix.FontExtraSmall,
+  fontFamily: FONTS.GilroyRegular,
+  marginTop: Metrix.VerticalSize(5),
+},
 });
 
 export default Register;

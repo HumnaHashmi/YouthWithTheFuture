@@ -13,11 +13,14 @@ import { ActivityIndicator } from 'react-native'
 import { useGetEventPageListMutation } from '../api/mainApi';
 const Events = () => {
 const navigation=useNavigation()
-  const [getEvents, { data: eventData, isLoading: loadingEvents, error: eventError }] =useGetEventPageListMutation();
-  
-  useEffect(() => {
-    console.log('Fetching events');
-    const payload = {
+  const [getEvents, { data: eventData,  error: eventError }] =useGetEventPageListMutation();
+  const [loadingEvents,setLoadingEvent]=useState(false)
+
+useEffect(() => {
+  const fetchEvents = async () => {
+    try {
+      setLoadingEvent(true); // ✅ show loader
+      const payload = {
         pageNumber: 1,
         pageSize: 10,
         recordCount: 0,
@@ -27,10 +30,18 @@ const navigation=useNavigation()
         filterTypeId: 0,
         storyTypeId: 0,
         userId: 0
-    };
+      };
 
-    getEvents(payload);
-  }, []);
+      await getEvents(payload).unwrap(); // ✅ wait for API call
+    } catch (error) {
+      console.error("Error fetching events:", error);
+    } finally {
+      setLoadingEvent(false); // ✅ hide loader
+    }
+  };
+
+  fetchEvents();
+}, []);
 
   const upcomingEvents = eventData?.data?.list || [];
   console.log(upcomingEvents,'events>>>>>>>>>>>>.');

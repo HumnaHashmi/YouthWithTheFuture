@@ -22,7 +22,7 @@ function validateLogin(values) {
 function validateRegister(values) {
   const errors = {};
   const emailRegex = /\S+@\S+\.\S+/;
-  const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+  // const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
 
   // First Name validation
   if (!values.firstName?.trim()) {
@@ -44,9 +44,10 @@ function validateRegister(values) {
   // Phone validation
   if (!values.phone?.trim()) {
     errors.phone = 'Phone number is required';
-  } else if (!phoneRegex.test(values.phone)) {
-    errors.phone = 'Please enter a valid phone number';
-  }
+  } 
+  // else if (!phoneRegex.test(values.phone)) {
+  //   errors.phone = 'Please enter a valid phone number';
+  // }
 
   // Password validation
   if (!values.password) {

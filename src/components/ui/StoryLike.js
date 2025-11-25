@@ -11,7 +11,7 @@ const StoryLike = ({ storyId, likeCount, isLiked, onToggleLike }) => {
         <AntDesign
           name={isLiked ? "like1" : "like2"}
           size={23}
-  color={isLiked ? COLORS.primary : "#999999"}  // purple if liked, gray if not
+  color={isLiked ? COLORS.primary : "#999999"} 
 
 />
       </TouchableOpacity>

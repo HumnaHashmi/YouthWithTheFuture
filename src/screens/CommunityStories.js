@@ -18,12 +18,14 @@ import Dots from 'react-native-vector-icons/Entypo'
 import Trash from 'react-native-vector-icons/FontAwesome'
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Toast from 'react-native-toast-message';
-import { useGetUserFeedStoriesPageListMutation,useAddStoryLikeMutation,useLazyDeleteStoryQuery,useAddStoryMutation } from '../api/mainApi';
+import { ActivityIndicator } from 'react-native';
+import { useGetUserFeedStoriesPageListMutation,useAddStoryLikeMutation,useLazyDeleteStoryQuery,useAddStoryMutation ,useUploadStoryPictureMutation} from '../api/mainApi';
 import StoryLike from '../components/ui/StoryLike';
 import { useSelector } from 'react-redux';
 import ImagePickerComponent from '../components/ImagePickerComponent';
 import { launchCamera, launchImageLibrary } from "react-native-image-picker";
 import { PermissionsAndroid, Platform } from 'react-native';
+import moment from 'moment';
 const CommunityStories = () => {
 
     const {user}=useSelector((state)=>state.auth)
@@ -34,14 +36,19 @@ const CommunityStories = () => {
     const [deleteStory,setDeleteStory]=useState({})
     const [activeMenu, setActiveMenu]=useState(null);
     const [storiesList, setStoriesList]=useState([]);
+  const [loading, setLoading] = useState(false);
+
     const [getStories, { data: storiesData, isLoading, error }] = useGetUserFeedStoriesPageListMutation();
-    const [AddStory]=useAddStoryMutation();
+    const [addStory]=useAddStoryMutation();
+    const [uploadStoryPicture] = useUploadStoryPictureMutation();
+
     const [addStoryLike] = useAddStoryLikeMutation();
     const [triggerDeleteStory] = useLazyDeleteStoryQuery();
     const [likedStories, setLikedStories] = useState({});
     const [selectedImage, setSelectedImage] = useState(null); 
 
 const fetchStories = async () => {
+  setLoading(true)
   try {
     const payload = {
       pageNumber: 1,
@@ -56,9 +63,8 @@ const fetchStories = async () => {
     };
     const result = await getStories(payload).unwrap();
     console.log("GET STORIES API Response:", result);
-    const stories = (result?.list || []).map((story)=>({
-      ...story,
-    }));
+     const stories = result?.list || [];
+
     setStoriesList(stories);
 
     // Initialize likedStories state
@@ -81,7 +87,9 @@ const fetchStories = async () => {
     console.log(stories,'mapped stories>>>>>>>>>>.');
   } catch (error) {
     console.error("❌ Error fetching stories:", error);
-  }
+  }finally {
+        setLoading(false);
+      }
 };
 
 
@@ -98,45 +106,41 @@ const stories = storiesData?.list || [];
       setActiveMenu(activeMenu === postId ? null : postId);
     };
 
-   const handlePost = async () => {
-  if (!postText && !selectedImage) {
-    Toast.show({
-      type: 'error',
-      text1: 'Please add text or image before posting',
-    });
-    return;
-  }
-
+const handlePost = async () => {
   try {
+    let imageUrl = "";
+
+    if (selectedImage) {
+      const uploadRes = await uploadStoryPicture({
+        uri: selectedImage,
+        type: "image/jpeg",
+        fileName: "story.jpg",
+      }).unwrap();
+
+      imageUrl = uploadRes.imageUrl; // <-- FULL URL
+    }
+
     const payload = {
       description: postText,
-      storyPicture: selectedImage || "",
+      storyPicture: imageUrl,
     };
 
-    const result = await AddStory(payload).unwrap();
+    await addStory(payload).unwrap();
 
-    console.log("Story added successfully:", result);
-    Toast.show({
-      type: 'success',
-      text1: 'Story posted successfully!',
-    });
+    Toast.show({ type: "success", text1: "Story posted!" });
 
-    // Reset input
     setPostText("");
     setSelectedImage(null);
     setShowImage(false);
     setAddPost(false);
-
-    // Refresh stories
     fetchStories();
-  } catch (error) {
-    console.error("❌ Error adding story:", error);
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to post story',
-    });
+
+  } catch (e) {
+    console.log("❌ Error:", e);
+    Toast.show({ type: "error", text1: "Failed to post" });
   }
 };
+
 
      const handleGalleryPress = () => {
       const option={
@@ -212,27 +216,41 @@ const handleCameraPress = async () => {
  
 
 const toggleLike = async (storyId) => {
-  console.log("Toggling like for story ID and liked:", storyId);
-    const isLiked = likedStories[storyId];
+  // 1. Find the story
+  const currentStory = storiesList.find(s => s.id === storyId);
+  const currentIsLiked = currentStory.isLiked;
+  const newIsLiked = !currentIsLiked;
 
-  const payload={
-    storyId: storyId,
-    isLiked: !isLiked
-  }
-  console.log("payload", payload)
-  try{
-  const like= await addStoryLike(payload).unwrap();
-   setLikedStories(prev => ({
-      ...prev,
-      [storyId]: !isLiked
-    }));    
-    fetchStories();
-    console.log("story like successfully",like)
-  }catch(error){
-    console.error("❌ Error liking story:", error);
+  // 2. Optimistic update (update UI immediately)
+  setStoriesList(prevStories =>
+    prevStories.map(story =>
+      story.id === storyId
+        ? {
+            ...story,
+            isLiked: newIsLiked,
+            likeCount: newIsLiked 
+              ? story.likeCount + 1    // Increment if liking
+              : story.likeCount - 1    // Decrement if unliking
+          }
+        : story
+    )
+  );
+
+  // 3. Call API
+  try {
+    await addStoryLike({ storyId, isLiked: newIsLiked }).unwrap();
+    
+  } catch (error) {
+    // 4. Revert on error
+    setStoriesList(prevStories =>
+      prevStories.map(story =>
+        story.id === storyId
+          ? { ...story, isLiked: currentIsLiked, likeCount: currentStory.likeCount }
+          : story
+      )
+    );
   }
 };
-
 const handleDeleteStory = (storyId) => async () => {
   console.log("Removing story with ID:", storyId);
   try{
@@ -253,13 +271,14 @@ console.log(res,'delete story response>>>>>>>>>>.');
       return     <View style={styles.postCard}></View>
 
     }
+    const postTime=moment(story.createdOn).fromNow()
     return (
     <View style={styles.postCard}>
       <View style={styles.postHeader}>
         <Image source={{ uri: story.user.profilePicture  }} style={styles.avatar} />
         <View style={styles.userInfo}>
           <Text style={styles.userName}>{story.user.firstName} {story.user.lastName}</Text>
-          <Text style={styles.postTime}>{story.time || 'unknown time'}</Text>
+          <Text style={styles.postTime}>{postTime || 'unknown time'}</Text>
         </View>
         <TouchableOpacity style={styles.moreButton}         onPress={() => toggleMenu(story.id)}
 >
@@ -300,7 +319,7 @@ console.log(res,'delete story response>>>>>>>>>>.');
  <StoryLike 
   storyId={story.id}
   likeCount={story.likeCount}
-  isLiked={likedStories[story.id]}
+  isLiked={story.isLiked}
   onToggleLike={toggleLike}
 />
 
@@ -308,6 +327,18 @@ console.log(res,'delete story response>>>>>>>>>>.');
     </View>
     )
   };
+if (loading) {
+  return (
+    <View style={{
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: COLORS.white
+    }}>
+      <ActivityIndicator size="large" color={COLORS.primary} />
+    </View>
+  );
+}
 
   return (
     <SafeAreaView style={styles.container}>

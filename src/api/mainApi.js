@@ -384,6 +384,36 @@ getOpportunityUserPageList: builder.mutation({
     }),
 
 
+
+uploadStoryPicture: builder.mutation({
+  query: (file) => {
+    const formData = new FormData();
+    formData.append("fIile", {
+      uri: file.uri,
+      type: file.type || "image/jpeg",
+      name: file.fileName || `story_${Date.now()}.jpg`,
+    });
+
+    return {
+      url: "Common/UploadStoryPicture",
+      method: "POST",
+      body: formData,
+      formData: true,
+    };
+  },
+  transformResponse: (response) => {
+    const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
+    const finalUrl = response?.data
+      ? `${BASE_IMAGE_URL}${response.data.replace(/\\/g, "/")}`
+      : null;
+
+    return {
+      ...response,
+      imageUrl: finalUrl,
+    };
+  }
+}),
+
 addStory : builder.mutation({
   query:(formData)=>({
     url:`Story/AddStory`,
@@ -393,7 +423,6 @@ addStory : builder.mutation({
 
   })
 }),
-
 // Add this endpoint inside your endpoints builder
 addUserEventReservation: builder.mutation({
   query: (body) => ({
@@ -447,6 +476,7 @@ export const {
   useAddOpportunityUserSignUpMutation,
   useGetOpportunityUserPageListMutation,
   useAddStoryMutation,
+  useUploadStoryPictureMutation,
   useAddUserEventReservationMutation,
   useUpdateUserProfileMutation,
   useGetSetupQuery,

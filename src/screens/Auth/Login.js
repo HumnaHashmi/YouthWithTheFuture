@@ -21,8 +21,8 @@ import { useDispatch } from 'react-redux';
 const Login = ({setIsAuthenticated}) => {
   const navigation = useNavigation();
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState('b@yopmail.com');
-  const [password, setPassword] = useState('Abcd@1234');                                                               
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');                                                               
   const [loginUser] = useLoginUserMutation();
 
     const dispatch = useDispatch();

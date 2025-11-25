@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,8 @@ import SuccessModal from '../components/ui/SuccessModal';
 import Button from '../components/ui/Button';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { ActivityIndicator } from 'react-native';
+import moment from 'moment';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useGetOpportunityPageListMutation,useAddOpportunityUserSignUpMutation,useGetOpportunityUserPageListMutation } from '../api/mainApi';
 
@@ -23,14 +25,16 @@ const Opportunities = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
   const [signedUpOpportunities, setSignedUpOpportunities] = useState(new Set());
-
+  const [loading,setLoading]=useState(false)
   const [getOpportunity, { data: opportunityData, isLoading: loadingOpportunity, error: opportunityError }] =useGetOpportunityPageListMutation();
   const [getUserOpportunity, {data:getUserOpportunityData}]=useGetOpportunityUserPageListMutation();
   const [AddOpportunitySignUp,{data:signUpResponse,Loading:signupLoading}]=useAddOpportunityUserSignUpMutation();
 
-  useEffect(()=>{
-    const payload ={
-      
+useEffect(() => {
+  const fetchOpportunities = async () => {
+    try {
+      setLoading(true);
+      const payload = {
         pageNumber: 1,
         pageSize: 10,
         recordCount: 0,
@@ -39,13 +43,21 @@ const Opportunities = () => {
         eventTypeId: 0,
         filterTypeId: 0,
         storyTypeId: 0
+      };
 
+      await getOpportunity(payload).unwrap();
+      await getUserOpportunity(payload).unwrap();
+
+    } catch (error) {
+      console.error("Error fetching opportunities:", error);
+    } finally {
+      setLoading(false); 
     }
+  };
 
-    getOpportunity(payload)
-    getUserOpportunity(payload)
+  fetchOpportunities();
+}, []);
 
-  },[])
 
   useEffect(()=>{
     if(getUserOpportunityData){
@@ -118,9 +130,22 @@ const handleConfirmSignUp = async () => {
       position: 'bottom',
     });
   };
+if (loading) {
+  return (
+    <View style={{
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: COLORS.white
+    }}>
+      <ActivityIndicator size="large" color={COLORS.primary} />
+    </View>
+  );
+}
 
 const renderOpportunity = (item) => {
   const isSignedUp = signedUpOpportunities.has(item.id);
+  const formattedDate=moment(item?.date).format('MMMM DD, YYYY')
  return (
    <View key={item.id} style={styles.opportunityContainer}>
 <Image 
@@ -128,8 +153,8 @@ const renderOpportunity = (item) => {
   style={styles.opportunityImage} 
 />
     <View style={styles.opportunityDetails}>
-      <Text style={styles.opportunityTitle}>{item?.title}</Text>
-      <Text style={styles.opportunityDate}>{item?.date}</Text>
+      <Text style={styles.opportunityTitle}>{item?.descripition}</Text>
+      <Text style={styles.opportunityDate}>{formattedDate}</Text>
 
      <View style={{ marginTop: Metrix.VerticalSize(6) }}>
   {isSignedUp ? (
