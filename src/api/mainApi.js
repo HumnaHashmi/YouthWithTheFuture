@@ -414,6 +414,22 @@ uploadStoryPicture: builder.mutation({
   }
 }),
 
+
+uploadProfilePicture: builder.mutation({
+      query: (formData) => ({
+        url: 'Common/UploadProfilePicture',
+        method: 'POST',
+        body: formData,
+        formData: true,
+      }),
+      transformResponse: (response) => {
+        // API returns: { statusCode: 200, message: "image uploaded successfully", data: "Upload\\ProfilePicture\\20251125052625030.jpg" }
+        console.log('Upload profile picture response:', response);
+        return response;
+      }
+    }),
+
+
 addStory : builder.mutation({
   query:(formData)=>({
     url:`Story/AddStory`,
@@ -477,6 +493,7 @@ export const {
   useGetOpportunityUserPageListMutation,
   useAddStoryMutation,
   useUploadStoryPictureMutation,
+  useUploadProfilePictureMutation,
   useAddUserEventReservationMutation,
   useUpdateUserProfileMutation,
   useGetSetupQuery,

@@ -154,7 +154,8 @@ const styles = StyleSheet.create({
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
-    errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(9) },
+    errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(9),  marginLeft:Metrix.HorizontalSize(12)
+ },
 
 });
 

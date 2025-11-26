@@ -199,9 +199,7 @@ const handleLogout = async () => {
 
         <View style={styles.profileSection}>
           <Image
-            source={{
-              uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
-            }}
+            source={{uri:user?.profilePicture}}
             style={styles.profileImage}
             resizeMode="cover"
             onError={e => console.log('IMAGE ERROR', e.nativeEvent.error)}

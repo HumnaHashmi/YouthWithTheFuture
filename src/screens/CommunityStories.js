@@ -29,6 +29,7 @@ import moment from 'moment';
 const CommunityStories = () => {
 
     const {user}=useSelector((state)=>state.auth)
+    console.log(user,"user????????/")
     const [addPost , setAddPost]=useState(false)
     const [createPost , setCreatePost]=useState(false)
     const [showImage, setShowImage]=useState(false)
@@ -267,6 +268,7 @@ console.log(res,'delete story response>>>>>>>>>>.');
 }
 };
   const StoryCard = ({ story }) => {
+    console.log(story,"stroy......")
     if(deleteStory[story.id]){
       return     <View style={styles.postCard}></View>
 
@@ -275,9 +277,9 @@ console.log(res,'delete story response>>>>>>>>>>.');
     return (
     <View style={styles.postCard}>
       <View style={styles.postHeader}>
-        <Image source={{ uri: story.user.profilePicture  }} style={styles.avatar} />
+        <Image source={{ uri: story?.user.profilePicture  }} style={styles.avatar} />
         <View style={styles.userInfo}>
-          <Text style={styles.userName}>{story.user.firstName} {story.user.lastName}</Text>
+          <Text style={styles.userName}>{story.user?.firstName} {story.user.lastName}</Text>
           <Text style={styles.postTime}>{postTime || 'unknown time'}</Text>
         </View>
         <TouchableOpacity style={styles.moreButton}         onPress={() => toggleMenu(story.id)}
@@ -360,7 +362,7 @@ if (loading) {
      <View style={styles.addPostSection}>
   <View style={styles.row}>
     <Image
-      source={ user.profilePicture ? user.profilePicture : {uri: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" }}
+      source={ {uri:user.profilePicture}}
       style={styles.userAvatar}
     />
     

@@ -31,8 +31,8 @@ const Login = ({setIsAuthenticated}) => {
 
 const { values, handleChange, handleSubmit, errors } = useForm(
   {
-    email: '',
-    password: '',
+    email: 'b@yopmail.com',
+    password: 'Abcd@1234',
   },
   validateLogin,
   async () => {

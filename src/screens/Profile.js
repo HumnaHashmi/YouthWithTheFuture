@@ -1,4 +1,4 @@
-import React, { useState,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,9 @@ import {
   SafeAreaView,
   Image,
   PermissionsAndroid,
-  Platform
+  Platform,
+  Alert,
+  ActivityIndicator
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
@@ -20,10 +22,17 @@ import Toast from 'react-native-toast-message';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
-import { ActivityIndicator } from 'react-native';
-import { launchCamera,launchImageLibrary } from 'react-native-image-picker';
-import { useGetCountryListMutation, useLazyGetStateListQuery,useLazyGetCityListQuery , useUpdateUserProfileMutation} from '../api/mainApi';
-import { Alert } from 'react-native';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import {
+  useGetCountryListMutation,
+  useLazyGetStateListQuery,
+  useLazyGetCityListQuery,
+  useUpdateUserProfileMutation,
+  useUploadProfilePictureMutation
+} from '../api/mainApi';
+
+const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
+
 const InputField = ({ 
   label,
   placeholder, 
@@ -48,22 +57,19 @@ const InputField = ({
     {isDropdown ? (
       <DropDownPicker
         placeholder={placeholder}
-        style={[styles.dropdownContainer, error && { borderColor: COLORS.error }]}
+        style={styles.dropdownContainer }
         dropDownContainerStyle={styles.dropdownList}
         zIndex={9999}
-        
         labelStyle={{
           color: COLORS.primaryText,
-          fontSize: Metrix.FontSmall, // ✅ match input field
+          fontSize: Metrix.FontSmall,
           fontFamily: FONTS.GilroyRegular,
           paddingLeft: Metrix.HorizontalSize(10),
-          
         }}
         textStyle={{
           color: COLORS.primaryText,
-          fontSize: Metrix.FontSmall, // ✅ match input field
+          fontSize: Metrix.FontSmall,
           fontFamily: FONTS.GilroyRegular,
-          
         }}
         arrowIconStyle={{
           tintColor: COLORS.primary,
@@ -73,7 +79,7 @@ const InputField = ({
         }}
         placeholderStyle={{
           color: COLORS.subText,
-            fontSize: Metrix.FontSmall, // ✅ match input field
+          fontSize: Metrix.FontSmall,
           fontFamily: FONTS.GilroyRegular,
           paddingLeft: Metrix.HorizontalSize(10),
         }}
@@ -85,15 +91,11 @@ const InputField = ({
         setItems={setItems}
         onSelectItem={item => onChangeText(item.value)}
         listMode='SCROLLVIEW'
-        scrollViewProps={
-         { showsVerticalScrollIndicator: false }
-        }
-        
+        scrollViewProps={{ showsVerticalScrollIndicator: false }}
       />
     ) : (
       <View style={[
         styles.inputWrapper, 
-        error && styles.inputError, 
         multiline && styles.multilineWrapper
       ]}>
         <TextInput
@@ -116,45 +118,87 @@ const InputField = ({
   </View>
 );
 
-
-
 const Profile = ({ navigation }) => {
-const [itemsCountry, setItemsCountry] = useState([]);
-const [itemsState, setItemsState] = useState([]);
-const [itemsCity, setItemsCity] = useState([]);
-const [openCountry, setOpenCountry] = useState(false);
-const [openState, setOpenState] = useState(false);
-const [openCity,setOpenCity]=useState(false)
-const [profileImage,setProfileImage]=useState(null)
-const [showImagePicker, setShowImagePicker] = useState(false);
+  const [itemsCountry, setItemsCountry] = useState([]);
+  const [itemsState, setItemsState] = useState([]);
+  const [itemsCity, setItemsCity] = useState([]);
+  const [openCountry, setOpenCountry] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const [openCity, setOpenCity] = useState(false);
+  const [profileImage, setProfileImage] = useState(null);
+  const [profileImagePath, setProfileImagePath] = useState(''); // ✅ Store the path from API
+  const [showImagePicker, setShowImagePicker] = useState(false);
   const [initializing, setInitializing] = useState(true);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const [getCountryList] = useGetCountryListMutation();
   const [triggerGetStateList] = useLazyGetStateListQuery();
   const [triggerGetCityList] = useLazyGetCityListQuery();
-  const initialValues = {
-  firstName: '',
-  lastName: '',
-  email: '',
-  phone: '',
-  country: '',
-  city: '',
-  state: '',
-};
+  const [updateUserProfile, { isLoading: updatingProfile }] = useUpdateUserProfileMutation();
+  const [uploadProfilePicture] = useUploadProfilePictureMutation();
 
-const [updateUserProfile, { isLoading: updatingProfile }] = useUpdateUserProfileMutation();
   const user = useSelector((state) => state.auth?.user);
-  console.log(user.id)
 
+  const initialValues = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    country: '',
+    city: '',
+    state: '',
+  };
+
+  // ✅ Upload image to server
+  const uploadImage = async (imageUri) => {
+    try {
+      setUploadingImage(true);
+
+      const formData = new FormData();
+      formData.append('fIile', {
+        uri: imageUri,
+        type: 'image/jpeg',
+        name: `profile_${Date.now()}.jpg`,
+      });
+
+      const response = await uploadProfilePicture(formData).unwrap();
+      
+      console.log('Upload response:', response);
+
+      // ✅ API returns: { statusCode: 200, message: "...", data: "Upload\\ProfilePicture\\20251125052625030.jpg" }
+      if (response.data) {
+        setProfileImagePath(response.data); // Store the path
+        Toast.show({
+          type: 'success',
+          text1: 'Image Uploaded',
+          text2: 'Profile picture uploaded successfully!',
+          position: 'bottom',
+        });
+        return response.data;
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Upload Failed',
+        text2: error?.data?.message || 'Failed to upload image',
+        position: 'bottom',
+      });
+      return null;
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const pickImage = () => {
-setOpenCountry(false);
+    setOpenCountry(false);
     setOpenState(false);
     setOpenCity(false);
-    setShowImagePicker(true);};
+    setShowImagePicker(true);
+  };
 
-
- // ✅ Fixed camera permission request
   const requestCameraPermission = async () => {
     if (Platform.OS === 'android') {
       try {
@@ -174,13 +218,10 @@ setOpenCountry(false);
         return false;
       }
     }
-    return true; // iOS handles permissions automatically
+    return true;
   };
 
-  // ✅ Fixed camera opening with permission check
   const openCamera = async () => {
-    console.log("Opening camera...");
-    
     const hasPermission = await requestCameraPermission();
     
     if (!hasPermission) {
@@ -198,9 +239,7 @@ setOpenCountry(false);
         quality: 0.7,
         saveToPhotos: true,
       },
-      (response) => {
-        console.log("Camera response:", response);
-        
+      async (response) => {
         if (response.didCancel) {
           console.log('User cancelled camera');
         } else if (response.errorCode) {
@@ -209,28 +248,30 @@ setOpenCountry(false);
         } else if (response.assets && response.assets.length > 0) {
           const uri = response.assets[0].uri;
           setProfileImage(uri);
-          console.log("Image captured:", uri);
+          // ✅ Upload immediately
+          await uploadImage(uri);
         }
       }
     );
   };
 
-const openGallery = () => {
-  launchImageLibrary(
-    { mediaType: 'photo', quality: 0.7 },
-    (response) => {
-      if (!response.didCancel && !response.errorCode) {
-        const uri = response.assets[0].uri;
-        setProfileImage(uri);
+  const openGallery = () => {
+    launchImageLibrary(
+      { mediaType: 'photo', quality: 0.7 },
+      async (response) => {
+        if (!response.didCancel && !response.errorCode) {
+          const uri = response.assets[0].uri;
+          setProfileImage(uri);
+          // ✅ Upload immediately
+          await uploadImage(uri);
+        }
       }
-    }
-  );
-};
+    );
+  };
 
-
-
- const handleSubmit = async () => {
-  console.log("UPDATE PROFILE")
+  const handleSubmit = async () => {
+    console.log("UPDATE PROFILE");
+    
     // Validate form first
     const formErrors = validateProfile(values);
     if (Object.keys(formErrors).length > 0) {
@@ -244,28 +285,28 @@ const openGallery = () => {
     }
 
     try {
-     const payload = {
-      profilePicture: '', 
-      firstName: values.firstName,
-      lastName: values.lastName,
-      phoneNumber: values.phone.replace(/[^\d]/g, ''),
-      countryId: parseInt(values.country),
-      stateId: parseInt(values.state),
-      cityId: parseInt(values.city),
-    };
+      // ✅ Include the uploaded profile picture path
+      const payload = {
+        profilePicture: profileImagePath || '', // Use the path from upload response
+        firstName: values.firstName,
+        lastName: values.lastName,
+        phoneNumber: values.phone.replace(/[^\d]/g, ''),
+        countryId: parseInt(values.country),
+        stateId: parseInt(values.state),
+        cityId: parseInt(values.city),
+      };
+
+      console.log('Update payload:', payload);
 
       const response = await updateUserProfile(payload).unwrap();
-      console.log(response,"response update profile")
+      console.log(response, "response update profile");
+      
       Toast.show({
         type: 'success',
         text1: 'Profile Updated',
         text2: 'Your profile has been updated successfully!',
         position: 'bottom',
       });
-
-      // Optional: Update Redux store with new user data if needed
-      // dispatch(updateUser(response.data));
-
     } catch (error) {
       console.error('Error updating profile:', error);
       Toast.show({
@@ -295,6 +336,16 @@ const openGallery = () => {
         state: user.stateId ? user.stateId.toString() : '',
         city: user.cityId ? user.cityId.toString() : '',
       });
+
+      // ✅ Load existing profile picture
+      if (user.profilePicture) {
+        const fullImageUrl = user.profilePicture.startsWith('http')
+          ? user.profilePicture
+          : `${BASE_IMAGE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
+        
+        setProfileImage(fullImageUrl);
+        setProfileImagePath(user.profilePicture); // Store original path
+      }
     }
   }, [user]);
 
@@ -326,25 +377,25 @@ const openGallery = () => {
 
   // Fetch states when country changes
   useEffect(() => {
-    const fetchStates = async () => {
-      if (!values.country) {
-        setItemsState([]);
-        return;
-      }
+     const fetchStates = async () => {
+    if (!values.country) {
+      setItemsState([]);
+      setItemsCity([]);      
+      handleChange('state', '');
+      handleChange('city', ''); // ✅ Reset city
+      return;
+    }
       try {
         const response = await triggerGetStateList(values.country).unwrap();
         const formattedStates = response.data.map((state) => ({
           label: state.name,
           value: state.id.toString(),
         }));
-        setItemsState(formattedStates);
-         // Reset state and city when country changes
-        if (values.state) {
-          handleChange('state', '');
-        }
-        if (values.city) {
-          handleChange('city', '');
-        }
+       setItemsState(formattedStates);
+
+      // Reset state and city when country changes
+      handleChange('state', '');
+      handleChange('city', '');
       } catch (error) {
         console.error('Error fetching state list:', error);
       }
@@ -358,6 +409,7 @@ const openGallery = () => {
     const fetchCities = async () => {
       if (!values.state) {
         setItemsCity([]);
+        console.log("emtpy stte")
         return;
       }
       try {
@@ -367,9 +419,12 @@ const openGallery = () => {
           value: city.id.toString(),
         }));
         setItemsCity(formattedCities);
-        if (values.city) {
-          handleChange('city', '');
-        }
+       // If user has saved city, set it after fetching
+      if (user?.cityId) {
+        handleChange('city', user.cityId.toString());
+      } else {
+        handleChange('city', '');
+      }
       } catch (error) {
         console.error('Error fetching city list:', error);
       }
@@ -403,7 +458,7 @@ const openGallery = () => {
     }
   };
 
-if (initializing) {
+  if (initializing) {
     return (
       <SafeAreaView style={styles.container}>
         <Header />
@@ -414,67 +469,69 @@ if (initializing) {
     );
   }
 
-
-
   return (
-
+    <SafeAreaView style={styles.container}>
+      <ScrollView 
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Header />
     
-      <SafeAreaView style={styles.container}>
-        <ScrollView 
-              // contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-            >
-      <Header />
-    
-{showImagePicker && (
-  <View style={styles.imagePickerModal}>
-    <View style={styles.imagePickerContainer}>
-      <Text style={styles.imagePickerTitle}>Select Image</Text>
-      
-      <TouchableOpacity
-        style={[styles.imagePickerButton, { borderTopWidth: 0 }]}
-        onPress={() => { openCamera(); setShowImagePicker(false); }}
-      >
-        <Text style={styles.imagePickerText}>Camera</Text>
-      </TouchableOpacity>
-      
-      <TouchableOpacity
-        style={styles.imagePickerButton}
-        onPress={() => { openGallery(); setShowImagePicker(false); }}
-      >
-        <Text style={styles.imagePickerText}>Gallery</Text>
-      </TouchableOpacity>
-      
-      <TouchableOpacity
-        style={styles.imagePickerButton}
-        onPress={() => setShowImagePicker(false)}
-      >
-        <Text style={[styles.imagePickerText, { color: COLORS.error }]}>Cancel</Text>
-      </TouchableOpacity>
-    </View>
-  </View>
-)}
+        {showImagePicker && (
+          <View style={styles.imagePickerModal}>
+            <View style={styles.imagePickerContainer}>
+              <Text style={styles.imagePickerTitle}>Select Image</Text>
+              
+              <TouchableOpacity
+                style={[styles.imagePickerButton, { borderTopWidth: 0 }]}
+                onPress={() => { openCamera(); setShowImagePicker(false); }}
+              >
+                <Text style={styles.imagePickerText}>Camera</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.imagePickerButton}
+                onPress={() => { openGallery(); setShowImagePicker(false); }}
+              >
+                <Text style={styles.imagePickerText}>Gallery</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.imagePickerButton}
+                onPress={() => setShowImagePicker(false)}
+              >
+                <Text style={[styles.imagePickerText, { color: COLORS.error }]}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
 
         {/* Profile Header */}
         <View style={{ marginTop: -Metrix.VerticalSize(15) }}>
-
-        <View style={styles.profileHeader}>
-          <View style={styles.profileImageContainer}>
-<TouchableOpacity onPress={pickImage} style={styles.profileImageContainer}>
-  <Image 
-    source={profileImage ? { uri: profileImage } : { uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' }}
-    style={styles.profileImage}
-  />
-</TouchableOpacity>
-
-
-
+          <View style={styles.profileHeader}>
+            <View style={styles.profileImageContainer}>
+              <TouchableOpacity onPress={pickImage} style={styles.profileImageWrapper}>
+                <Image 
+                  source={
+                    profileImage 
+                      ? { uri: profileImage } 
+                      : { uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' }
+                  }
+                  style={styles.profileImage}
+                />
+                {/* ✅ Show loading indicator while uploading */}
+                {uploadingImage && (
+                  <View style={styles.uploadingOverlay}>
+                    <ActivityIndicator size="small" color={COLORS.white} />
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.profileName}>{user?.fullName}</Text>
+            <Text style={styles.profileEmail}>{user?.email}</Text>
           </View>
-          <Text style={styles.profileName}>{user?.fullName}</Text>
-          <Text style={styles.profileEmail}>{user?.email}</Text>
         </View>
-</View>
+
         {/* Form */}
         <View style={styles.form}>
           {/* Name Fields Row */}
@@ -504,30 +561,31 @@ if (initializing) {
             label="Phone Number"
             placeholder="111-222-333-4444"
             value={values.phone}
-  onChangeText={(text) => handleChange('phone', formatPhoneNumber(text))} // ✅ Correct
+            onChangeText={(text) => handleChange('phone', formatPhoneNumber(text))}
             error={errors.phone}
             keyboardType="phone-pad"
           />
 
           {/* Country */}
-<View style={styles.dropdownWrapper}>
-  <InputField
-    label="Country"
-    placeholder="United States"
-    placeholderTextColor={COLORS.subText}
-  value={values.country}               // ← form state
-    onChangeText={(val) => handleChange('country', val)}
-    error={errors.country}
-    isDropdown={true}
-    open={openCountry}
-    setOpen={setOpenCountry}
-setValue={(callback) => {
-    const newValue = typeof callback === "function" ? callback(values.country) : callback;
-    handleChange('country', newValue);
-  }}    setItems={setItemsCountry}
-              data={itemsCountry}  />
-</View>
-
+          <View style={[styles.dropdownWrapper,{zIndex:4000}]}>
+            <InputField
+              label="Country"
+              placeholder="United States"
+              placeholderTextColor={COLORS.subText}
+              value={values.country}
+              onChangeText={(val) => handleChange('country', val)}
+              error={errors.country}
+              isDropdown={true}
+              open={openCountry}
+              setOpen={setOpenCountry}
+              setValue={(callback) => {
+                const newValue = typeof callback === "function" ? callback(values.country) : callback;
+                handleChange('country', newValue);
+              }}
+              setItems={setItemsCountry}
+              data={itemsCountry}
+            />
+          </View>
 
           {/* City and State Row */}
           <View style={styles.nameRow}>
@@ -535,7 +593,7 @@ setValue={(callback) => {
               <InputField
                 label="City"
                 placeholder="New York City"
-                 placeholderTextColor={COLORS.subText}
+                placeholderTextColor={COLORS.subText}
                 value={values.city}
                 onChangeText={(text) => handleChange('city', text)}
                 error={errors.city}
@@ -562,9 +620,9 @@ setValue={(callback) => {
                 open={openState}
                 setOpen={setOpenState}
                 setValue={(callback) => {
-                const newValue = typeof callback === "function" ? callback(values.state) : callback;
-                handleChange('state', newValue);
-              }}                
+                  const newValue = typeof callback === "function" ? callback(values.state) : callback;
+                  handleChange('state', newValue);
+                }}
                 setItems={setItemsState}
                 data={itemsState}
               />
@@ -572,19 +630,24 @@ setValue={(callback) => {
           </View>
 
           <View style={styles.buttonContainer}>
-          <Button
+            <Button
               text={updatingProfile ? "Saving..." : "Save Changes"}
               onPress={submitForm}
-              disabled={updatingProfile}
+              disabled={updatingProfile || uploadingImage}
             />
             
             <TouchableOpacity style={styles.changePasswordButton}>
-              <Text style={styles.changePasswordText} onPress={()=>navigation.navigate('ChangePassword')}>Change Password</Text>
+              <Text 
+                style={styles.changePasswordText} 
+                onPress={() => navigation.navigate('ChangePassword')}
+              >
+                Change Password
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
-      </SafeAreaView>
+    </SafeAreaView>
   );
 };
 
@@ -592,28 +655,21 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: Metrix.HorizontalSize(20),
-  },
   profileHeader: {
     alignItems: 'center',
-    marginBottom:Metrix.VerticalSize(20)
+    marginBottom: Metrix.VerticalSize(20)
   },
   loadingContainer: {
-  flex: 1,
-  justifyContent: 'center',
-  alignItems: 'center',
-  paddingTop: Metrix.VerticalSize(50),
-},
-loadingText: {
-  marginTop: Metrix.VerticalSize(10),
-  fontSize: Metrix.FontMedium,
-  fontFamily: FONTS.GilroyRegular,
-  color: COLORS.primaryText,
-},
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: Metrix.VerticalSize(50),
+  },
   profileImageContainer: {
     marginBottom: Metrix.VerticalSize(15),
+  },
+  profileImageWrapper: {
+    position: 'relative',
   },
   profileImage: {
     width: Metrix.HorizontalSize(80),
@@ -621,12 +677,22 @@ loadingText: {
     borderRadius: Metrix.HorizontalSize(40),
     backgroundColor: COLORS.lightGray || '#E5E5E5',
   },
+  uploadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: Metrix.HorizontalSize(40),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   profileName: {
     fontSize: Metrix.FontLarge,
     fontFamily: FONTS.GilroyBold,
     fontWeight: '700',
     color: COLORS.primaryText,
-    // marginBottom: Metrix.VerticalSize(4),
   },
   profileEmail: {
     fontSize: Metrix.FontMedium,
@@ -635,17 +701,16 @@ loadingText: {
   },
   form: {
     flex: 1,
-    paddingHorizontal:Metrix.HorizontalSize(20)
+    paddingHorizontal: Metrix.HorizontalSize(20)
   },
   nameRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // marginBottom: Metrix.VerticalSize(10),
   },
   nameField: {
     flex: 0.48,
   },
-    inputContainer: {
+  inputContainer: {
     marginBottom: Metrix.VerticalSize(15),
   },
   inputLabel: {
@@ -676,27 +741,15 @@ loadingText: {
   input: {
     flex: 1,
     fontSize: Metrix.FontSmall,
-    // fontFamily: FONTS.GilroyRegular,
-    color:COLORS.primaryText,
+    color: COLORS.primaryText,
   },
-  multilineInput: {
-    minHeight: Metrix.VerticalSize(80),
-  },
-  errorText: {
-    color: COLORS.error,
-    fontSize: Metrix.FontSmall,
-    fontFamily: FONTS.GilroyRegular,
-    marginTop: Metrix.VerticalSize(5),
-    marginLeft: Metrix.HorizontalSize(5),
-  },
-  dropdownIcon: {
-    marginLeft: Metrix.HorizontalSize(8),
-  },
-  dropdownArrow: {
-    fontSize: 12,
-    color: COLORS.subText || '#666666',
-  },
-
+   errorText: {
+  color: COLORS.error,
+  fontSize: Metrix.FontExtraSmall,
+  fontFamily: FONTS.GilroyRegular,
+  marginTop: Metrix.VerticalSize(5),
+  marginLeft:Metrix.HorizontalSize(12)
+},
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
@@ -707,85 +760,46 @@ loadingText: {
   },
   changePasswordText: {
     fontSize: Metrix.FontRegular,
-    textDecorationLine:"underline",
+    textDecorationLine: "underline",
     fontFamily: FONTS.GilroySemiBold,
-    color: COLORS.primary ,
+    color: COLORS.primary,
   },
-  dropdownPlaceholderStyle: {
-  // fontSize: Metrix.FontSmall,
-  color: COLORS.subText,
-},
-dropdownSelectedTextStyle: {
-  fontSize: Metrix.FontSmall,
-  color: COLORS.primaryText,
-
-},
-dropdownSearchStyle: {
-  height: Metrix.VerticalSize(40),
-  fontSize: Metrix.FontSmall,
-  color: COLORS.primaryText,
-},
-dropdownIconStyle: {
-  width: 20,
-  height: 20,
-  tintColor: COLORS.gray,
-},
-dropdownContainer: {
-  flex: 1,
-  marginTop: Metrix.VerticalSize(10),
-  width: '100%',
-  fontSize: Metrix.FontSmall,
-  paddingLeft: Metrix.HorizontalSize(10),
-
-  color: COLORS.primaryText,
-  borderRadius: Metrix.Radius,
+  dropdownContainer: {
+    flex: 1,
+    marginTop: Metrix.VerticalSize(10),
+    width: '100%',
+    fontSize: Metrix.FontSmall,
+    paddingLeft: Metrix.HorizontalSize(10),
+    color: COLORS.primaryText,
+    borderRadius: Metrix.Radius,
     borderWidth: 1,
-  borderColor: '#E8E8E8',
-  borderTopLeftRadius: Metrix.Radius,
-  borderTopRightRadius: Metrix.Radius,
-  borderBottomLeftRadius: Metrix.Radius,
-  borderBottomRightRadius: Metrix.Radius,
-
+    borderColor: '#E8E8E8',
     backgroundColor: COLORS.white,
-  borderColor: '#E8E8E8',
     flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-    height: Metrix.VerticalSize(58), // match TextInput height
-},
-dropdownList: {
-  marginTop: 0,  // attach seamlessly
-  width: '100%',
-  fontSize: Metrix.FontSmall,
-  fontFamily: FONTS.GilroyRegular,
-  paddingLeft: Metrix.customFontSize(10),
-  color: COLORS.primaryText,
-  borderLeftWidth: 1,
-  borderRightWidth: 1,
-  borderBottomWidth: 1,
-  borderColor: '#E8E8E8',
-  borderBottomLeftRadius: Metrix.Radius,
-  borderBottomRightRadius: Metrix.Radius,
-  backgroundColor: COLORS.white,
-},
-
-
-dropdownWrapper: {
-  zIndex: 3000, // topmost dropdown
-  elevation: 3000,
-  // backgroundColor: COLORS.white,
-
- 
-},
-anotherDropdownWrapper: {
-  zIndex: 2000, // below
-  elevation: 2000,
-},
-thirdDropdownWrapper: {
-  zIndex: 1000, // lowest
-  elevation: 1000,
-},
- imagePickerModal: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: Metrix.VerticalSize(58),
+  },
+  dropdownList: {
+    marginTop: 0,
+    width: '100%',
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroyRegular,
+    paddingLeft: Metrix.customFontSize(10),
+    color: COLORS.primaryText,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#E8E8E8',
+    borderBottomLeftRadius: Metrix.Radius,
+    borderBottomRightRadius: Metrix.Radius,
+    backgroundColor: COLORS.white,
+  },
+  dropdownWrapper: {
+    zIndex: 3000,
+    elevation: 3000,
+  },
+  imagePickerModal: {
     position: 'absolute',
     top: 0,
     left: 0,
@@ -793,16 +807,8 @@ thirdDropdownWrapper: {
     bottom: 0,
     justifyContent: 'flex-end',
     alignItems: 'center',
-    zIndex: 99999,           // ✅ Much higher z-index
+    zIndex: 99999,
     elevation: 99999,
-  },
-  imagePickerOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // ✅ Darker overlay
   },
   imagePickerContainer: {
     width: '100%',
@@ -811,7 +817,7 @@ thirdDropdownWrapper: {
     borderTopRightRadius: Metrix.Radius * 2,
     paddingVertical: Metrix.VerticalSize(20),
     paddingHorizontal: Metrix.HorizontalSize(20),
-    shadowColor: '#000',      // ✅ Add shadow for depth
+    shadowColor: '#000',
     shadowOffset: {
       width: 0,
       height: -2,
@@ -820,27 +826,25 @@ thirdDropdownWrapper: {
     shadowRadius: 3.84,
     elevation: 5,
   },
-imagePickerTitle: {
-  fontSize: Metrix.FontMedium,
-  fontFamily: FONTS.GilroySemiBold,
-  color: COLORS.primaryText,
-  marginBottom: Metrix.VerticalSize(15),
-  textAlign: 'center',
-},
-imagePickerButton: {
-  width: '100%',
-  paddingVertical: Metrix.VerticalSize(14),
-  alignItems: 'center',
-  borderTopWidth: 1,
-  borderTopColor: '#E8E8E8',
-},
-imagePickerText: {
-  fontSize: Metrix.FontSmall,
-  fontFamily: FONTS.GilroySemiBold,
-  color: COLORS.primary,
-},
-
-
+  imagePickerTitle: {
+    fontSize: Metrix.FontMedium,
+    fontFamily: FONTS.GilroySemiBold,
+    color: COLORS.primaryText,
+    marginBottom: Metrix.VerticalSize(15),
+    textAlign: 'center',
+  },
+  imagePickerButton: {
+    width: '100%',
+    paddingVertical: Metrix.VerticalSize(14),
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: '#E8E8E8',
+  },
+  imagePickerText: {
+    fontSize: Metrix.FontSmall,
+    fontFamily: FONTS.GilroySemiBold,
+    color: COLORS.primary,
+  },
 });
 
 export default Profile;

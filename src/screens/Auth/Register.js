@@ -32,7 +32,9 @@ import { validateRegister } from '../../utils/validators';
   }) => (
     <View style={styles.inputContainer}>
       {label && <Text style={styles.inputLabel}>{label}</Text>}
-      <View style={styles.inputWrapper}>
+      <View style={styles.inputWrapper}
+      
+      >
         <TextInput
           style={styles.input}
           placeholder={placeholder}
@@ -331,6 +333,8 @@ const styles = StyleSheet.create({
   fontSize: Metrix.FontExtraSmall,
   fontFamily: FONTS.GilroyRegular,
   marginTop: Metrix.VerticalSize(5),
+    marginLeft:Metrix.HorizontalSize(12)
+
 },
 });
 
