@@ -1,4 +1,4 @@
-import React from 'react';
+import {React,useEffect, useState,useMemo,useCallback} from 'react';
 import {
   View,
   Text,
@@ -21,11 +21,23 @@ import GoBack from './GoBack';
 import Toast from 'react-native-toast-message';
 import { useSelector } from 'react-redux';
 import { useLogoutUserMutation } from '../../api/authApi';
-
+import { useFocusEffect } from '@react-navigation/native';
+import { ActivityIndicator } from 'react-native';
 const DrawerContent = ({
   navigation,
   setIsAuthenticated = { setIsAuthenticated },
 }) => {
+
+      const [refreshKey, setRefreshKey] = useState(0);
+
+  // Refresh drawer content when it comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshKey(prev => prev + 1);
+      console.log('Drawer refreshed, key:', refreshKey + 1);
+    }, [])
+  );
+  
   const menuItems = [
     {
       id: 1,
@@ -90,8 +102,26 @@ const DrawerContent = ({
   ];
 
 const { user, token, userId } = useSelector((state) => state.auth);
+const [isLoadingUser,setIsLoadingUser]=useState(false)
 
   const [logoutUser, { isLoading: logoutLoading }] = useLogoutUserMutation();
+   const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
+   const DEFAULT_AVATAR = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png';
+
+    const profileImageUrl = useMemo(() => {
+    console.log('Computing profile image URL for:', user?.profilePicture);
+    console.log('Refresh key:', refreshKey); // Debug log
+    
+    if (!user?.profilePicture) {
+      return DEFAULT_AVATAR;
+    }
+    
+    if (user.profilePicture.startsWith('http')) {
+      return user.profilePicture;
+    }
+    
+    return `${BASE_IMAGE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
+  }, [user?.profilePicture, refreshKey]); // ✅ Add refreshKey as dependency
 
 const handleLogout = async () => {
   try {
@@ -175,6 +205,16 @@ const handleLogout = async () => {
     }
   };
 
+    if (isLoadingUser) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Header />
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
   const renderMenuItem = item => (
     <TouchableOpacity
       key={item.id}
@@ -188,10 +228,12 @@ const handleLogout = async () => {
       </View>
     </TouchableOpacity>
   );
-
+  
   return (
     <>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+        <View key={refreshKey} style={{ flex: 1 }}>
+
+      <StatusBar  barStyle="light-content" backgroundColor={COLORS.primary} />
 
       {/* Header */}
       <View style={styles.header}>
@@ -199,10 +241,14 @@ const handleLogout = async () => {
 
         <View style={styles.profileSection}>
           <Image
-            source={{uri:user?.profilePicture}}
+            source={{ uri: profileImageUrl }}
             style={styles.profileImage}
             resizeMode="cover"
-            onError={e => console.log('IMAGE ERROR', e.nativeEvent.error)}
+            onError={e => {
+              console.log('IMAGE ERROR', e.nativeEvent.error);
+              // You could set a fallback state here if needed
+            }}
+            key={`${profileImageUrl}_${refreshKey}`} // ✅ Add refreshKey to image key
           />
 
           <View style={styles.user}>
@@ -220,10 +266,12 @@ const handleLogout = async () => {
         <View style={styles.menuList}>{menuItems.map(renderMenuItem)}</View>
 
         {/* Logout Button */}
+      {/* Logout Button */}
         <Button
-          text="Log Out!"
+          text={logoutLoading ? "Logging out..." : "Log Out!"}
           onPress={handleLogout}
           style={styles.logoutButton}
+          disabled={logoutLoading}
         />
 
         <View style={styles.imageContainer}>
@@ -234,6 +282,7 @@ const handleLogout = async () => {
           />
         </View>
       </ScrollView>
+      </View>
     </>
   );
 };

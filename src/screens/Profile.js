@@ -21,7 +21,7 @@ import Header from '../components/ui/Header';
 import Toast from 'react-native-toast-message';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useFocusEffect } from '@react-navigation/native';
-import { useSelector } from 'react-redux';
+import { useSelector,useDispatch } from 'react-redux';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import {
   useGetCountryListMutation,
@@ -30,6 +30,7 @@ import {
   useUpdateUserProfileMutation,
   useUploadProfilePictureMutation
 } from '../api/mainApi';
+import { setUser } from '../Redux/Slice/authSlice';
 
 const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
 
@@ -128,7 +129,6 @@ const Profile = ({ navigation }) => {
   const [profileImage, setProfileImage] = useState(null);
   const [profileImagePath, setProfileImagePath] = useState(''); // ✅ Store the path from API
   const [showImagePicker, setShowImagePicker] = useState(false);
-  const [initializing, setInitializing] = useState(true);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const [getCountryList] = useGetCountryListMutation();
@@ -136,9 +136,10 @@ const Profile = ({ navigation }) => {
   const [triggerGetCityList] = useLazyGetCityListQuery();
   const [updateUserProfile, { isLoading: updatingProfile }] = useUpdateUserProfileMutation();
   const [uploadProfilePicture] = useUploadProfilePictureMutation();
+const [userDataLoaded, setUserDataLoaded] = useState(false);
 
   const user = useSelector((state) => state.auth?.user);
-
+  const dispatch=useDispatch();
   const initialValues = {
     firstName: '',
     lastName: '',
@@ -168,6 +169,10 @@ const Profile = ({ navigation }) => {
       // ✅ API returns: { statusCode: 200, message: "...", data: "Upload\\ProfilePicture\\20251125052625030.jpg" }
       if (response.data) {
         setProfileImagePath(response.data); // Store the path
+         dispatch(setUser({
+          ...user,
+          profilePicture: response.data // Store the path from API response
+        }));
         Toast.show({
           type: 'success',
           text1: 'Image Uploaded',
@@ -300,7 +305,16 @@ const Profile = ({ navigation }) => {
 
       const response = await updateUserProfile(payload).unwrap();
       console.log(response, "response update profile");
-      
+    const updatedUser = {
+      ...user, 
+      fullName: `${values.firstName} ${values.lastName}`, 
+      firstName: values.firstName, // ✅ This must be set
+
+    };
+    
+    dispatch(setUser(updatedUser)); // ✅ Dispatch complete user object
+
+
       Toast.show({
         type: 'success',
         text1: 'Profile Updated',
@@ -323,34 +337,89 @@ const Profile = ({ navigation }) => {
     validateProfile,
     handleSubmit
   );
-
-  // Load user data on mount
+ // ✅ Initialize data on mount
   useEffect(() => {
-    if (user) {
-      setValues({
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
-        email: user.email || '',
-        phone: formatPhoneNumber(user.phonenumber || ''),
-        country: user.countryId ? user.countryId.toString() : '',
-        state: user.stateId ? user.stateId.toString() : '',
-        city: user.cityId ? user.cityId.toString() : '',
-      });
+    const initializeData = async () => {
+      try {
 
-      // ✅ Load existing profile picture
-      if (user.profilePicture) {
-        const fullImageUrl = user.profilePicture.startsWith('http')
-          ? user.profilePicture
-          : `${BASE_IMAGE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
-        
-        setProfileImage(fullImageUrl);
-        setProfileImagePath(user.profilePicture); // Store original path
+        setUserDataLoaded(true)
+
+        // Fetch countries first
+        const response = await getCountryList().unwrap();
+        const formattedCountries = response.data.map((country) => ({
+          label: country.name,
+          value: country.id.toString(),
+        }));
+        setItemsCountry(formattedCountries);
+
+        // Load user data if available
+        if (user) {
+          const userData = {
+            firstName: user.firstName || '',
+            lastName: user.lastName || '',
+            email: user.email || '',
+            phone: formatPhoneNumber(user.phonenumber || ''),
+            country: user.countryId ? user.countryId.toString() : '',
+            state: user.stateId ? user.stateId.toString() : '',
+            city: user.cityId ? user.cityId.toString() : '',
+          };
+
+          setValues(userData);
+
+          // Load existing profile picture
+          if (user.profilePicture) {
+            const fullImageUrl = user.profilePicture.startsWith('http')
+              ? user.profilePicture
+              : `${BASE_IMAGE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
+            
+            setProfileImage(fullImageUrl);
+            setProfileImagePath(user.profilePicture);
+          }
+
+          // Fetch states if country exists
+          if (user.countryId) {
+            const stateResponse = await triggerGetStateList(user.countryId.toString()).unwrap();
+            const formattedStates = stateResponse.data.map((state) => ({
+              label: state.name,
+              value: state.id.toString(),
+            }));
+            setItemsState(formattedStates);
+
+            // Fetch cities if state exists
+            if (user.stateId) {
+              const cityResponse = await triggerGetCityList(user.stateId.toString()).unwrap();
+              const formattedCities = cityResponse.data.map((city) => ({
+                label: city.name,
+                value: city.id.toString(),
+              }));
+              setItemsCity(formattedCities);
+            }
+          }
+
+        }
+      } catch (error) {
+        console.error('Error initializing data:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to load profile data',
+          position: 'bottom',
+        });
+      } finally {
+
+        setUserDataLoaded(false);
+
       }
-    }
-  }, [user]);
+    };
+
+    initializeData();
+  }, []);
+
+  console.log(user, "user")
 
   // Fetch countries on mount
   useEffect(() => {
+    
     const fetchCountries = async () => {
       try {
         const response = await getCountryList().unwrap();
@@ -377,6 +446,7 @@ const Profile = ({ navigation }) => {
 
   // Fetch states when country changes
   useEffect(() => {
+
      const fetchStates = async () => {
     if (!values.country) {
       setItemsState([]);
@@ -458,7 +528,7 @@ const Profile = ({ navigation }) => {
     }
   };
 
-  if (initializing) {
+  if (userDataLoaded) {
     return (
       <SafeAreaView style={styles.container}>
         <Header />
@@ -468,6 +538,7 @@ const Profile = ({ navigation }) => {
       </SafeAreaView>
     );
   }
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -515,7 +586,7 @@ const Profile = ({ navigation }) => {
                   source={
                     profileImage 
                       ? { uri: profileImage } 
-                      : { uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' }
+                      : { uri: 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png' }
                   }
                   style={styles.profileImage}
                 />

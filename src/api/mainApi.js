@@ -289,13 +289,22 @@ getUserFeedStoriesPageList: builder.mutation({
       ...response,
       list:
         response?.list?.map((story) => {
-          const path = story.storyPicture;
-          const fullPath = path?.startsWith('http')
-            ? path
-            : `${BASE_IMAGE_URL}${path?.replace(/\\/g, '/')}`;
-          return {
+          const storyPath = story.storyPicture;
+          const fullStoryPath = storyPath?.startsWith('http')
+            ? storyPath
+            : `${BASE_IMAGE_URL}${storyPath?.replace(/\\/g, '/')}`;
+         
+         const profilePicturePath=story.user?.profilePicture;
+         const fullProfilePicturePath=profilePicturePath?.startsWith('http')
+         ? profilePicturePath
+         :`${BASE_IMAGE_URL}${profilePicturePath?.replace(/\\/g, '/')}`;
+            return {
             ...story,
-            storyPicture: fullPath,
+            storyPicture: fullStoryPath,
+            user:{
+              ...story.user,
+              profilePicture:fullProfilePicturePath
+            }
           };
         }) || [],
     };

@@ -1,5 +1,5 @@
 // src/screens/HomeScreen.js
-import {React,useEffect} from 'react';
+import {React,useEffect, useState} from 'react';
 import {
   View,
   ScrollView,
@@ -20,6 +20,8 @@ import { useNavigation } from '@react-navigation/native';
 import { useGetBookPageListMutation, useGetFreshReadBookPageListMutation,useGetEventPageListMutation } from '../api/mainApi';
 import { useSelector } from 'react-redux';
 const HomeScreen = () => {
+
+  const [refreshKey,setRefreshKey]=useState(0)
 
   const navigation = useNavigation();
 
@@ -55,6 +57,13 @@ console.log("Token:", token);
     getFreshReads(payload);
     getEvents(payload);
   }, []);
+
+   useEffect(() => {
+    console.log('User data changed in HomeScreen:', {
+      firstName: user?.firstName,
+    });
+    setRefreshKey(prev => prev + 1);
+  }, [user?.firstName]);
 
   // Extracting data
   const books = bookData?.data?.list || [];
@@ -119,9 +128,10 @@ console.log("Token:", token);
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         bounces={false}
+         key={refreshKey}
       >
       <Header  />
-      <Greeting name={user?.firstName} />
+      <Greeting name={user?.firstName} key={`greeting_${user?.firstName}_${refreshKey}`} /> {/* ✅ Add key to force re-render */}
       <SearchComp />
 
      

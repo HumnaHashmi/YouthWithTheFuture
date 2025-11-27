@@ -26,8 +26,10 @@ import ImagePickerComponent from '../components/ImagePickerComponent';
 import { launchCamera, launchImageLibrary } from "react-native-image-picker";
 import { PermissionsAndroid, Platform } from 'react-native';
 import moment from 'moment';
-const CommunityStories = () => {
 
+const CommunityStories = () => {
+ const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
+  const DEFAULT_AVATAR = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png';
     const {user}=useSelector((state)=>state.auth)
     console.log(user,"user????????/")
     const [addPost , setAddPost]=useState(false)
@@ -47,7 +49,28 @@ const CommunityStories = () => {
     const [triggerDeleteStory] = useLazyDeleteStoryQuery();
     const [likedStories, setLikedStories] = useState({});
     const [selectedImage, setSelectedImage] = useState(null); 
+  const [refreshKey, setRefreshKey] = useState(0); // ✅ Add refresh key
+    
+      useEffect(() => {
+    console.log('User data changed in CommunityStories:', {
+      profilePicture: user?.profilePicture,
+      fullName: user?.fullName
+    });
+    setRefreshKey(prev => prev + 1);
+  }, [user?.profilePicture, user?.fullName]);
 
+      
+  const getProfileImageUrl = (profilePicture) => {
+    if (!profilePicture) {
+      return DEFAULT_AVATAR;
+    }
+    
+    if (profilePicture.startsWith('http')) {
+      return profilePicture;
+    }
+    
+    return `${BASE_IMAGE_URL}${profilePicture.replace(/\\/g, '/')}`;
+  };
 const fetchStories = async () => {
   setLoading(true)
   try {
@@ -277,7 +300,7 @@ console.log(res,'delete story response>>>>>>>>>>.');
     return (
     <View style={styles.postCard}>
       <View style={styles.postHeader}>
-        <Image source={{ uri: story?.user.profilePicture  }} style={styles.avatar} />
+        <Image source={{ uri: story?.user.profilePicture ? story?.user.profilePicture : "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"  }} style={styles.avatar} />
         <View style={styles.userInfo}>
           <Text style={styles.userName}>{story.user?.firstName} {story.user.lastName}</Text>
           <Text style={styles.postTime}>{postTime || 'unknown time'}</Text>
@@ -362,10 +385,12 @@ if (loading) {
      <View style={styles.addPostSection}>
   <View style={styles.row}>
     <Image
-      source={ {uri:user.profilePicture}}
+      source={{ uri: getProfileImageUrl(user?.profilePicture) }} // ✅ Use helper function
       style={styles.userAvatar}
+      key={`${getProfileImageUrl(user?.profilePicture)}_${refreshKey}`} // ✅ Force re-render
     />
-    
+
+
 {!addPost ? (
       <TouchableOpacity
       style={styles.inputContainer}
