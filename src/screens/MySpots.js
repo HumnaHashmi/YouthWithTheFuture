@@ -111,8 +111,7 @@ const getEventTypeLabel = (typeId) => {
       case 1: return 'Conference';
       case 2: return 'Event';
       case 3: return 'Workshop';
-      case 4: return 'Webinar';
-      default: return 'Event';
+      default: return '';
     }
   };
 

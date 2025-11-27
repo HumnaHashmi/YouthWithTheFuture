@@ -11,20 +11,24 @@ import moment from 'moment';
 import { useAddUserEventReservationMutation } from '../api/mainApi';
 import { useSelector } from 'react-redux';
 import RNCalendarEvents from 'react-native-calendar-events';
-
+import { useDispatch } from 'react-redux';
+import { reserveEvent } from '../Redux/Slice/eventSlice';
 const EventDetails = ({ route }) => {
   const [modalVisible, setModalVisible] = useState(false);
 const { item } = route.params;
-
-console.log(item?.alreadyReserved,"alreadyReserved")
+const dispatch =useDispatch();
 const navigation = useNavigation();
   const [addUserEventReservation] = useAddUserEventReservationMutation();
+
+
+const reservedEventIds = useSelector(state => state.events.reservedEventIds);
+  const isReservedInRedux = reservedEventIds.includes(item.id);
+  const isReserved = item?.alreadyReserved || isReservedInRedux;
 
   const formattedDate = moment(item?.date).format('MMMM DD, YYYY');
   const formattedTime = moment(item.time, 'HH:mm:ss').format('hh:mm A');
   const registerationDeadline = moment(item?.date).format('MMMM DD, YYYY');
-const [isReserved, setIsReserved] = useState(item?.alreadyReserved || false);
-const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
 
   const handleReserved = async () => {
@@ -43,8 +47,9 @@ const [isLoading, setIsLoading] = useState(false);
 
     if (response?.statusCode === 200) {
   console.log("✅ Reservation successful");
-  setModalVisible(true);
-  setIsReserved(true);
+        dispatch(reserveEvent(item.id));
+
+    setModalVisible(true);
 
   await addToDeviceCalendar();
 } else {

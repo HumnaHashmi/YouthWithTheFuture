@@ -151,7 +151,7 @@ const handlePost = async () => {
 
     await addStory(payload).unwrap();
 
-    Toast.show({ type: "success", text1: "Story posted!" });
+    Toast.show({ type: "success", text1: "Story posted!" , position:'bottom'});
 
     setPostText("");
     setSelectedImage(null);
@@ -161,7 +161,7 @@ const handlePost = async () => {
 
   } catch (e) {
     console.log("❌ Error:", e);
-    Toast.show({ type: "error", text1: "Failed to post" });
+    Toast.show({ type: "error", text1: "Failed to post", position:'bottom' });
   }
 };
 
@@ -284,8 +284,10 @@ const handleDeleteStory = (storyId) => async () => {
 console.log("Payload for deletion:", payload);
 const res=await triggerDeleteStory(storyId).unwrap();
     setDeleteStory(prev => ({ ...prev, [storyId]: true }));
-console.log(res,'delete story response>>>>>>>>>>.');
+        Toast.show({ type: "success", text1: "Story Deleted!" , position:'bottom'});
 
+console.log(res,'delete story response>>>>>>>>>>.');
+  
 }catch(error){
   console.error("❌ Error deleting story:", error);
 }

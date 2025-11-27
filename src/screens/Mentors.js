@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, SafeAreaView, Image, TouchableOpacity, ScrollView } from 'react-native'
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import { FONTS, COLORS, Metrix } from '../constants';
 import GoBack from '../components/ui/GoBack';
 import Button from '../components/ui/Button';
@@ -7,27 +7,35 @@ import RequestModal from '../components/ui/RequestModal';
 import Ionicons  from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useAddUserMentorRequestMutation } from '../api/mainApi';
+import { requestMentor } from '../Redux/Slice/mentorSlice';
+import { useDispatch,useSelector } from 'react-redux';
 import moment from 'moment';
+
 const Mentors = ({ route }) => {
   const { mentor } = route.params;
-  console.log(mentor,'mentordetails>>>>>>.');
-const [mentorhipStatus, setMentorshipStatus] = useState(
-  mentor?.alreadyRequested ? 'requested' : 'initial'
-);
+    console.log(mentor,'mentordetails>>>>>>.');
+
+  const dispatch=useDispatch();
+  const requestedMentorIds = useSelector(state => state.mentors.requestMentorIds);
+
+  const isAlreadyRequested = mentor?.alreadyRequested || requestedMentorIds.includes(mentor.id);
+  const [mentorhipStatus, setMentorshipStatus] = useState(isAlreadyRequested ? 'requested' : 'initial');
+
   const [showRequestModal, setShowRequestModal] = useState(false);
   const navigation=useNavigation()
+ 
   const [addUserMentorRequest] = useAddUserMentorRequestMutation();
   
-  React.useEffect(() => {
-  if (mentor?.alreadyRequested) {
-    setMentorshipStatus('requested');
-  } else {
-    setMentorshipStatus('initial');
-  }
-}, [mentor]);
+    const [isLoading, setIsLoading] = useState(false);
+  
+  useEffect(() => {
+    setMentorshipStatus(isAlreadyRequested ? 'requested' : 'initial');
+  }, [isAlreadyRequested]);
+
 
   const handleRequestMentorship = async () => {
     console.log('Requesting mentorship for mentor:', mentor);
+    setIsLoading(true)
     try{
       const payload = {
         userId: 0,
@@ -36,12 +44,17 @@ const [mentorhipStatus, setMentorshipStatus] = useState(
       };
       console.log('Mentorship request payload:', payload);
       const response = await addUserMentorRequest(payload).unwrap();
+      // Add mentor ID to Redux
+      dispatch(requestMentor(mentor.id));
+
       console.log('Mentorship request response:', response);
       // setMentorshipStatus('success');
     } catch (error) {
       console.error('Error requesting mentorship:', error);
-    }
+    }finally{
     setShowRequestModal(true);
+  setIsLoading(false)  
+  }
   };
 
   const handleModalBackToHome = () => {
@@ -108,8 +121,9 @@ style={styles.profileImage} />
 
         {mentorhipStatus === 'initial' && (
     <Button
-        text={showRequestModal ? "Connect & Learn" : "Request Mentorship"}
+        text={isLoading ? "Connect & Learn" : "Request Mentorship"}
         onPress={handleRequestMentorship}
+        disable={isLoading  || isAlreadyRequested}
     />
 )}
 
