@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
 import { COLORS, Metrix, FONTS } from '../../constants';
 import Toast from 'react-native-toast-message';
+import Button from './Button';
 const ConfirmationModal = ({
   visible,
   onClose,
@@ -11,6 +12,8 @@ const ConfirmationModal = ({
   confirmText = "Yes",
   showCloseButton = true,
   confirmButtonColor = COLORS.accent,
+  loading,
+  disabled
 }) => {
   return (
     <Modal
@@ -37,16 +40,12 @@ const ConfirmationModal = ({
             <Text style={styles.modalMessage}>{message}</Text>
           )}
 
-          <TouchableOpacity 
-            style={[styles.confirmButton, { backgroundColor: confirmButtonColor }]}
-            onPress={onConfirm}
-          >
-            <Text style={styles.confirmButtonText}>
-              
-              {confirmText}
-             
-              </Text>
-          </TouchableOpacity>
+              <Button text="Yes"
+                style={styles.onConfirm}
+              loading={loading}  disabled={loading}
+            
+              onPress={onConfirm} />
+         
         </View>
       </View>
     </Modal>
@@ -120,6 +119,16 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.lineColor,
     paddingHorizontal:"57%"
     // marginVertical: Metrix.VerticalSize(15),
+  },
+   onConfirm: {
+    // backgroundColor: COLORS.white,
+    // borderRadius: 25,
+    // alignSelf: 'flex-start',
+    paddingHorizontal: Metrix.HorizontalSize(105),
+    paddingVertical: Metrix.VerticalSize(10),
+    marginBottom: 0,
+        // backgroundColor: COLORS.accent,
+
   },
 });
 

@@ -124,6 +124,7 @@ style={styles.profileImage} />
         text={isLoading ? "Connect & Learn" : "Request Mentorship"}
         onPress={handleRequestMentorship}
         disable={isLoading  || isAlreadyRequested}
+        loading={isLoading}
     />
 )}
 

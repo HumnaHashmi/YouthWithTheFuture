@@ -157,15 +157,13 @@ function validateContactUs(values) {
 
 // src/utils/validators.js
 
-export function validateCurrentPassword(values, checkpassword) {
+export function validateCurrentPassword(values) {
   const errors = {};
 
   if (!values.password?.trim()) {
     errors.password = 'Password is required';
   } else if (values.password.length < 6) {
     errors.password = 'Password must be at least 6 characters';
-  } else if (values.password !== checkpassword) {
-    errors.password = 'Password does not match';
   }
 
   return errors;

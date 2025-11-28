@@ -19,7 +19,9 @@ const FeedbackModal = ({
   onSubmit,
   book,
   isReadOnly = false, 
-  existingFeedback = null  
+  existingFeedback = null,
+  loading,
+  disabled
 }) => {
   const [feedback, setFeedback] = useState('');
   const [shareAsPublic, setShareAsPublic] = useState(false);
@@ -116,7 +118,8 @@ const FeedbackModal = ({
   <Button 
     text="Submit"
     onPress={handleSubmit}
-    disabled={!feedback.trim()}
+    loading={loading}
+    disabled={!feedback.trim() || disabled}
   />
 ) : (
   <Button 

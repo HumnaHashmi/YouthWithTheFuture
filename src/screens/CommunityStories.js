@@ -42,7 +42,7 @@ const CommunityStories = () => {
   const [loading, setLoading] = useState(false);
 
     const [getStories, { data: storiesData, isLoading, error }] = useGetUserFeedStoriesPageListMutation();
-    const [addStory]=useAddStoryMutation();
+    const [addStory,{isLoading:isStoryLoading}]=useAddStoryMutation();
     const [uploadStoryPicture] = useUploadStoryPictureMutation();
 
     const [addStoryLike] = useAddStoryLikeMutation();
@@ -286,10 +286,10 @@ const res=await triggerDeleteStory(storyId).unwrap();
     setDeleteStory(prev => ({ ...prev, [storyId]: true }));
         Toast.show({ type: "success", text1: "Story Deleted!" , position:'bottom'});
 
-console.log(res,'delete story response>>>>>>>>>>.');
-  
-}catch(error){
-  console.error("❌ Error deleting story:", error);
+console.log(res,'delete story response>>>>>>>>>>.'); 
+   
+}catch(error){    
+  console.error("❌ Error deleting story:", error); 
 }
 };
   const StoryCard = ({ story }) => {
@@ -421,7 +421,9 @@ if (loading) {
   multiline
 />
 
-<ImagePickerComponent showImage={showImage}
+<ImagePickerComponent
+ showImage={showImage}
+ loading={isStoryLoading}
  handleGalleryPress={handleGalleryPress}
   handleCameraPress={handleCameraPress}
  handlePost={handlePost}

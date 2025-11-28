@@ -71,7 +71,7 @@ const [changePassword, { isLoading }] = useChangePasswordMutation();
         <View style={styles.header}>
           <Text style={styles.title}>Change Password</Text>
           <Text style={styles.description}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          Create a new password for your account. Make sure it is strong and easy for you to remember.
           </Text>
         </View>
 
@@ -137,6 +137,8 @@ const [changePassword, { isLoading }] = useChangePasswordMutation();
           <View style={styles.buttonContainer}>
             <Button 
               text="Update Password"
+              loading={isLoading}
+              disabled={isLoading}
               onPress={handleSubmit}
             />
           </View>

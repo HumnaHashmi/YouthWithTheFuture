@@ -4,7 +4,7 @@ import Button from '../components/ui/Button';
 import Gallery from 'react-native-vector-icons/FontAwesome';
 import Camera from 'react-native-vector-icons/Octicons'
 import { Metrix,FONTS,COLORS } from "../constants";
-const ImagePickerComponent = ({handleGalleryPress,handlePost,removeImage,showImage,handleCameraPress,selectedImage}) => {
+const ImagePickerComponent = ({handleGalleryPress,handlePost,removeImage,showImage,handleCameraPress,selectedImage,loading}) => {
   return (
    <>
     <View style={styles.actionRow}>
@@ -21,10 +21,15 @@ const ImagePickerComponent = ({handleGalleryPress,handlePost,removeImage,showIma
                                     <Camera name="device-camera" size={18} color={COLORS.primary} />
                                 </TouchableOpacity>
                                 
-                                <View style={styles.postButton}>
-                                    <Button text="Post" style={styles.postButtonText}
+                                <View style={loading ?styles.postLoadingButton : styles.postButton}>
+                                    
+                                    <Button text="Post" 
+                                        style={styles.postButtonText}
+                                        loading={loading}
+                                        disabled={loading}
                                         onPress={handlePost}
                                     />
+
                                 </View>
                             </View>
                             {showImage && selectedImage && (
@@ -74,7 +79,10 @@ const styles=StyleSheet.create({
         marginLeft:Metrix.HorizontalSize(120),
         marginTop:Metrix.VerticalSize(20)
     },
-    
+    postLoadingButton:{
+         marginLeft:Metrix.HorizontalSize(100),
+        marginTop:Metrix.VerticalSize(20)
+    },
     postButtonText: {
       color: COLORS.white,
       fontFamily: FONTS.GilroyBold,

@@ -30,7 +30,7 @@ const OtpScreen = ({ navigation, setIsAuthenticated }) => {
    }
  }, [timer]);
 
-  const [verifyAuthCode] = useVerifyAuthCodeMutation();
+  const [verifyAuthCode,{isLoading}] = useVerifyAuthCodeMutation();
   const [resendAuthCode, { isLoading: resendLoading }] = useResendAuthCodeMutation();
 
   const handleVerify = async () => {
@@ -179,7 +179,10 @@ const handleResend = async () => {
 
         {/* Verify Button */}
         <View style={styles.buttonContainer}>
-          <Button text="Verify" onPress={handleVerify} />
+          <Button text="Verify"
+          loading={isLoading}
+          disabled={isLoadingß}
+          onPress={handleVerify} />
         </View>
       </View>
     </SafeAreaView>

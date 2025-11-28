@@ -86,12 +86,18 @@ export const authApi = createApi({
     }),
 changePassword:builder.mutation({
   query:(body)=>({
-    url:'/Auth/ChangePassword',
+    url:'Auth/ChangePassword',
     method:'POST',
     body,
   })
+}),
+checkCurrentPassword:builder.mutation({
+  query:(body)=>({
+    url:'Auth/CheckCurrentPassword',
+    method:'POST',
+    body
+  })
 })
-
   }),
 
 });
@@ -104,5 +110,6 @@ export const {
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useLogoutUserMutation,
-  useChangePasswordMutation
+  useChangePasswordMutation,
+  useCheckCurrentPasswordMutation
 } = authApi;

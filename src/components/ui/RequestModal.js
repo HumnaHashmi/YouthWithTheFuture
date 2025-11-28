@@ -41,7 +41,7 @@ const RequestModal = ({ visible, onClose, onBackToHome }) => {
               Our team is reviewing your {'\n'} request and will notify you {'\n'} once it is approved.
             </Text>
             <Text style={styles.description}>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna.
+            Please sit tight while we look over your request. We aim to respond as quickly as possible and appreciate your patience.
             </Text>
           </View>
 

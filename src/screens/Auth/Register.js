@@ -66,16 +66,16 @@ const Register = ({ navigation }) => {
 const handleRegister=async()=>{
     console.log("check")
     if (!values.email || !values.password || !values.firstName || !values.lastName || !values.phone) {
-      Toast.show({ type: 'error', text1: 'All fields are required' });
+      Toast.show({ type: 'error', text1: 'All fields are required', position:'bottom' });
       return;
     }
 if (values.password !== values.confirmPassword){
-      Toast.show({ type: 'error', text1: 'Passwords do not match' });
+      Toast.show({ type: 'error', text1: 'Passwords do not match', position:'bottom' });
       console.log("Passwords do not match");
       return;
     }
     if(!agreedToTerms){
-      Toast.show({ type: 'error', text1: 'You must agree to the terms and conditions' });
+      Toast.show({ type: 'error', text1: 'You must agree to the terms and conditions', position:'bottom' });
       return;
     }
     try{
@@ -141,7 +141,7 @@ const [showPassword, setShowPassword] = useState(false);
 const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 const [agreedToTerms, setAgreedToTerms] = useState(false);
 
-  const [registerUser] = useRegisterUserMutation();
+  const [registerUser,{isLoading}] = useRegisterUserMutation();
 
   const formatPhoneNumber = (value) => {
     if (!value) return value;
@@ -265,6 +265,8 @@ const [agreedToTerms, setAgreedToTerms] = useState(false);
 
         <Button 
   text="Register" 
+  loading={isLoading}
+  disabled={isLoading}
   onPress={handleSubmit} 
 />
 

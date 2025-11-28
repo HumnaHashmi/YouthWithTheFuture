@@ -26,7 +26,7 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [resetPassword] = useResetPasswordMutation();
+  const [resetPassword,{isLoading}] = useResetPasswordMutation();
   const route = useRoute();
   const { email } = route.params || {};
 
@@ -149,6 +149,8 @@ const ResetPassword = () => {
           <View style={styles.buttonContainer}>
             <Button
               text="Update Password"
+              loading={isLoading}
+              disabled={isLoading}
               onPress={handleSubmit}
             />
           </View>

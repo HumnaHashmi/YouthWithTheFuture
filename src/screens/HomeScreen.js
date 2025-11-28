@@ -120,7 +120,7 @@ console.log("Token:", token);
   );
 
   const renderFreshReadItem = ({ item,index }) => (
-    <FreshReadCard item={item} index={index} onPress={() => handleReadNowPress(item)} />
+    <FreshReadCard item={item} index={index} loading={loadingBooks} onPress={() => handleReadNowPress(item)} />
   );
 
   return (

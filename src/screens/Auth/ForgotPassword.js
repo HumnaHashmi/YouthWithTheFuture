@@ -17,7 +17,7 @@ const ForgotPassword = ({ navigation }) => {
   const [email, setEmail] = useState('');
     
 
-  const [forgotPassword] = useForgotPasswordMutation();
+  const [forgotPassword,{isLoading}] = useForgotPasswordMutation();
 
 const { values, handleChange, handleSubmit, errors } = useForm(
     { email: '' },
@@ -91,6 +91,8 @@ const { values, handleChange, handleSubmit, errors } = useForm(
           <View style={styles.buttonContainer}>
             <Button 
               text="Next"
+              loading={isLoading}
+              disabled={isLoading}
               onPress={handleSubmit}
             />
           </View>

@@ -79,7 +79,7 @@ const addCalendar = () => {
 
           {/* Description Text */}
           <Text style={styles.descriptionText}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna.
+          Your reservation is confirmed. Please remember to add the event to your calendar so you don’t miss it.
           </Text>
 
           {/* Add to Calendar Button */}

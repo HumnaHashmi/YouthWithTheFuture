@@ -64,7 +64,8 @@ if (loadingEvents || !isReady) {
  
 const calculateTimeLeft = (date, time) => {
     if (!date) return { days: 0, hours: 0, minutes: 0 };
-    const eventDateTime = moment(`${date} ${time}`, 'YYYY-MM-DD HH:mm:ss');
+    const dateTimeString = time ? `${date} ${time}` : `${date} 09:00`;
+    const eventDateTime = moment(dateTimeString, ['YYYY-MM-DD HH:mm', 'MMMM D, YYYY hh:mm A']);
     const now = moment();
     const diff = moment.duration(eventDateTime.diff(now));
 
@@ -114,6 +115,15 @@ const getEventTypeLabel = (typeId) => {
       default: return '';
     }
   };
+
+
+useEffect(() => {
+  const timer = setInterval(() => {
+    setTimeLeft(calculateTimeLeft(event.date, event.time));
+  }, 1000);
+
+  return () => clearInterval(timer);
+}, [event.date, event.time]);
 
 return (
       <TouchableOpacity style={styles.eventCard} onPress={() => navigation.navigate('EventDetails', { item: {...event, alreadyReserved: true} })}>

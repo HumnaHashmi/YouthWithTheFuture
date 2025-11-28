@@ -14,19 +14,42 @@ import Octicons from 'react-native-vector-icons/Octicons';
 import useForm from '../hooks/useForm';
 import { useSelector } from 'react-redux';
 import { validateCurrentPassword } from '../utils/validators';
+import { useCheckCurrentPasswordMutation } from '../api/authApi';
+
 const ChangePassword = ({ navigation }) => {
-  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-const { user } = useSelector((state) => state.auth);
-  const checkpassword=user.password
-  console.log(checkpassword)
+  const [checkpassword,{isLoading}]=useCheckCurrentPasswordMutation();
 
-  const { values, handleChange, handleSubmit, errors } = useForm(
-    { password: '' },
-  (values) => validateCurrentPassword(values, checkpassword),
-    () => navigation.navigate('UpdatePassword')
-  );
+const { user } = useSelector((state) => state.auth);
+
+ 
+const { values, handleChange, handleSubmit, errors, setErrors } = useForm(
+  { password: '' },
+  validateCurrentPassword, // only client-side validation
+  async () => {
+    try {
+    console.log('Calling API with:', {
+  email: user.email,
+  currentPassword: values.password,
+});
+const result = checkpassword({ email: user.email, currentPassword: values.password });
+console.log('Mutation object:', result);
+const response = await result.unwrap();
+console.log('API response:', response);
+
+      if (response.statusCode === 200) {
+        navigation.navigate('UpdatePassword');
+      } else {
+        // API returned wrong password
+        setErrors({ password: 'Current password is incorrect' });
+      }
+    } catch (error) {
+      setErrors({ password: 'Failed to verify password' });
+    }
+  }
+);
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -37,7 +60,7 @@ const { user } = useSelector((state) => state.auth);
         <View style={styles.header}>
           <Text style={styles.title}>Change Password</Text>
           <Text style={styles.description}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          To keep your account safe, please verify your current password before setting a new one.
           </Text>
         </View>
 
@@ -74,7 +97,10 @@ const { user } = useSelector((state) => state.auth);
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
-            <Button text="Next" onPress={handleSubmit} />
+            <Button text="Next" 
+            loading={isLoading}
+            disabled={isLoading}
+            onPress={handleSubmit} />
           </View>
         </View>
       </View>

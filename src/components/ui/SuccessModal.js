@@ -44,8 +44,7 @@ const SuccessModal = ({ visible, onClose, onContinue, opportunity }) => {
           
           {/* Description */}
           <Text style={styles.successDescription}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna.
-          </Text>
+You’re all set! We’ve received your request and will notify you once everything is confirmed.          </Text>
 
           
 

@@ -10,7 +10,7 @@ import {
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from './Button';
 import { useNavigation } from '@react-navigation/native';
-const ConfirmSignUpModal = ({ visible, onClose, onConfirm, opportunity }) => {
+const ConfirmSignUpModal = ({ visible, onClose, onConfirm, opportunity, signupLoading }) => {
   console.log('ConfirmSignUpModal rendered, visible:', visible); // Debug log
 const navigation=useNavigation()
 
@@ -67,7 +67,9 @@ const navigation=useNavigation()
 
           <Button 
         text="Yes, I'm In!"
-        onPress={onConfirm}          
+        onPress={onConfirm}    
+        loading={signupLoading}
+        disabled={signupLoading}      
           />
         </View>
       </View>

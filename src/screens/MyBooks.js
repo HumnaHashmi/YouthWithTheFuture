@@ -372,6 +372,8 @@ const handleRemove = async (item) => {
             ) : ""
         }
         confirmText="Yes"
+        loading={updatingStatus}
+        disabled={updatingStatus}
       />
       
 <FeedbackModal
@@ -379,6 +381,8 @@ const handleRemove = async (item) => {
   onClose={closeFeedbackModal}
   onSubmit={handleFeedbackSubmit}
   book={selectedBook}
+  loading={loadingReviewBook}
+  disabled={loadingReviewBook}
   isReadOnly={!!reviewData?.data} // ✅ readonly if server review exists
   existingFeedback={
     reviewData?.data

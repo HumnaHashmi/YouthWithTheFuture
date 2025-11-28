@@ -268,9 +268,10 @@ const handleLogout = async () => {
         {/* Logout Button */}
       {/* Logout Button */}
         <Button
-          text={logoutLoading ? "Logging out..." : "Log Out!"}
+          text={"Log Out!"}
           onPress={handleLogout}
           style={styles.logoutButton}
+          loading={logoutLoading}
           disabled={logoutLoading}
         />
 

@@ -18,7 +18,7 @@ const EventDetails = ({ route }) => {
 const { item } = route.params;
 const dispatch =useDispatch();
 const navigation = useNavigation();
-  const [addUserEventReservation] = useAddUserEventReservationMutation();
+  const [addUserEventReservation,] = useAddUserEventReservationMutation();
 
 
 const reservedEventIds = useSelector(state => state.events.reservedEventIds);
@@ -216,9 +216,10 @@ const addToDeviceCalendar = async () => {
   />
 ) : (
   <Button
-    text={isLoading ? "Reserving..." : "Reserve Your Spot Now!"}
+    text={"Reserve Your Spot Now!"}
     onPress={handleReserved}
     disabled={isLoading || isReserved}
+    loading={isLoading}
     style={{ marginTop: Metrix.VerticalSize(20) }}
   />
 )}

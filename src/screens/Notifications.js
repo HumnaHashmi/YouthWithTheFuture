@@ -12,27 +12,33 @@ import GoBack from '../components/ui/GoBack';
 
 const Notifications = ({ navigation }) => {
   // Sample notification data
-  const notifications = [
-    {
-      id: 1,
-      message: "Lorem ipsum dolor sit amet consectetur adi.",
-      time: "2 Hours Ago",
-      isUnread: true,
-    },
-    {
-      id: 2,
-      message: "Lorem ipsum dolor sit amet consectetur adi.",
-      time: "2 Hours Ago",
-      isUnread: true,
-    },
-    {
-      id: 3,
-      message:
-        "Lorem ipsum dolor sit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-      time: "4 Days Ago",
-      isUnread: false,
-    },
-  ];
+const notifications = [
+  {
+    id: 1,
+    message: "Your seat for 'Youth Workshop' has been successfully reserved.",
+    time: "2 Hours Ago",
+    isUnread: true,
+  },
+  {
+    id: 2,
+    message: "New opportunity available: 'Community Volunteering'. Check it out now!",
+    time: "1 Day Ago",
+    isUnread: true,
+  },
+  {
+    id: 3,
+    message: "Your request to join 'Summer Leadership Program' has been approved.",
+    time: "4 Days Ago",
+    isUnread: false,
+  },
+  {
+    id: 4,
+    message: "Reminder: 'Tech Skills Webinar' starts tomorrow at 10:00 AM.",
+    time: "1 Week Ago",
+    isUnread: false,
+  },
+];
+
 
   const NotificationItem = ({ notification }) => (
 <>

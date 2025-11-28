@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from './Button';
 import { useNavigation } from '@react-navigation/native';
-const FreshReadCard = ({ item, onPress,index }) => {
+const FreshReadCard = ({ item, onPress,index,loadingBooks }) => {
   const navigation = useNavigation();
   const handleBookPress=(book)=>{
   navigation.navigate('BookDetailsScreen',{book})
@@ -29,6 +29,8 @@ console.log(item.freshReadContent, "fresh read content")
             text="Read Now"
             onPress={() => handleBookPress(item)}
             style={styles.readButton}
+            loading={loadingBooks}
+            disabled={loadingBooks}
             // textStyle={styles.readButtonText}
           />
         </View>

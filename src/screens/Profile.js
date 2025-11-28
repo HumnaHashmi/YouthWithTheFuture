@@ -702,9 +702,10 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
 
           <View style={styles.buttonContainer}>
             <Button
-              text={updatingProfile ? "Saving..." : "Save Changes"}
+              text={"Save Changes"}
               onPress={submitForm}
               disabled={updatingProfile || uploadingImage}
+              loading={updatingProfile}
             />
             
             <TouchableOpacity style={styles.changePasswordButton}>

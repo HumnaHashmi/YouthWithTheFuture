@@ -188,6 +188,8 @@ useEffect(() => {
           <View style={styles.buttonContainer}>
             <Button
               text="Next"
+              loading={resendLoading}
+              disabled={resendLoading}
               onPress={handleSubmit}
             />
           </View>

@@ -28,7 +28,7 @@ const Opportunities = () => {
   const [loading,setLoading]=useState(false)
   const [getOpportunity, { data: opportunityData, isLoading: loadingOpportunity, error: opportunityError }] =useGetOpportunityPageListMutation();
   const [getUserOpportunity, {data:getUserOpportunityData}]=useGetOpportunityUserPageListMutation();
-  const [AddOpportunitySignUp,{data:signUpResponse,Loading:signupLoading}]=useAddOpportunityUserSignUpMutation();
+  const [AddOpportunitySignUp,{data:signUpResponse,isLoading:signupLoading}]=useAddOpportunityUserSignUpMutation();
 
 useEffect(() => {
   const fetchOpportunities = async () => {
@@ -215,6 +215,7 @@ const renderOpportunity = (item) => {
       visible={showConfirmModal}
       onClose={handleCloseModals}
       onConfirm={handleConfirmSignUp}
+      signupLoading={signupLoading}
       opportunity={selectedOpportunity}
     />
 

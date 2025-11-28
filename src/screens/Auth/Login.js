@@ -26,14 +26,14 @@ const Login = ({setIsAuthenticated}) => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');                                                               
-  const [loginUser] = useLoginUserMutation();
+  const [loginUser,{isLoading:loginLoading}] = useLoginUserMutation();
 
     const dispatch = useDispatch();
 
 const { values, handleChange, handleSubmit, errors } = useForm(
   {
-    email: 'b@yopmail.com',
-    password: 'Abcd@1234',
+    email: '',
+    password: '',
   },
   validateLogin,
   async () => {
@@ -152,7 +152,8 @@ const { values, handleChange, handleSubmit, errors } = useForm(
             {/* Button */}
             <View style={{ marginBottom: Metrix.VerticalSize(30), marginTop: Metrix.VerticalSize(10) }}>
               <Button text="Log In"
-              
+              loading={loginLoading}
+              disabled={loginLoading}
               onPress={handleSubmit} />
             </View>
           </View>
