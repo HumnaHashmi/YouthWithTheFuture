@@ -181,7 +181,7 @@ const handleResend = async () => {
         <View style={styles.buttonContainer}>
           <Button text="Verify"
           loading={isLoading}
-          disabled={isLoadingß}
+          disabled={isLoading}
           onPress={handleVerify} />
         </View>
       </View>
