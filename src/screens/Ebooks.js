@@ -163,7 +163,7 @@ if(loadingBooks || loadingFreshReads){
                         <View
                           style={[
                             styles.noDataContainer,
-                            { marginLeft: Metrix.HorizontalSize(120) },
+                            { marginLeft: Metrix.HorizontalSize(130) },
                           ]}
                         >
                           <Text style={styles.noDataText}>No Data found</Text>

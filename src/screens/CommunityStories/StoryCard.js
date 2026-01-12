@@ -115,6 +115,7 @@ const StoryCard = ({ story, stories, setStories }) => {
           <TouchableOpacity
             style={styles.moreButton}
             onPress={() => toggleMenu(story.id)}
+            activeOpacity={0.6}
           >
             <Dots
               name="dots-three-vertical"
@@ -130,6 +131,7 @@ const StoryCard = ({ story, stories, setStories }) => {
           <TouchableOpacity
             style={styles.removeRow}
             onPress={handleDeleteStory(story.id)}
+            activeOpacity={0.6}
           >
             <Trash
               name="trash"
@@ -152,7 +154,12 @@ const StoryCard = ({ story, stories, setStories }) => {
       ) : null}
 
       {story.storyPicture ? (
-        <Image source={{ uri: story.storyPicture }} style={styles.postImage} />
+        <View style={styles.imageContainer} pointerEvents="none">
+          <Image
+            source={{ uri: story.storyPicture }}
+            style={styles.postImage}
+          />
+        </View>
       ) : null}
 
       <StoryLike
@@ -279,5 +286,9 @@ const styles = StyleSheet.create({
     width: '100%',
     height: Metrix.VerticalSize(200),
     resizeMode: 'cover',
+  },
+  imageContainer: {
+    width: '100%',
+    overflow: 'hidden',
   },
 });

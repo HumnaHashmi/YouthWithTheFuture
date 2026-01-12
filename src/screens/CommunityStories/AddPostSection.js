@@ -187,7 +187,7 @@ const AddPostSection = ({
         <Image
           source={
             user?.profilePicture
-              ? { uri: user?.profilePicture }
+              ? { uri: `${BASE_URL}${user.profilePicture}` }
               : require('../../Assets/images/dummy.png')
           }
           style={styles.userAvatar}

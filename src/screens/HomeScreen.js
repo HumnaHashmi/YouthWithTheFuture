@@ -222,7 +222,7 @@ const HomeScreen = () => {
             <View
               style={[
                 styles.noDataContainer,
-                { marginLeft: Metrix.HorizontalSize(17) },
+                { marginLeft: Metrix.HorizontalSize(18) },
               ]}
             >
               <Text style={styles.noDataText}>No Data found</Text>

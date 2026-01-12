@@ -33,6 +33,7 @@ import {
 import { setUser } from '../Redux/Slice/authSlice';
 import { BASE_URL } from '../components/config/env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AddImageModal from '../components/addImageModal';
 const InputField = ({
   label,
   placeholder,
@@ -123,7 +124,7 @@ const Profile = ({ navigation }) => {
   const [openState, setOpenState] = useState(false);
   const [openCity, setOpenCity] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
-  const [profileImagePath, setProfileImagePath] = useState(''); // ✅ Store the path from API
+  const [profileImagePath, setProfileImagePath] = useState(''); 
   const [showImagePicker, setShowImagePicker] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
@@ -556,43 +557,6 @@ const Profile = ({ navigation }) => {
       >
         <Header />
 
-        {showImagePicker && (
-          <View style={styles.imagePickerModal}>
-            <View style={styles.imagePickerContainer}>
-              <Text style={styles.imagePickerTitle}>Select Image</Text>
-
-              <TouchableOpacity
-                style={[styles.imagePickerButton, { borderTopWidth: 0 }]}
-                onPress={() => {
-                  openCamera();
-                  setShowImagePicker(false);
-                }}
-              >
-                <Text style={styles.imagePickerText}>Camera</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.imagePickerButton}
-                onPress={() => {
-                  openGallery();
-                  setShowImagePicker(false);
-                }}
-              >
-                <Text style={styles.imagePickerText}>Gallery</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.imagePickerButton}
-                onPress={() => setShowImagePicker(false)}
-              >
-                <Text style={[styles.imagePickerText, { color: COLORS.error }]}>
-                  Cancel
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
         {/* Profile Header */}
         <View style={{ marginTop: -Metrix.VerticalSize(15) }}>
           <View style={styles.profileHeader}>
@@ -752,6 +716,15 @@ const Profile = ({ navigation }) => {
             </TouchableOpacity>
           </View>
         </View>
+
+        {showImagePicker && (
+          <AddImageModal
+            visible={showImagePicker}
+            openCamera={openCamera}
+            setShowImagePicker={setShowImagePicker}
+            openGallery={openGallery}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -904,52 +877,6 @@ const styles = StyleSheet.create({
   dropdownWrapper: {
     zIndex: 3000,
     elevation: 3000,
-  },
-  imagePickerModal: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    zIndex: 99999,
-    elevation: 99999,
-  },
-  imagePickerContainer: {
-    width: '100%',
-    backgroundColor: COLORS.white,
-    borderTopLeftRadius: Metrix.Radius * 2,
-    borderTopRightRadius: Metrix.Radius * 2,
-    paddingVertical: Metrix.VerticalSize(20),
-    paddingHorizontal: Metrix.HorizontalSize(20),
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: -2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  imagePickerTitle: {
-    fontSize: Metrix.FontMedium,
-    fontFamily: FONTS.GilroySemiBold,
-    color: COLORS.primaryText,
-    marginBottom: Metrix.VerticalSize(15),
-    textAlign: 'center',
-  },
-  imagePickerButton: {
-    width: '100%',
-    paddingVertical: Metrix.VerticalSize(14),
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#E8E8E8',
-  },
-  imagePickerText: {
-    fontSize: Metrix.FontSmall,
-    fontFamily: FONTS.GilroySemiBold,
-    color: COLORS.primary,
   },
 });
 
