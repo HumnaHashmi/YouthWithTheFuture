@@ -19,35 +19,10 @@ import calendar from '../../Assets/images/calendar.png'
 const ReservedModal = ({ 
   visible, 
   onClose,
-  event
+  event,
+  addToCalendar
 }) => {
 
-const addCalendar = () => {
-  if (!event) return;
-  console.log("Event in Modal:", event);
-
-  // 🛠️ Clean up the date string
-  let rawDate = event.date.replace("Date: ", "").trim(); // "July 20, 2025"
-
-  // 🛠️ Parse with moment
-  const startDate = moment(`${rawDate} ${event.time || "09:00 AM"}`, "MMMM D, YYYY hh:mm A").format("YYYYMMDDTHHmmss");
-  const endDate = moment(`${rawDate} ${event.time || "09:00 AM"}`, "MMMM D, YYYY hh:mm A")
-    .add(1, "hour")
-    .format("YYYYMMDDTHHmmss");
-
-  // 🛠️ Build Google Calendar URL
-  const url = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-    event.title || "Reserved Event"
-  )}&dates=${startDate}/${endDate}&details=${encodeURIComponent(
-    event.description || "Event Details"
-  )}`;
-
-  console.log("Google Calendar URL:", url);
-
-  Linking.openURL(url).catch(() => {
-    Alert.alert("Error", "Unable to open Google Calendar");
-  });
-};
 
   return (
     <Modal
@@ -64,12 +39,11 @@ const addCalendar = () => {
           </TouchableOpacity>
 
           {/* Avatar/Profile Icon */}
-      
 
           {/* Success Checkmark */}
-            <View style={styles.checkmarkContainer}>
-              <Image source={check} style={styles.checkImage} />
-            </View>
+          <View style={styles.checkmarkContainer}>
+            <Image source={check} style={styles.checkImage} />
+          </View>
 
           {/* Congratulations Text */}
           <Text style={styles.congratulationsText}>
@@ -79,18 +53,18 @@ const addCalendar = () => {
 
           {/* Description Text */}
           <Text style={styles.descriptionText}>
-          Your reservation is confirmed. Please remember to add the event to your calendar so you don’t miss it.
+            Your reservation is confirmed. Please remember to add the event to
+            your calendar so you don’t miss it.
           </Text>
 
           {/* Add to Calendar Button */}
-       
-             <Button
-            text="Add to Calender"
-            onPress={addCalendar}
-            image={calendar} // ✅ was imge
 
+          <Button
+            text="Add to Calendar"
+            onPress={addToCalendar}
+            image={calendar}
             style={styles.calendarButton}
-            
+
             // textStyle={styles.readButtonText}
           />
         </View>

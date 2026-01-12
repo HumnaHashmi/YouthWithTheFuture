@@ -7,7 +7,8 @@ const MentorCard = ({ mentor,onPress, showInfo = true }) => {
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <Image 
-        source={typeof mentor.mentorPircture === 'string' ? { uri: mentor.mentorPircture } : mentor.mentorPircture} 
+        source={
+          mentor.mentorPircture ? { uri: mentor.mentorPircture } : require('../../Assets/images/dummy.png')}  
         style={styles.cover} 
       />
       

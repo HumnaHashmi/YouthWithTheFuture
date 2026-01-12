@@ -7,7 +7,7 @@ import eventReducer from '../Redux/Slice/eventSlice'
 import mentorReducer from '../Redux/Slice/mentorSlice'
 export const store = configureStore({
   reducer: {
-    auth: authReducer, // ✅ must exist so token is accessible
+    auth: authReducer,
     events:eventReducer,
     mentors:mentorReducer,
     [authApi.reducerPath]: authApi.reducer,

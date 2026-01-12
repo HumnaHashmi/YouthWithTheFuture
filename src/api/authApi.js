@@ -1,7 +1,6 @@
 // src/api/authApi.js
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
-
+import normalizeImage from '../utils/normalizeImage';
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: fetchBaseQuery({
@@ -14,7 +13,7 @@ export const authApi = createApi({
   }),
   tagTypes: ['Auth'],
   endpoints: (builder) => ({
-    // 🟢 REGISTER USER
+    //  REGISTER USER
     registerUser: builder.mutation({
       query: (body) => ({
         url: 'Auth/Register',
@@ -23,7 +22,7 @@ export const authApi = createApi({
       }),
     }),
 
-    // 🟡 LOGIN USER
+    // LOGIN USER
    loginUser: builder.mutation({
   query: (body) => ({
     url: 'Auth/Login',
@@ -31,8 +30,6 @@ export const authApi = createApi({
     body,
   }),
   transformResponse: (response) => {
-    const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
-    // Check if user object exists and has profilePicture
     if (response?.data?.user?.profilePicture) {
       return {
         ...response,
@@ -42,7 +39,7 @@ export const authApi = createApi({
             ...response.data.user,
             profilePicture: response.data.user.profilePicture.startsWith('http')
               ? response.data.user.profilePicture
-              : `${BASE_IMAGE_URL}${response.data.user.profilePicture.replace(/\\/g, '/')}`,
+              : normalizeImage(response.data.user.profilePicture),
           },
         },
       };

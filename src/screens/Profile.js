@@ -11,7 +11,7 @@ import {
   PermissionsAndroid,
   Platform,
   Alert,
-  ActivityIndicator
+  ActivityIndicator,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../constants';
 import Button from '../components/ui/Button';
@@ -21,25 +21,24 @@ import Header from '../components/ui/Header';
 import Toast from 'react-native-toast-message';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useFocusEffect } from '@react-navigation/native';
-import { useSelector,useDispatch } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import {
   useGetCountryListMutation,
   useLazyGetStateListQuery,
   useLazyGetCityListQuery,
   useUpdateUserProfileMutation,
-  useUploadProfilePictureMutation
+  useUploadProfilePictureMutation,
 } from '../api/mainApi';
 import { setUser } from '../Redux/Slice/authSlice';
-
-const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
-
-const InputField = ({ 
+import { BASE_URL } from '../components/config/env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+const InputField = ({
   label,
-  placeholder, 
-  value, 
-  onChangeText, 
-  error, 
+  placeholder,
+  value,
+  onChangeText,
+  error,
   keyboardType = 'default',
   multiline = false,
   numberOfLines = 1,
@@ -50,7 +49,7 @@ const InputField = ({
   open,
   setOpen,
   setValue,
-  setItems
+  setItems,
 }) => (
   <View style={styles.inputContainer}>
     {label && <Text style={styles.inputLabel}>{label}</Text>}
@@ -58,7 +57,7 @@ const InputField = ({
     {isDropdown ? (
       <DropDownPicker
         placeholder={placeholder}
-        style={styles.dropdownContainer }
+        style={styles.dropdownContainer}
         dropDownContainerStyle={styles.dropdownList}
         zIndex={9999}
         labelStyle={{
@@ -91,14 +90,11 @@ const InputField = ({
         setValue={setValue}
         setItems={setItems}
         onSelectItem={item => onChangeText(item.value)}
-        listMode='SCROLLVIEW'
+        listMode="SCROLLVIEW"
         scrollViewProps={{ showsVerticalScrollIndicator: false }}
       />
     ) : (
-      <View style={[
-        styles.inputWrapper, 
-        multiline && styles.multilineWrapper
-      ]}>
+      <View style={[styles.inputWrapper, multiline && styles.multilineWrapper]}>
         <TextInput
           style={[styles.input, { color: COLORS.primaryText }]}
           placeholder={placeholder}
@@ -134,12 +130,13 @@ const Profile = ({ navigation }) => {
   const [getCountryList] = useGetCountryListMutation();
   const [triggerGetStateList] = useLazyGetStateListQuery();
   const [triggerGetCityList] = useLazyGetCityListQuery();
-  const [updateUserProfile, { isLoading: updatingProfile }] = useUpdateUserProfileMutation();
+  const [updateUserProfile, { isLoading: updatingProfile }] =
+    useUpdateUserProfileMutation();
   const [uploadProfilePicture] = useUploadProfilePictureMutation();
-const [userDataLoaded, setUserDataLoaded] = useState(false);
+  const [userDataLoaded, setUserDataLoaded] = useState(false);
 
-  const user = useSelector((state) => state.auth?.user);
-  const dispatch=useDispatch();
+  const user = useSelector(state => state.auth?.user);
+  const dispatch = useDispatch();
   const initialValues = {
     firstName: '',
     lastName: '',
@@ -151,7 +148,7 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
   };
 
   // ✅ Upload image to server
-  const uploadImage = async (imageUri) => {
+  const uploadImage = async imageUri => {
     try {
       setUploadingImage(true);
 
@@ -163,16 +160,18 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
       });
 
       const response = await uploadProfilePicture(formData).unwrap();
-      
+
       console.log('Upload response:', response);
 
       // ✅ API returns: { statusCode: 200, message: "...", data: "Upload\\ProfilePicture\\20251125052625030.jpg" }
       if (response.data) {
         setProfileImagePath(response.data); // Store the path
-         dispatch(setUser({
-          ...user,
-          profilePicture: response.data // Store the path from API response
-        }));
+        dispatch(
+          setUser({
+            ...user,
+            profilePicture: response.data, 
+          }),
+        );
         Toast.show({
           type: 'success',
           text1: 'Image Uploaded',
@@ -215,7 +214,7 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
             buttonNeutral: 'Ask Me Later',
             buttonNegative: 'Cancel',
             buttonPositive: 'OK',
-          }
+          },
         );
         return granted === PermissionsAndroid.RESULTS.GRANTED;
       } catch (err) {
@@ -228,55 +227,54 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
 
   const openCamera = async () => {
     const hasPermission = await requestCameraPermission();
-    
+
     if (!hasPermission) {
       Alert.alert(
         'Permission Denied',
         'Camera permission is required to take photos.',
-        [{ text: 'OK' }]
+        [{ text: 'OK' }],
       );
       return;
     }
 
     launchCamera(
-      { 
-        mediaType: 'photo', 
+      {
+        mediaType: 'photo',
         quality: 0.7,
         saveToPhotos: true,
       },
-      async (response) => {
+      async response => {
         if (response.didCancel) {
           console.log('User cancelled camera');
         } else if (response.errorCode) {
           console.log('Camera Error: ', response.errorMessage);
-          Alert.alert('Error', response.errorMessage || 'Failed to open camera');
+          Alert.alert(
+            'Error',
+            response.errorMessage || 'Failed to open camera',
+          );
         } else if (response.assets && response.assets.length > 0) {
           const uri = response.assets[0].uri;
           setProfileImage(uri);
           // ✅ Upload immediately
           await uploadImage(uri);
         }
-      }
+      },
     );
   };
 
   const openGallery = () => {
-    launchImageLibrary(
-      { mediaType: 'photo', quality: 0.7 },
-      async (response) => {
-        if (!response.didCancel && !response.errorCode) {
-          const uri = response.assets[0].uri;
-          setProfileImage(uri);
-          // ✅ Upload immediately
-          await uploadImage(uri);
-        }
+    launchImageLibrary({ mediaType: 'photo', quality: 0.7 }, async response => {
+      if (!response.didCancel && !response.errorCode) {
+        const uri = response.assets[0].uri;
+        setProfileImage(uri);
+        // ✅ Upload immediately
+        await uploadImage(uri);
       }
-    );
+    });
   };
-
   const handleSubmit = async () => {
-    console.log("UPDATE PROFILE");
-    
+    console.log('UPDATE PROFILE');
+
     // Validate form first
     const formErrors = validateProfile(values);
     if (Object.keys(formErrors).length > 0) {
@@ -290,9 +288,8 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
     }
 
     try {
-      // ✅ Include the uploaded profile picture path
       const payload = {
-        profilePicture: profileImagePath || '', // Use the path from upload response
+        profilePicture: profileImagePath || '',
         firstName: values.firstName,
         lastName: values.lastName,
         phoneNumber: values.phone.replace(/[^\d]/g, ''),
@@ -304,17 +301,21 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
       console.log('Update payload:', payload);
 
       const response = await updateUserProfile(payload).unwrap();
-      console.log(response, "response update profile");
-    const updatedUser = {
-      ...user, 
-      fullName: `${values.firstName} ${values.lastName}`, 
-      firstName: values.firstName, // ✅ This must be set
+      console.log(response, 'response update profile');
+      const updatedUser = {
+        ...user,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        fullName: `${values.firstName} ${values.lastName}`,
+        phonenumber: values.phone.replace(/[^\d]/g, ''),
+        countryId: parseInt(values.country),
+        stateId: parseInt(values.state),
+        cityId: parseInt(values.city),
+        profilePicture: profileImagePath || user.profilePicture,
+      };
 
-    };
-    
-    dispatch(setUser(updatedUser)); // ✅ Dispatch complete user object
-
-
+      dispatch(setUser(updatedUser));
+     AsyncStorage.setItem('userData',JSON.stringify(updatedUser)); 
       Toast.show({
         type: 'success',
         text1: 'Profile Updated',
@@ -332,21 +333,21 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
     }
   };
 
-  const { values, handleChange, handleSubmit: submitForm, errors, setValues } = useForm(
-    initialValues,
-    validateProfile,
-    handleSubmit
-  );
- // ✅ Initialize data on mount
+  const {
+    values,
+    handleChange,
+    handleSubmit: submitForm,
+    errors,
+    setValues,
+  } = useForm(initialValues, validateProfile, handleSubmit);
   useEffect(() => {
     const initializeData = async () => {
       try {
-
-        setUserDataLoaded(true)
+        setUserDataLoaded(true);
 
         // Fetch countries first
         const response = await getCountryList().unwrap();
-        const formattedCountries = response.data.map((country) => ({
+        const formattedCountries = response.data.map(country => ({
           label: country.name,
           value: country.id.toString(),
         }));
@@ -370,16 +371,18 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
           if (user.profilePicture) {
             const fullImageUrl = user.profilePicture.startsWith('http')
               ? user.profilePicture
-              : `${BASE_IMAGE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
-            
+              : `${BASE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
+
             setProfileImage(fullImageUrl);
             setProfileImagePath(user.profilePicture);
           }
 
           // Fetch states if country exists
           if (user.countryId) {
-            const stateResponse = await triggerGetStateList(user.countryId.toString()).unwrap();
-            const formattedStates = stateResponse.data.map((state) => ({
+            const stateResponse = await triggerGetStateList(
+              user.countryId.toString(),
+            ).unwrap();
+            const formattedStates = stateResponse.data.map(state => ({
               label: state.name,
               value: state.id.toString(),
             }));
@@ -387,15 +390,16 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
 
             // Fetch cities if state exists
             if (user.stateId) {
-              const cityResponse = await triggerGetCityList(user.stateId.toString()).unwrap();
-              const formattedCities = cityResponse.data.map((city) => ({
+              const cityResponse = await triggerGetCityList(
+                user.stateId.toString(),
+              ).unwrap();
+              const formattedCities = cityResponse.data.map(city => ({
                 label: city.name,
                 value: city.id.toString(),
               }));
               setItemsCity(formattedCities);
             }
           }
-
         }
       } catch (error) {
         console.error('Error initializing data:', error);
@@ -406,24 +410,21 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
           position: 'bottom',
         });
       } finally {
-
         setUserDataLoaded(false);
-
       }
     };
 
     initializeData();
   }, []);
 
-  console.log(user, "user")
+  console.log(user, 'user');
 
   // Fetch countries on mount
   useEffect(() => {
-    
     const fetchCountries = async () => {
       try {
         const response = await getCountryList().unwrap();
-        const formattedCountries = response.data.map((country) => ({
+        const formattedCountries = response.data.map(country => ({
           label: country.name,
           value: country.id.toString(),
         }));
@@ -446,26 +447,25 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
 
   // Fetch states when country changes
   useEffect(() => {
-
-     const fetchStates = async () => {
-    if (!values.country) {
-      setItemsState([]);
-      setItemsCity([]);      
-      handleChange('state', '');
-      handleChange('city', ''); // ✅ Reset city
-      return;
-    }
+    const fetchStates = async () => {
+      if (!values.country) {
+        setItemsState([]);
+        setItemsCity([]);
+        handleChange('state', '');
+        handleChange('city', ''); // ✅ Reset city
+        return;
+      }
       try {
         const response = await triggerGetStateList(values.country).unwrap();
-        const formattedStates = response.data.map((state) => ({
+        const formattedStates = response.data.map(state => ({
           label: state.name,
           value: state.id.toString(),
         }));
-       setItemsState(formattedStates);
+        setItemsState(formattedStates);
 
-      // Reset state and city when country changes
-      handleChange('state', '');
-      handleChange('city', '');
+        // Reset state and city when country changes
+        handleChange('state', '');
+        handleChange('city', '');
       } catch (error) {
         console.error('Error fetching state list:', error);
       }
@@ -479,22 +479,22 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
     const fetchCities = async () => {
       if (!values.state) {
         setItemsCity([]);
-        console.log("emtpy stte")
+        console.log('emtpy stte');
         return;
       }
       try {
         const response = await triggerGetCityList(values.state).unwrap();
-        const formattedCities = response.data.map((city) => ({
+        const formattedCities = response.data.map(city => ({
           label: city.name,
           value: city.id.toString(),
         }));
         setItemsCity(formattedCities);
-       // If user has saved city, set it after fetching
-      if (user?.cityId) {
-        handleChange('city', user.cityId.toString());
-      } else {
-        handleChange('city', '');
-      }
+        // If user has saved city, set it after fetching
+        if (user?.cityId) {
+          handleChange('city', user.cityId.toString());
+        } else {
+          handleChange('city', '');
+        }
       } catch (error) {
         console.error('Error fetching city list:', error);
       }
@@ -503,15 +503,18 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
     fetchCities();
   }, [values.state]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      setOpenCountry(false);
-      setOpenState(false);
-      setOpenCity(false);
-    }, [])
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     setOpenCountry(false);
+  //     setOpenState(false);
+  //     setOpenCity(false);
+  //     if(user){
+  //       resetForm(mapUserToFormValues(user));
+  //     }
+  //   }, []),
+  // );
 
-  const formatPhoneNumber = (value) => {
+  const formatPhoneNumber = value => {
     if (!value) return value;
 
     const phoneNumber = value.replace(/[^\d]/g, '');
@@ -522,9 +525,15 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
     } else if (limitedPhoneNumber.length <= 6) {
       return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(3)}`;
     } else if (limitedPhoneNumber.length <= 10) {
-      return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(3, 6)}-${limitedPhoneNumber.slice(6)}`;
+      return `${limitedPhoneNumber.slice(0, 3)}-${limitedPhoneNumber.slice(
+        3,
+        6,
+      )}-${limitedPhoneNumber.slice(6)}`;
     } else {
-      return `${limitedPhoneNumber.slice(0, 1)}-${limitedPhoneNumber.slice(1, 4)}-${limitedPhoneNumber.slice(4, 7)}-${limitedPhoneNumber.slice(7)}`;
+      return `${limitedPhoneNumber.slice(0, 1)}-${limitedPhoneNumber.slice(
+        1,
+        4,
+      )}-${limitedPhoneNumber.slice(4, 7)}-${limitedPhoneNumber.slice(7)}`;
     }
   };
 
@@ -539,39 +548,46 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
     );
   }
 
-
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView 
+      <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <Header />
-    
+
         {showImagePicker && (
           <View style={styles.imagePickerModal}>
             <View style={styles.imagePickerContainer}>
               <Text style={styles.imagePickerTitle}>Select Image</Text>
-              
+
               <TouchableOpacity
                 style={[styles.imagePickerButton, { borderTopWidth: 0 }]}
-                onPress={() => { openCamera(); setShowImagePicker(false); }}
+                onPress={() => {
+                  openCamera();
+                  setShowImagePicker(false);
+                }}
               >
                 <Text style={styles.imagePickerText}>Camera</Text>
               </TouchableOpacity>
-              
+
               <TouchableOpacity
                 style={styles.imagePickerButton}
-                onPress={() => { openGallery(); setShowImagePicker(false); }}
+                onPress={() => {
+                  openGallery();
+                  setShowImagePicker(false);
+                }}
               >
                 <Text style={styles.imagePickerText}>Gallery</Text>
               </TouchableOpacity>
-              
+
               <TouchableOpacity
                 style={styles.imagePickerButton}
                 onPress={() => setShowImagePicker(false)}
               >
-                <Text style={[styles.imagePickerText, { color: COLORS.error }]}>Cancel</Text>
+                <Text style={[styles.imagePickerText, { color: COLORS.error }]}>
+                  Cancel
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -581,12 +597,17 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
         <View style={{ marginTop: -Metrix.VerticalSize(15) }}>
           <View style={styles.profileHeader}>
             <View style={styles.profileImageContainer}>
-              <TouchableOpacity onPress={pickImage} style={styles.profileImageWrapper}>
-                <Image 
+              <TouchableOpacity
+                onPress={pickImage}
+                style={styles.profileImageWrapper}
+              >
+                <Image
                   source={
-                    profileImage 
-                      ? { uri: profileImage } 
-                      : { uri: 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png' }
+                    profileImage
+                      ? { uri: profileImage }
+                      : {
+                          uri: 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png',
+                        }
                   }
                   style={styles.profileImage}
                 />
@@ -612,8 +633,9 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
                 label="First Name"
                 placeholder="Adrian"
                 value={values.firstName}
-                onChangeText={(text) => handleChange('firstName', text)}
+                onChangeText={text => handleChange('firstName', text)}
                 error={errors.firstName}
+                maxLength={30}
               />
             </View>
             <View style={styles.nameField}>
@@ -621,8 +643,9 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
                 label="Last Name"
                 placeholder="John"
                 value={values.lastName}
-                onChangeText={(text) => handleChange('lastName', text)}
+                onChangeText={text => handleChange('lastName', text)}
                 error={errors.lastName}
+                maxLength={30}
               />
             </View>
           </View>
@@ -632,25 +655,30 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
             label="Phone Number"
             placeholder="111-222-333-4444"
             value={values.phone}
-            onChangeText={(text) => handleChange('phone', formatPhoneNumber(text))}
+            onChangeText={text =>
+              handleChange('phone', formatPhoneNumber(text))
+            }
             error={errors.phone}
             keyboardType="phone-pad"
           />
 
           {/* Country */}
-          <View style={[styles.dropdownWrapper,{zIndex:4000}]}>
+          <View style={[styles.dropdownWrapper, { zIndex: 4000 }]}>
             <InputField
               label="Country"
               placeholder="United States"
               placeholderTextColor={COLORS.subText}
               value={values.country}
-              onChangeText={(val) => handleChange('country', val)}
+              onChangeText={val => handleChange('country', val)}
               error={errors.country}
               isDropdown={true}
               open={openCountry}
               setOpen={setOpenCountry}
-              setValue={(callback) => {
-                const newValue = typeof callback === "function" ? callback(values.country) : callback;
+              setValue={callback => {
+                const newValue =
+                  typeof callback === 'function'
+                    ? callback(values.country)
+                    : callback;
                 handleChange('country', newValue);
               }}
               setItems={setItemsCountry}
@@ -666,13 +694,16 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
                 placeholder="New York City"
                 placeholderTextColor={COLORS.subText}
                 value={values.city}
-                onChangeText={(text) => handleChange('city', text)}
+                onChangeText={text => handleChange('city', text)}
                 error={errors.city}
                 isDropdown={true}
                 open={openCity}
                 setOpen={setOpenCity}
-                setValue={(callback) => {
-                  const newValue = typeof callback === "function" ? callback(values.city) : callback;
+                setValue={callback => {
+                  const newValue =
+                    typeof callback === 'function'
+                      ? callback(values.city)
+                      : callback;
                   handleChange('city', newValue);
                 }}
                 setItems={setItemsCity}
@@ -685,13 +716,16 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
                 placeholder="New York"
                 placeholderTextColor={COLORS.subText}
                 value={values.state}
-                onChangeText={(text) => handleChange('state', text)}
+                onChangeText={text => handleChange('state', text)}
                 error={errors.state}
                 isDropdown={true}
                 open={openState}
                 setOpen={setOpenState}
-                setValue={(callback) => {
-                  const newValue = typeof callback === "function" ? callback(values.state) : callback;
+                setValue={callback => {
+                  const newValue =
+                    typeof callback === 'function'
+                      ? callback(values.state)
+                      : callback;
                   handleChange('state', newValue);
                 }}
                 setItems={setItemsState}
@@ -702,15 +736,15 @@ const [userDataLoaded, setUserDataLoaded] = useState(false);
 
           <View style={styles.buttonContainer}>
             <Button
-              text={"Save Changes"}
+              text={'Save Changes'}
               onPress={submitForm}
               disabled={updatingProfile || uploadingImage}
               loading={updatingProfile}
             />
-            
+
             <TouchableOpacity style={styles.changePasswordButton}>
-              <Text 
-                style={styles.changePasswordText} 
+              <Text
+                style={styles.changePasswordText}
                 onPress={() => navigation.navigate('ChangePassword')}
               >
                 Change Password
@@ -729,7 +763,7 @@ const styles = StyleSheet.create({
   },
   profileHeader: {
     alignItems: 'center',
-    marginBottom: Metrix.VerticalSize(20)
+    marginBottom: Metrix.VerticalSize(20),
   },
   loadingContainer: {
     flex: 1,
@@ -773,7 +807,7 @@ const styles = StyleSheet.create({
   },
   form: {
     flex: 1,
-    paddingHorizontal: Metrix.HorizontalSize(20)
+    paddingHorizontal: Metrix.HorizontalSize(20),
   },
   nameRow: {
     flexDirection: 'row',
@@ -815,13 +849,13 @@ const styles = StyleSheet.create({
     fontSize: Metrix.FontSmall,
     color: COLORS.primaryText,
   },
-   errorText: {
-  color: COLORS.error,
-  fontSize: Metrix.FontExtraSmall,
-  fontFamily: FONTS.GilroyRegular,
-  marginTop: Metrix.VerticalSize(5),
-  marginLeft:Metrix.HorizontalSize(12)
-},
+  errorText: {
+    color: COLORS.error,
+    fontSize: Metrix.FontExtraSmall,
+    fontFamily: FONTS.GilroyRegular,
+    marginTop: Metrix.VerticalSize(5),
+    marginLeft: Metrix.HorizontalSize(12),
+  },
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
@@ -832,7 +866,7 @@ const styles = StyleSheet.create({
   },
   changePasswordText: {
     fontSize: Metrix.FontRegular,
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
     fontFamily: FONTS.GilroySemiBold,
     color: COLORS.primary,
   },

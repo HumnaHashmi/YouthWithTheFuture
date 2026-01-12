@@ -5,6 +5,7 @@ import {
   TextInput,
   StyleSheet,
   SafeAreaView,
+  Keyboard,
 } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from '../../components/ui/Button';
@@ -15,16 +16,18 @@ import { validateForgotPassword } from '../../utils/validators';
 import { useForgotPasswordMutation } from '../../api/authApi';
 const ForgotPassword = ({ navigation }) => {
   const [email, setEmail] = useState('');
-    
 
-  const [forgotPassword,{isLoading}] = useForgotPasswordMutation();
+  const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
 
-const { values, handleChange, handleSubmit, errors } = useForm(
+  const { values, handleChange, handleSubmit, errors } = useForm(
     { email: '' },
     validateForgotPassword,
     async () => {
+      Keyboard.dismiss();
       try {
-        const response = await forgotPassword({ emailAddress: values.email }).unwrap();
+        const response = await forgotPassword({
+          emailAddress: values.email,
+        }).unwrap();
         if (response?.statusCode === 200) {
           Toast.show({
             type: 'success',
@@ -49,7 +52,7 @@ const { values, handleChange, handleSubmit, errors } = useForm(
           position: 'bottom',
         });
       }
-    }
+    },
   );
 
   return (
@@ -61,7 +64,8 @@ const { values, handleChange, handleSubmit, errors } = useForm(
         <View style={styles.header}>
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.description}>
-            Enter your registered email address and we’ll send you instructions to reset your password.
+            Enter your registered email address and we’ll send you instructions
+            to reset your password.
           </Text>
         </View>
 
@@ -75,21 +79,20 @@ const { values, handleChange, handleSubmit, errors } = useForm(
                 style={styles.input}
                 placeholder="Enter your email address"
                 placeholderTextColor={COLORS.subText}
-                  value={values.email}
-                onChangeText={(text) => handleChange('email', text)}
-             
+                value={values.email}
+                onChangeText={text => handleChange('email', text)}
                 keyboardType="email-address"
                 autoCapitalize="none"
               />
-
             </View>
-                                      {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
-
+            {errors.email && (
+              <Text style={styles.errorText}>{errors.email}</Text>
+            )}
           </View>
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
-            <Button 
+            <Button
               text="Next"
               loading={isLoading}
               disabled={isLoading}
@@ -156,9 +159,13 @@ const styles = StyleSheet.create({
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
-    errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(9),  marginLeft:Metrix.HorizontalSize(12)
- },
-
+  errorText: {
+    color: 'red',
+    fontSize: Metrix.FontExtraSmall,
+    marginTop: 4,
+    marginLeft: Metrix.HorizontalSize(9),
+    marginLeft: Metrix.HorizontalSize(12),
+  },
 });
 
 export default ForgotPassword;

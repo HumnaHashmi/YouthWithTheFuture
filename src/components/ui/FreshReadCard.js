@@ -9,8 +9,6 @@ const FreshReadCard = ({ item, onPress,index,loadingBooks }) => {
   navigation.navigate('BookDetailsScreen',{book})
 }
 
-console.log(item,'freshread item')
-console.log(item.freshReadContent, "fresh read content")
   return (
     <View style={[styles.container, index === 0 && { marginLeft: Metrix.HorizontalSize(17) }]}>
       <TouchableOpacity style={[styles.card, { backgroundColor: index%2===0 ? COLORS.primary : COLORS.secondary }]} onPress={onPress}>
@@ -38,7 +36,9 @@ console.log(item.freshReadContent, "fresh read content")
         {/* Right Image with Free Tag */}
         <View style={styles.imageContainer}>
           <Image
-            source={{ uri: item.bookPircturePath }}
+            source={
+              item.bookPicturePath ? { uri: item.bookPicturePath } : require('../../Assets/images/dummy.png')
+            }
             style={styles.coverImage}
             resizeMode="cover"
           />

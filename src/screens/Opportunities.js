@@ -149,8 +149,14 @@ const renderOpportunity = (item) => {
  return (
    <View key={item.id} style={styles.opportunityContainer}>
 <Image 
-  source={{ uri: item.opportunityPicture }} 
-  style={styles.opportunityImage} 
+  source={
+   item?.opportunityPicture ? (
+    { uri: item.opportunityPicture }
+   ) : (
+    require('../Assets/images/dummy.png')
+   )
+  }
+  style={styles.opportunityImage}
 />
     <View style={styles.opportunityDetails}>
       <Text style={styles.opportunityTitle}>{item?.descripition}</Text>

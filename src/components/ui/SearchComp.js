@@ -1,10 +1,16 @@
 // src/components/ui/SearchComp.js
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, StyleSheet,Text } from 'react-native';
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import Search from 'react-native-vector-icons/Ionicons';
 import { COLORS, FONTS, Metrix } from '../../constants';
-import AntDesign from 'react-native-vector-icons/AntDesign'
-const SearchComp = ({ placeholder = "Search", onSearch, onFilter }) => {
+import AntDesign from 'react-native-vector-icons/AntDesign';
+const SearchComp = ({ placeholder = 'Search', onSearch }) => {
   const [searchText, setSearchText] = useState('');
 
   const handleSearch = () => {
@@ -17,41 +23,43 @@ const SearchComp = ({ placeholder = "Search", onSearch, onFilter }) => {
     <View style={styles.container}>
       <View style={styles.searchContainer}>
         <TouchableOpacity onPress={handleSearch}>
-          <Search name="search" size={25} color={COLORS.primary} style={styles.searchIcon} />
+          <Search
+            name="search"
+            size={25}
+            color={COLORS.primary}
+            style={styles.searchIcon}
+          />
         </TouchableOpacity>
-       <TextInput
-  style={styles.searchInput}
-  placeholder={placeholder}
-  placeholderTextColor={COLORS.subText}
-  value={searchText}
-  onChangeText={setSearchText}
-  onSubmitEditing={handleSearch}
-  returnKeyType="search"
-/>
+        <TextInput
+          style={styles.searchInput}
+          placeholder={placeholder}
+          placeholderTextColor={COLORS.subText}
+          value={searchText}
+          onChangeText={setSearchText}
+          onSubmitEditing={handleSearch}
+          returnKeyType="search"
+        />
 
-{searchText.length > 0 && (
-  <TouchableOpacity
-    onPress={() => {
-      setSearchText("");  
-      if (onSearch) {
-        onSearch(""); 
-      }
-    }}
-  >
- <View style={{flexDirection:'row', alignItems:'center'}}> 
-     <Text style={styles.clear}>Clear</Text>
-    <AntDesign 
-      name='close'
-      size={18}
-      color={COLORS.closeIcon}
-          style={{ marginLeft: Metrix.HorizontalSize(4) }} 
-    />
-  </ View>
-  </TouchableOpacity>
-)}
-
-
-
+        {searchText.length > 0 && (
+          <TouchableOpacity
+            onPress={() => {
+              setSearchText('');
+              if (onSearch) {
+                onSearch('');
+              }
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={styles.clear}>Clear</Text>
+              <AntDesign
+                name="close"
+                size={18}
+                color={COLORS.closeIcon}
+                style={{ marginLeft: Metrix.HorizontalSize(4) }}
+              />
+            </View>
+          </TouchableOpacity>
+        )}
       </View>
       {/* <TouchableOpacity style={styles.filterButton} onPress={onFilter}>
         <Icon name="options-outline" size={20} color={COLORS.primary} />
@@ -78,13 +86,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Metrix.HorizontalSize(18),
     paddingVertical: Metrix.HorizontalSize(3),
     marginRight: Metrix.HorizontalSize(2),
-   shadowColor: '#673DE614',
+    shadowColor: '#673DE614',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 5,
 
-        // Android shadow
-     elevation: 6,
+    // Android shadow
+    elevation: 6,
   },
   searchIcon: {
     marginRight: Metrix.HorizontalSize(10),
@@ -112,10 +120,10 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 5,
   },
-  clear:{
-    textDecorationLine:'underline',
-    fontSize:Metrix.FontRegular,
-    marginHorizontal:Metrix.HorizontalSize(6),
-    color:COLORS.closeIcon
-  }
+  clear: {
+    textDecorationLine: 'underline',
+    fontSize: Metrix.FontRegular,
+    marginHorizontal: Metrix.HorizontalSize(6),
+    color: COLORS.closeIcon,
+  },
 });

@@ -10,22 +10,26 @@ import {
 import { COLORS, FONTS, Metrix } from '../../constants';
 import Button from './Button';
 import { useNavigation } from '@react-navigation/native';
-const ConfirmSignUpModal = ({ visible, onClose, onConfirm, opportunity, signupLoading }) => {
+const ConfirmSignUpModal = ({
+  visible,
+  onClose,
+  onConfirm,
+  opportunity,
+  signupLoading,
+}) => {
   console.log('ConfirmSignUpModal rendered, visible:', visible); // Debug log
-const navigation=useNavigation()
+  const navigation = useNavigation();
 
-  const confirmButton=()=>{
-//    navigation.navigate('Tabs', { screen: 'Home' });
- 
-  }
+  const confirmButton = () => {
+    //    navigation.navigate('Tabs', { screen: 'Home' });
+  };
   return (
     <Modal
       animationType="slide"
       transparent={true}
       visible={visible}
       onRequestClose={onClose}
-        presentationStyle="overFullScreen"
-
+      presentationStyle="overFullScreen"
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContainer}>
@@ -33,18 +37,18 @@ const navigation=useNavigation()
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
             <Text style={styles.closeButtonText}>×</Text>
           </TouchableOpacity>
-          
+
           {/* Title */}
           <Text style={styles.modalTitle}>Confirm Sign-Up?</Text>
-          
+
           {/* Description */}
           <Text style={styles.modalDescription}>
             Are you sure you want to sign up for the
           </Text>
           <Text style={styles.modalDescription}>
-            {opportunity?.title} opportunity?
+            {opportunity?.descripition} opportunity?
           </Text>
-          
+
           <Text style={styles.modalSubDescription}>
             Your help will make a big difference!
           </Text>
@@ -63,13 +67,12 @@ const navigation=useNavigation()
           )} */}
 
           {/* Confirm Button */}
-      
 
-          <Button 
-        text="Yes, I'm In!"
-        onPress={onConfirm}    
-        loading={signupLoading}
-        disabled={signupLoading}      
+          <Button
+            text="Yes, I'm In!"
+            onPress={onConfirm}
+            loading={signupLoading}
+            disabled={signupLoading}
           />
         </View>
       </View>
@@ -112,7 +115,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: Metrix.FontLarge,
     fontFamily: FONTS.GilroyBold,
-    fontWeight:'700',
+    fontWeight: '700',
     color: COLORS.primaryText,
     textAlign: 'center',
     marginTop: Metrix.VerticalSize(12),
@@ -120,7 +123,7 @@ const styles = StyleSheet.create({
   },
   modalDescription: {
     fontSize: Metrix.FontSmall,
-        fontWeight:'700',
+    fontWeight: '700',
 
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
@@ -130,7 +133,7 @@ const styles = StyleSheet.create({
   modalSubDescription: {
     fontSize: Metrix.FontSmall,
     fontFamily: FONTS.GilroyRegular,
-        fontWeight:'700',
+    fontWeight: '700',
 
     color: COLORS.primaryText,
     textAlign: 'center',

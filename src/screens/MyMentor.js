@@ -111,7 +111,11 @@ const calculateTimeLeft = (eventDate) => {
       }
     >
       <ImageBackground
-        source={{ uri: event.mentorPicture }}
+        source={
+          event.mentorPicture
+            ? { uri: event.mentorPicture }
+            : require('../Assets/images/dummy.png')
+        }
         style={styles.eventImage}
         imageStyle={styles.eventImageStyle}
       >

@@ -23,11 +23,14 @@ import { useSelector } from 'react-redux';
 import { useLogoutUserMutation } from '../../api/authApi';
 import { useFocusEffect } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native';
+import { BASE_URL, DEFAULT_AVATAR } from '../config/env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setToken, setUser } from '../../Redux/Slice/authSlice';
+import { useDispatch } from 'react-redux';
 const DrawerContent = ({
   navigation,
-  setIsAuthenticated = { setIsAuthenticated },
 }) => {
-
+      const dispatch = useDispatch();
       const [refreshKey, setRefreshKey] = useState(0);
 
   // Refresh drawer content when it comes into focus
@@ -105,12 +108,11 @@ const { user, token, userId } = useSelector((state) => state.auth);
 const [isLoadingUser,setIsLoadingUser]=useState(false)
 
   const [logoutUser, { isLoading: logoutLoading }] = useLogoutUserMutation();
-   const BASE_IMAGE_URL = 'http://132.148.165.22:1597/';
-   const DEFAULT_AVATAR = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png';
+
 
     const profileImageUrl = useMemo(() => {
     console.log('Computing profile image URL for:', user?.profilePicture);
-    console.log('Refresh key:', refreshKey); // Debug log
+    console.log('Refresh key:', refreshKey); 
     
     if (!user?.profilePicture) {
       return DEFAULT_AVATAR;
@@ -120,8 +122,8 @@ const [isLoadingUser,setIsLoadingUser]=useState(false)
       return user.profilePicture;
     }
     
-    return `${BASE_IMAGE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
-  }, [user?.profilePicture, refreshKey]); // ✅ Add refreshKey as dependency
+    return `${BASE_URL}${user.profilePicture.replace(/\\/g, '/')}`;
+  }, [user?.profilePicture, refreshKey]); 
 
 const handleLogout = async () => {
   try {
@@ -130,14 +132,17 @@ const handleLogout = async () => {
     console.log('Logout Response:', response);
 
     if (response?.statusCode === 200) {
+      await AsyncStorage.removeItem('userToken');
+      await AsyncStorage.removeItem('userData');
+      dispatch(setToken(null));
+      dispatch(setUser(null));
       Toast.show({
         type: 'success',
         text1: 'Logged Out',
         text2: response?.message || 'Logout successful.',
         position: 'bottom',
       });
-      setIsAuthenticated(false);
-      navigation.navigate('Login');
+      // navigation.navigate('AuthStack', { screen: 'Login' });
     } else {
       Toast.show({
         type: 'error',

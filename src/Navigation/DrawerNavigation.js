@@ -14,7 +14,7 @@ import DrawerContent from '../components/ui/DrawerContent';
 import ImagePickerComponent from '../components/ImagePickerComponent';
 const Drawer = createDrawerNavigator();
 
-export default function DrawerStack( {setIsAuthenticated}) {
+export default function DrawerStack( ) {
   return (
     <Drawer.Navigator 
       initialRouteName="MainStack" 
@@ -23,7 +23,7 @@ export default function DrawerStack( {setIsAuthenticated}) {
         drawerType: "front",  
         // overlayColor: "transparent", 
       }}
-       drawerContent={(props=><DrawerContent {...props}  setIsAuthenticated={setIsAuthenticated} />)}
+       drawerContent={(props=><DrawerContent {...props}  />)}
     >
       {/* Main stack that includes tabs and other screens */}
       <Drawer.Screen name="MainStack" component={MainStackNavigator} />

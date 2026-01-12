@@ -9,7 +9,6 @@ const EventCard = ({ item }) => {
     navigation.navigate("EventDetails", { item });
   };
 
-  console.log(item,'event card item???????????')
   if (item === null || item === undefined) {
     return <Text>No Data Found</Text>;
   }
@@ -18,7 +17,9 @@ const EventCard = ({ item }) => {
   return (
     <TouchableOpacity style={styles.container} onPress={handleEventPress}>
       <ImageBackground
-        source={{ uri: item.eventPicture }} 
+        source={
+          item.eventPicture ? { uri: item.eventPicture } : require('../../Assets/images/dummy.png')
+        } 
         style={styles.image}
         resizeMode="cover"
         imageStyle={{ borderRadius: Metrix.LightRadius }}

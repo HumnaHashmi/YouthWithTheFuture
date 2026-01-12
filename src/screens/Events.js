@@ -13,18 +13,19 @@ import { ActivityIndicator } from 'react-native'
 import { useGetEventPageListMutation } from '../api/mainApi';
 const Events = () => {
 const navigation=useNavigation()
+const [searchTerm,setSearchTerm]=useState('');
   const [getEvents, { data: eventData,  error: eventError }] =useGetEventPageListMutation();
   const [loadingEvents,setLoadingEvent]=useState(false)
 
 useEffect(() => {
   const fetchEvents = async () => {
     try {
-      setLoadingEvent(true); // ✅ show loader
+      setLoadingEvent(true);
       const payload = {
         pageNumber: 1,
         pageSize: 10,
         recordCount: 0,
-        searchTerm: "",
+        searchTerm: '' ,
         bookTypeId: 0,
         eventTypeId: 0,
         filterTypeId: 0,
@@ -32,11 +33,11 @@ useEffect(() => {
         userId: 0
       };
 
-      await getEvents(payload).unwrap(); // ✅ wait for API call
+      await getEvents(payload).unwrap(); 
     } catch (error) {
       console.error("Error fetching events:", error);
     } finally {
-      setLoadingEvent(false); // ✅ hide loader
+      setLoadingEvent(false);
     }
   };
 
@@ -57,6 +58,14 @@ useEffect(() => {
     setActiveFilter(filterId);
   };
    const filteredEvents = useMemo(() => {
+
+    if(searchTerm.trim()){
+      const term = searchTerm.toLowerCase();
+      return upcomingEvents.filter(event => 
+        event?.title?.includes(term) 
+      );
+    }
+
       if (activeFilter === 0) return upcomingEvents;
       
       return upcomingEvents.filter(event => {
@@ -71,7 +80,7 @@ useEffect(() => {
             return true;
         }
       });
-    }, [upcomingEvents, activeFilter]);
+    }, [upcomingEvents, activeFilter, searchTerm]);
 
 const renderEventItem = ({ item }) => {
   let statusText;
@@ -124,8 +133,8 @@ const renderEventItem = ({ item }) => {
             showButton={true}
             onButtonPress={() => handleShowEvents('events')}
           />
-          <SearchComp />
-          
+          <SearchComp  onSearch={setSearchTerm} />
+
             <View style={styles.filterSection}>
           <View style={styles.sectionHeaderContainer}>
             <SectionHeader title="Upcoming" showSeeMore={false} />

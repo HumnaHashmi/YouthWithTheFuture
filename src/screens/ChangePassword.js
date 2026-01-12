@@ -15,41 +15,43 @@ import useForm from '../hooks/useForm';
 import { useSelector } from 'react-redux';
 import { validateCurrentPassword } from '../utils/validators';
 import { useCheckCurrentPasswordMutation } from '../api/authApi';
+import { current } from '@reduxjs/toolkit';
 
 const ChangePassword = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
 
-  const [checkpassword,{isLoading}]=useCheckCurrentPasswordMutation();
+  const [checkpassword, { isLoading }] = useCheckCurrentPasswordMutation();
 
-const { user } = useSelector((state) => state.auth);
+  const { user } = useSelector(state => state.auth);
 
- 
-const { values, handleChange, handleSubmit, errors, setErrors } = useForm(
-  { password: '' },
-  validateCurrentPassword, // only client-side validation
-  async () => {
-    try {
-    console.log('Calling API with:', {
-  email: user.email,
-  currentPassword: values.password,
-});
-const result = checkpassword({ email: user.email, currentPassword: values.password });
-console.log('Mutation object:', result);
-const response = await result.unwrap();
-console.log('API response:', response);
+  const { values, handleChange, handleSubmit, errors, setErrors } = useForm(
+    { currentPassword: '' },
+    validateCurrentPassword,
+    async () => {
+      try {
+        console.log('Calling API with:', {
+          email: user.email,
+          currentPassword: values.currentPassword,
+        });
+        const result = checkpassword({
+          email: user.email,
+          currentPassword: values.currentPassword,
+        });
+        console.log('Mutation object:', result);
+        const response = await result.unwrap();
+        console.log('API response:', response);
 
-      if (response.statusCode === 200) {
-        navigation.navigate('UpdatePassword');
-      } else {
-        // API returned wrong password
-        setErrors({ password: 'Current password is incorrect' });
+        if (response.statusCode === 200) {
+          navigation.navigate('UpdatePassword');
+        } else {
+          // API returned wrong password
+          setErrors({ password: 'Current password is incorrect' });
+        }
+      } catch (error) {
+        setErrors({ password: 'Failed to verify password' });
       }
-    } catch (error) {
-      setErrors({ password: 'Failed to verify password' });
-    }
-  }
-);
-
+    },
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -60,7 +62,8 @@ console.log('API response:', response);
         <View style={styles.header}>
           <Text style={styles.title}>Change Password</Text>
           <Text style={styles.description}>
-          To keep your account safe, please verify your current password before setting a new one.
+            To keep your account safe, please verify your current password
+            before setting a new one.
           </Text>
         </View>
 
@@ -74,9 +77,8 @@ console.log('API response:', response);
                 style={styles.input}
                 placeholder="Enter your password"
                 placeholderTextColor={COLORS.subText}
-                value={values.password}
-                onChangeText={(text) => handleChange('password', text)}
-            
+                value={values.currentPassword}
+                onChangeText={text => handleChange('currentPassword', text)}
                 secureTextEntry={!showPassword}
               />
               <TouchableOpacity
@@ -90,17 +92,19 @@ console.log('API response:', response);
                 />
               </TouchableOpacity>
             </View>
-             {errors.password && (
-              <Text style={styles.errorText}>{errors.password}</Text>
+            {errors.currentPassword && (
+              <Text style={styles.errorText}>{errors.currentPassword}</Text>
             )}
           </View>
 
           {/* Next Button */}
           <View style={styles.buttonContainer}>
-            <Button text="Next" 
-            loading={isLoading}
-            disabled={isLoading}
-            onPress={handleSubmit} />
+            <Button
+              text="Next"
+              loading={isLoading}
+              disabled={isLoading}
+              onPress={handleSubmit}
+            />
           </View>
         </View>
       </View>
@@ -167,8 +171,12 @@ const styles = StyleSheet.create({
   buttonContainer: {
     marginTop: Metrix.VerticalSize(20),
   },
-      errorText: { color: 'red', fontSize: Metrix.FontExtraSmall, marginTop: 4, marginLeft: Metrix.HorizontalSize(12) },
-
+  errorText: {
+    color: 'red',
+    fontSize: Metrix.FontExtraSmall,
+    marginTop: 4,
+    marginLeft: Metrix.HorizontalSize(12),
+  },
 });
 
 export default ChangePassword;

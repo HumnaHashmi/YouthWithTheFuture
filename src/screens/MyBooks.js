@@ -41,6 +41,7 @@ const {
 } = useGetUserBookReviewQuery(
   selectedBook ? { bookId: selectedBook.id, userId: 0 } : skipToken
 );
+const isSameBook = reviewData?.data?.bookId === selectedBook?.id;
 
 
     const fetchMyBooks = async () => {
@@ -172,8 +173,16 @@ const handleRemove = async (item) => {
 
 
   const handleFeedbackPress = (book) => {
-    setSelectedBook(book);
-    setShowFeedback(true);
+
+    setShowFeedback(false)
+    setSelectedBook(null)
+
+    setTimeout(()=>{
+      setSelectedBook(book);
+      setShowFeedback(true)
+
+    },0)
+
   };
 
   const closeFeedbackModal = () => {
@@ -356,6 +365,7 @@ const handleRemove = async (item) => {
             </View>
           )}
         </ScrollView>
+        
       )}
 
       <ConfirmationModal
@@ -375,7 +385,7 @@ const handleRemove = async (item) => {
         loading={updatingStatus}
         disabled={updatingStatus}
       />
-      
+
 <FeedbackModal
   visible={showFeedback}
   onClose={closeFeedbackModal}
@@ -383,7 +393,7 @@ const handleRemove = async (item) => {
   book={selectedBook}
   loading={loadingReviewBook}
   disabled={loadingReviewBook}
-  isReadOnly={!!reviewData?.data} // ✅ readonly if server review exists
+  isReadOnly={isSameBook} 
   existingFeedback={
     reviewData?.data
       ? {

@@ -8,17 +8,16 @@ import { useHomeData } from '../hooks/useHomeData'
 import FreshReadCard from '../components/ui/FreshReadCard'
 import SectionHeader from '../components/ui/SectionHeader'
 import BookCard from '../components/ui/BookCard'
-import { Metrix } from '../constants'
+import { Metrix,FONTS,COLORS } from '../constants'
 import FilterTabs from '../components/ui/FilterTabs'
 import { useNavigation } from '@react-navigation/native'
 import { ActivityIndicator } from 'react-native'
-import { COLORS } from '../constants'
 import { useGetBookPageListMutation, useGetFreshReadBookPageListMutation } from '../api/mainApi';
 
 const Ebooks = () => {
 
   const navigation = useNavigation();
-
+  const [searchTerm, setSearchTerm] = useState('');
   // API hooks
   const [getBooks, { data: bookData, isLoading: loadingBooks, error: bookError }] =
     useGetBookPageListMutation();
@@ -41,13 +40,23 @@ const Ebooks = () => {
     };
     getBooks(payload);
     getFreshReads(payload);
+    
   }, []);
 
-  const books = bookData?.data?.list || [];
-  const freshReads = freshReadData?.data?.list || [];
 
-  console.log('Books:', books);
-  console.log('Fresh Reads:', freshReads);
+  const filterBySearch=(items,fields)=>{
+    const term=searchTerm.toLowerCase();
+    return items.filter(item=>
+      fields.some(field=>item?.[field]?.toLowerCase().includes(term))
+    )
+  }
+
+  const books = bookData?.data?.list || [];
+  const allFreshReads = freshReadData?.data?.list || [];
+
+  const freshReads =useMemo(()=>{
+    return filterBySearch(allFreshReads, ['freshReadContent']);
+  },[allFreshReads,searchTerm])
 
   const handleReadNowPress = (item) => {
     console.log('Read now pressed:', item);
@@ -73,7 +82,7 @@ const Ebooks = () => {
 
 
   // Filters
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [activeFilter, setActiveFilter] = useState(0);
   const handleFilterChange = (filterId) => setActiveFilter(filterId);
 
   const filterOptions = [
@@ -87,10 +96,12 @@ const Ebooks = () => {
 
 // Filter books based on active filter
 const filteredBooks = useMemo(() => {
-  console.log(activeFilter,'active filter');
-  if (activeFilter === 0) return books;
+  let result = filterBySearch(books, ['title', 'author']);
 
-  return books.filter(book => {
+  console.log(activeFilter,'active filter');
+  if (activeFilter === 0) return result;
+
+  return result.filter(book => {
     console.log(book,'book for filtering');
     switch (activeFilter) {
       case 1:
@@ -106,7 +117,7 @@ const filteredBooks = useMemo(() => {
         return true;
     }
   });
-}, [books, activeFilter]);
+}, [books, activeFilter,searchTerm]);
 
 if(loadingBooks || loadingFreshReads){
   return(
@@ -134,8 +145,8 @@ if(loadingBooks || loadingFreshReads){
         showButton={true}
         onButtonPress={() => handleShowMyBooks('library')}
       />
-          <SearchComp />
-          
+          <SearchComp onSearch={setSearchTerm} />
+
           <SectionHeader
             title="Fresh Read"
             showSeeMore={false}
@@ -147,6 +158,18 @@ if(loadingBooks || loadingFreshReads){
             keyExtractor={(item,index) => item.id.toString()}
             horizontal
             showsHorizontalScrollIndicator={false}
+            ListEmptyComponent={
+                      searchTerm.trim() ? (
+                        <View
+                          style={[
+                            styles.noDataContainer,
+                            { marginLeft: Metrix.HorizontalSize(120) },
+                          ]}
+                        >
+                          <Text style={styles.noDataText}>No Data found</Text>
+                        </View>
+                      ) : null
+                    }
           />
           
    <View style={styles.filterSection}>
@@ -183,7 +206,20 @@ if(loadingBooks || loadingFreshReads){
             maxToRenderPerBatch={15}
             updateCellsBatchingPeriod={100}
             windowSize={10}
+            ListEmptyComponent={
+                      searchTerm.trim() ? (
+                        <View
+                          style={[
+                            styles.noDataContainer,
+                            
+                          ]}
+                        >
+                          <Text style={styles.noDataText}>No Data found</Text>
+                        </View>
+                      ) : null
+                    }
           />
+          
         </View>
         </ScrollView>
     </SafeAreaView>
@@ -223,6 +259,17 @@ const styles = StyleSheet.create({
     // paddingRight: Metrix.HorizontalSize(23),
 
   },
+  noDataContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginVertical: 25,
+    },
+    noDataText: {
+      fontSize: Metrix.FontMedium,
+      fontFamily: FONTS.GilroyBold,
+      color: COLORS.darkGray,
+    },
 });
 
 export default Ebooks;

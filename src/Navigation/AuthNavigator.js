@@ -11,11 +11,11 @@ import TermsConditions from '../screens/TermsAndCondition';
 import PrivacyPolicy from '../screens/PrivacyPolicy';
 const Stack = createNativeStackNavigator();
 
-const AuthNavigator = ({setIsAuthenticated}) => (
+const AuthNavigator = () => (
   <Stack.Navigator initialRouteName='Onboarding' screenOptions={{ headerShown: false }}>
     <Stack.Screen name="Onboarding" component={OnboardingScreen} />
     <Stack.Screen name="Login">
-  {(props) => <Login {...props} setIsAuthenticated={setIsAuthenticated} />}
+  {(props) => <Login {...props}  />}
 </Stack.Screen>
 
     <Stack.Screen
@@ -24,7 +24,7 @@ const AuthNavigator = ({setIsAuthenticated}) => (
       options={{ headerShown: false }}
     />
   <Stack.Screen name="OtpScreen">
-  {(props) => <OtpScreen {...props} setIsAuthenticated={setIsAuthenticated} />}
+  {(props) => <OtpScreen {...props}/>}
 </Stack.Screen>
     <Stack.Screen
       name="ForgotPassword"

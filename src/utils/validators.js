@@ -1,5 +1,16 @@
 // src/utils/validate.js
 
+const passwordRegex =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
+
+function validatePassword(password) {
+  if (!password) return 'Password is required';
+  if (password.length < 8) return 'Password must be at least 8 characters long';
+  if (!passwordRegex.test(password))
+    return 'Password must include uppercase, lowercase, number, and special character';
+  return null;
+}
+
 function validateLogin(values) {
   const errors = {};
   const emailRegex = /\S+@\S+\.\S+/;
@@ -10,10 +21,9 @@ function validateLogin(values) {
     errors.email = 'Invalid email';
   }
 
-  if (!values.password) {
-    errors.password = 'Password is required';
-  } else if (values.password.length < 6) {
-    errors.password = 'Password too short';
+  const passwordError = validatePassword(values.password);
+  if (passwordError) {
+    errors.password = passwordError;
   }
 
   return errors;
@@ -29,7 +39,7 @@ function validateRegister(values) {
     errors.firstName = 'First name is required';
   }
 
-  // Last Name validation  
+  // Last Name validation
   if (!values.lastName?.trim()) {
     errors.lastName = 'Last name is required';
   }
@@ -44,16 +54,14 @@ function validateRegister(values) {
   // Phone validation
   if (!values.phone?.trim()) {
     errors.phone = 'Phone number is required';
-  } 
+  }
   // else if (!phoneRegex.test(values.phone)) {
   //   errors.phone = 'Please enter a valid phone number';
   // }
 
-  // Password validation
-  if (!values.password) {
-    errors.password = 'Password is required';
-  } else if (values.password.length < 6) {
-    errors.password = 'Password too short';
+  const passwordError = validatePassword(values.password);
+  if (passwordError) {
+    errors.password = passwordError;
   }
 
   // Confirm Password validation
@@ -80,19 +88,18 @@ function validateForgotPassword(values) {
 }
 
 function validateVerifyCode(values) {
-    const errors = {};
-    if (!values.code?.trim()) {
-        errors.code = 'Code is required';
-    } 
-    return errors;
+  const errors = {};
+  if (!values.code?.trim()) {
+    errors.code = 'Code is required';
+  }
+  return errors;
 }
 function validateResetPassword(values) {
   const errors = {};
 
-  if (!values.password?.trim()) {
-    errors.password = 'Password is required';
-  } else if (values.password.length < 6) {
-    errors.password = 'Password must be at least 6 characters';
+  const passwordError = validatePassword(values.password);
+  if (passwordError) {
+    errors.password = passwordError;
   }
 
   if (!values.confirmPassword?.trim()) {
@@ -106,8 +113,7 @@ function validateResetPassword(values) {
 function validateContactUs(values) {
   const errors = {};
   const emailRegex = /\S+@\S+\.\S+/;
-  const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
-
+  const phoneRegex = /^[\+]?[0-9-]{10,16}$/;
   // First Name validation
   if (!values.firstName?.trim()) {
     errors.firstName = 'First name is required';
@@ -153,26 +159,20 @@ function validateContactUs(values) {
   return errors;
 }
 
-// src/utils/validate.js
-
-// src/utils/validators.js
-
 export function validateCurrentPassword(values) {
   const errors = {};
 
-  if (!values.password?.trim()) {
-    errors.password = 'Password is required';
-  } else if (values.password.length < 6) {
-    errors.password = 'Password must be at least 6 characters';
+  const passwordError = validatePassword(values.currentPassword);
+  if (passwordError) {
+    errors.currentPassword = passwordError;
   }
 
   return errors;
 }
 
-
 function validateProfile(values) {
   const errors = {};
-const phoneRegex = /^[\+]?[0-9-]{10,16}$/;
+  const phoneRegex = /^[\+]?[0-9-]{10,16}$/;
 
   if (!values.firstName?.trim()) {
     errors.firstName = 'First name is required';
@@ -203,14 +203,12 @@ const phoneRegex = /^[\+]?[0-9-]{10,16}$/;
   return errors;
 }
 
-
-
-export { 
-  validateLogin, 
-  validateRegister, 
-  validateForgotPassword, 
-  validateVerifyCode, 
-  validateContactUs ,
+export {
+  validateLogin,
+  validateRegister,
+  validateForgotPassword,
+  validateVerifyCode,
+  validateContactUs,
   validateProfile,
   validateResetPassword,
 };

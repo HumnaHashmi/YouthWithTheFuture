@@ -13,15 +13,15 @@ import { useSelector } from 'react-redux';
 import RNCalendarEvents from 'react-native-calendar-events';
 import { useDispatch } from 'react-redux';
 import { reserveEvent } from '../Redux/Slice/eventSlice';
+import Toast from 'react-native-toast-message';
 const EventDetails = ({ route }) => {
   const [modalVisible, setModalVisible] = useState(false);
-const { item } = route.params;
-const dispatch =useDispatch();
-const navigation = useNavigation();
-  const [addUserEventReservation,] = useAddUserEventReservationMutation();
+  const { item } = route.params;
+  const dispatch = useDispatch();
+  const navigation = useNavigation();
+  const [addUserEventReservation] = useAddUserEventReservationMutation();
 
-
-const reservedEventIds = useSelector(state => state.events.reservedEventIds);
+  const reservedEventIds = useSelector(state => state.events.reservedEventIds);
   const isReservedInRedux = reservedEventIds.includes(item.id);
   const isReserved = item?.alreadyReserved || isReservedInRedux;
 
@@ -30,125 +30,132 @@ const reservedEventIds = useSelector(state => state.events.reservedEventIds);
   const registerationDeadline = moment(item?.date).format('MMMM DD, YYYY');
   const [isLoading, setIsLoading] = useState(false);
 
-
   const handleReserved = async () => {
-  console.log("🚀 handleReserved triggered");
-  setIsLoading(true); 
-  try {
-    console.log("event id :", item.id);
+    console.log('=== handleReserved triggered ===');
+    setIsLoading(true);
 
-    const response = await addUserEventReservation({
-      userId:0,
-      eventId: item.id,
-      isReservation: true,
-    }).unwrap();
+    try {
+      console.log('Event item:', JSON.stringify(item, null, 2));
+      console.log('Event ID:', item.id);
 
-    console.log("📡 Reservation API response:", response);
+      const response = await addUserEventReservation({
+        userId: 0,
+        eventId: item.id,
+        isReservation: true,
+      }).unwrap();
 
-    if (response?.statusCode === 200) {
-  console.log("✅ Reservation successful");
+      console.log('Reservation API response:', response);
+
+      if (response?.statusCode === 200) {
+        console.log('✅ Reservation successful');
+
+        // Dispatch to Redux
         dispatch(reserveEvent(item.id));
 
-    setModalVisible(true);
+        // Show modal first
+        setModalVisible(true);
 
-  await addToDeviceCalendar();
-} else {
-  console.warn("⚠️ Reservation failed:", response?.message);
-  Alert.alert("Error", response?.message);
-}
+        // try {
+        //   await addToDeviceCalendar();
+        // } catch (calendarError) {
+        //   console.error('Calendar error (caught):', calendarError);
+        //   // Don't show error to user - reservation was successful
+        // }
+      } else {
+        console.warn('Reservation failed:', response?.message);
+        Alert.alert('Error', response?.message || 'Failed to reserve event');
+      }
+    } catch (error) {
+      console.error('❌ Reservation error:', error);
+      Alert.alert('Error', 'Failed to reserve the event. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  } catch (error) {
-    console.error("❌ Reservation error:", error);
-    Alert.alert("Error", "Failed to reserve the event.");
-  }finally{
-    setIsLoading(false); 
-  }
-};
 
-  // Function to add event to device calendar
-const addToDeviceCalendar = async () => {
-  console.log("📅 Starting addToDeviceCalendar...");
+  const addToDeviceCalendar = async () => {
+    if (!item) {
+      console.error('No item data available');
+      return;
+    }
 
-  try {
+    console.log('Item data:', {
+      title: item.title,
+      date: item.date,
+      time: item.time,
+      about: item.about,
+    });
+    console.log('Requesting calendar permissions...');
     const hasPermission = await RNCalendarEvents.requestPermissions();
-    console.log("📅 Calendar permission:", hasPermission);
+if (hasPermission !== 'authorized') {
+        console.log('Permission not granted, showing alert');
+        Alert.alert(
+          'Permission Required',
+          'Calendar access is needed to add this event.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                try {
+                  Linking.openSettings();
+                } catch (e) {
+                  console.error("Can't open settings:", e);
+                }
+              },
+            },
+          ],
+        );
+        return;
+      }
+    try {
+      const calendars = await RNCalendarEvents.findCalendars() 
+      const calendar = calendars.find(cal => cal.allowsModifications) || calendars[0];
 
-    if (hasPermission !== "authorized") {
-      Alert.alert(
-        "Permission Required",
-        "Please enable calendar access to continue."
-      );
-      return;
-    }
 
-    const startDate = moment(
-      `${item.date} ${item.time}`,
-      "YYYY-MM-DD HH:mm:ss"
-    ).toISOString();
-    const endDate = moment(startDate).add(2, "hours").toISOString();
+        const eventDate = moment(item.date).format('YYYY-MM-DD');
+        const dateTimeString = `${eventDate} ${item.time}`;
+        const startMoment = moment(dateTimeString, 'YYYY-MM-DD HH:mm:ss');
 
-    console.log("📅 Computed startDate:", startDate);
-    console.log("📅 Computed endDate:", endDate);
+        const startDate = startMoment.toISOString();
+        const endDate = moment(startDate).add(2, 'hours').toISOString();
 
-    const eventDetails = {
-      title: item?.title || "Event",
-      notes: item?.about || "",
-      startDate,
-      endDate,
-      alarms: [
-        { date: moment(startDate).subtract(1, "hour").toISOString() }
-      ],
-    };
+        console.log('Start date:', startDate);
+        console.log('End date:', endDate);
 
-    console.log("📅 Saving event with details:", eventDetails);
+        const eventId = await RNCalendarEvents.saveEvent(item.title, {
+          startDate,
+          endDate,
+          notes: item.about || '',
+          calendarId: calendar.id,
+          allDay: false,
+        });
+        console.log('Event saved with ID:', eventId);
+        const savedEvent = await RNCalendarEvents.findEventById(eventId);
 
-    const eventId = await RNCalendarEvents.saveEvent(
-      eventDetails.title,
-      eventDetails
-    );
+        if (savedEvent) {
+          console.log('✅ Event confirmed in calendar provider:', savedEvent);
+        } else {
+          console.log('❌ Event not yet in calendar provider');
+        }
 
-    console.log("📅 Event saved. eventId:", eventId);
+        const startMillis = new Date(startDate).getTime();
+        setTimeout(() => {
+          Linking.openURL(`content://com.android.calendar/time/${startMillis}`);
+        }, 1000);
 
-    if (!eventId) {
-      console.log("❌ eventId is NULL — calendar cannot open.");
-      return;
-    }
-
-    // 🔵 iOS — Works natively
-    if (Platform.OS === "ios") {
-      console.log("📱 iOS detected — opening event...");
-      await RNCalendarEvents.openEvent(eventId);
-      return;
-    }
-
-    // 🔵 ANDROID — must use deep link (because openEvent doesn't work)
-    console.log("🤖 Android detected — trying to open calendar intent.");
-
-    const androidIntent = `content://com.android.calendar/events/${eventId}`;
-    const calendarUrl = `content://com.android.calendar/time/${Date.now()}`;
-
-    const supported = await Linking.canOpenURL(calendarUrl);
-    console.log("📅 Android calendar URL supported:", supported);
-
-    if (supported) {
-      await Linking.openURL(calendarUrl);
-      console.log("📅 Android calendar opened successfully");
-    } else {
-      console.log("⚠️ Calendar app not found, opening fallback settings...");
-      Linking.openSettings();
-    }
-
+      setModalVisible(false)  
+      
+    
   } catch (error) {
-    console.log("❌ Calendar Error:", error);
-    Alert.alert("Error", "Unable to open calendar.");
+    console.error('Error saving event to calendar:', error);
+    setModalVisible(false)
   }
-};
+  return;
 
-
-
-
-
-
+    
+  };
 
   const handleCloseModal = () => {
     setModalVisible(false);
@@ -162,34 +169,25 @@ const addToDeviceCalendar = async () => {
       </View>
 
       {/* Event Image */}
-      <Image
-        source={{ uri: item?.eventPicture }}
-        style={styles.image}
-      />
+      <Image source={{ uri: item?.eventPicture }} style={styles.image} />
 
       {/* Content */}
       <View style={styles.content}>
         <Text style={styles.title}>{item?.title || 'Summer Workshop'}</Text>
 
         <Text style={styles.subtitle}>Description</Text>
-        <Text style={styles.description}>
-          {item?.about}
-        </Text>
+        <Text style={styles.description}>{item?.about}</Text>
 
         {/* Date */}
         <View style={styles.infoRow}>
           <Icon name="calendar-outline" size={24} color={COLORS.primary} />
-          <Text style={styles.infoText}>
-            {formattedDate}
-          </Text>
+          <Text style={styles.infoText}>{formattedDate}</Text>
         </View>
 
         {/* Time */}
         <View style={styles.infoRow}>
           <Icon name="time-outline" size={24} color={COLORS.primary} />
-          <Text style={styles.infoText}>
-            Time: {formattedTime}
-          </Text>
+          <Text style={styles.infoText}>Time: {formattedTime}</Text>
         </View>
 
         <View style={styles.infoRow}>
@@ -199,35 +197,36 @@ const addToDeviceCalendar = async () => {
           </Text>
         </View>
 
-     {isReserved ? (
-  <Button
-    icon={
-      <Icon
-        name="checkmark"
-        size={16}
-        color={COLORS.white}
-        style={styles.checkmarkComplete}
-      />
-    }
-    text="Already Reserved"
-    disabled={true}
-    style={{ backgroundColor: COLORS.secondary }}
-    textStyle={{ color: COLORS.black }}
-  />
-) : (
-  <Button
-    text={"Reserve Your Spot Now!"}
-    onPress={handleReserved}
-    disabled={isLoading || isReserved}
-    loading={isLoading}
-    style={{ marginTop: Metrix.VerticalSize(20) }}
-  />
-)}
+        {isReserved ? (
+          <Button
+            icon={
+              <Icon
+                name="checkmark"
+                size={16}
+                color={COLORS.white}
+                style={styles.checkmarkComplete}
+              />
+            }
+            text="Already Reserved"
+            disabled={true}
+            style={{ backgroundColor: COLORS.secondary }}
+            textStyle={{ color: COLORS.black }}
+          />
+        ) : (
+          <Button
+            text={'Reserve Your Spot Now!'}
+            onPress={handleReserved}
+            disabled={isLoading || isReserved}
+            loading={isLoading}
+            style={{ marginTop: Metrix.VerticalSize(20) }}
+          />
+        )}
 
-        <ReservedModal 
-          visible={modalVisible} 
-          onClose={handleCloseModal} 
-          event={item} 
+        <ReservedModal
+          visible={modalVisible}
+          onClose={handleCloseModal}
+          addToCalendar={addToDeviceCalendar}
+          event={item}
         />
       </View>
     </View>

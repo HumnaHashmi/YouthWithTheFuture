@@ -2,10 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Linking } from 'react-native';
 import { COLORS, FONTS, Metrix } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import BookDetailsScreen from '../../screens/BookDetailsScreen';
-const BookCard = ({ book, onPress, showInfo = true }) => {
+const BookCard = ({ book,loading, onPress, showInfo = true }) => {
   const navigation=useNavigation()
-console.log(book,'only books')
 const handleBookPress = (book) => {
   // example fallback purchase link
   const purchaseLink = book.purchaseLink || 
@@ -32,10 +30,13 @@ const bookCategory = (book) => {
   return (
     <TouchableOpacity style={styles.container} onPress={()=>handleBookPress(book)}>
       <Image 
-        source={typeof book.bookPicturePath === 'string' ? { uri: book.bookPicturePath } : book.bookPicturePath} 
+        source={
+          book.bookPicturePath ? { uri: book.bookPicturePath } : require('../../Assets/images/dummy.png')
+        }
+        onLoad={loading}
         style={styles.cover} 
       />
-      
+
       {/* Price Tag */}
       <View style={styles.priceTag}>
         <Text style={styles.priceText}>

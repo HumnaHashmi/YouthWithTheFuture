@@ -27,14 +27,14 @@ const FeedbackModal = ({
   const [shareAsPublic, setShareAsPublic] = useState(false);
   
   useEffect(() => {
+    setFeedback('');
+    setShareAsPublic(false);
     if (isReadOnly && existingFeedback) {
       setFeedback(existingFeedback.feedback ?? '');
       setShareAsPublic(Boolean(existingFeedback.isPublic));
-    } else if (!isReadOnly) {
-      // reset for new feedback mode
-      setFeedback('');
-      setShareAsPublic(false);
-    }
+    } 
+      
+    
   }, [isReadOnly, existingFeedback, visible]);
   
   const handleSubmit = () => {

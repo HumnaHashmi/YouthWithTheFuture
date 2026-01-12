@@ -1,26 +1,26 @@
 import { View, Text,StyleSheet,FlatList,SafeAreaView,ScrollView, ActivityIndicator} from 'react-native'
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import Header from '../components/ui/Header'
 import SearchComp from '../components/ui/SearchComp'
 import SectionHeader from '../components/ui/SectionHeader'
 import CommonHeader from '../components/ui/CommonHeader'
 import MentorCard from '../components/ui/MentorCard'
 import { useHomeData } from '../hooks/useHomeData'
-import { COLORS, Metrix } from '../constants'
+import { COLORS, Metrix, FONTS} from '../constants'
 import { useNavigation } from '@react-navigation/native'
 import { useGetMentorPageListMutation } from '../api/mainApi';
 
 const Mentorship = () => {
   const navigation=useNavigation()
   const [getMentors, { data: mentorData, isLoading: loadingMentors, error: mentorError }] =useGetMentorPageListMutation();
-
+  const [searchTerm,setSearchTerm]=React.useState('')
 
   useEffect(() => {
     const payload = {
         pageNumber: 1,
         pageSize: 10,
         recordCount: 0,
-        searchTerm:"",
+        searchTerm:'',
         bookTypeId: 0,
         eventTypeId: 0,
         filterTypeId: 0,
@@ -33,6 +33,14 @@ const Mentorship = () => {
 
   const mentor = mentorData?.data?.list || [];
   console.log(mentor,'mentors page list >>>>>>>>>>>>.');
+
+
+  const filteredMentors = useMemo(()=>{
+   if(searchTerm.trim()){
+    const term = searchTerm.toLowerCase();
+    return mentor.filter(event => event?.profession?.includes(term));
+   }
+  },[mentor, searchTerm] );
 
   const renderMentorItem = ({ item }) => {
   return (
@@ -71,10 +79,10 @@ if(loadingMentors){
           showButton={true}
           onButtonPress={() => handleShowMentors('item')}
         />
-        <SearchComp />
+        <SearchComp  onSearch={setSearchTerm}/>
         <View style={styles.booksContainer}>
           <FlatList
-            data={mentor}
+            data={filteredMentors || mentor}
             renderItem={renderMentorItem}
             keyExtractor={(item) => item.id.toString()}
             numColumns={3}
@@ -91,6 +99,13 @@ if(loadingMentors){
             maxToRenderPerBatch={15}
             updateCellsBatchingPeriod={100}
             windowSize={10}
+              ListEmptyComponent={() => (
+                                    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 30 }}>
+                                      <Text style={{  fontSize: Metrix.FontMedium, fontFamily: FONTS.GilroyBold, color: COLORS.darkGray }}>
+                                        No Data found
+                                      </Text>
+                                    </View>
+                                  )}
           />
         </View>
       </View>
