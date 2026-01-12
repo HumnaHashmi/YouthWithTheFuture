@@ -47,7 +47,7 @@ const isSameBook = reviewData?.data?.bookId === selectedBook?.id;
     const fetchMyBooks = async () => {
     const payload = {
       pageNumber: 1,
-      pageSize: 10,
+      pageSize: 100,
       recordCount: 0,
       searchTerm: "",
       bookTypeId: 0,
@@ -59,7 +59,6 @@ const isSameBook = reviewData?.data?.bookId === selectedBook?.id;
 
     try {
       const result = await getMyBooks(payload).unwrap();
-      console.log(result, 'Fetched books successfully');
       return result;
     } catch (error) {
       console.error('Error fetching books:', error);
@@ -75,7 +74,6 @@ const isSameBook = reviewData?.data?.bookId === selectedBook?.id;
   }, []);
 
 const books = myBookData?.data?.list || [];
-console.log(books,'my books>>>>>>>>>>>>.');
 
 const handleMarkCompletePress = (book) => {
   console.log('Pressed book:', book);
@@ -84,24 +82,9 @@ const handleMarkCompletePress = (book) => {
 };
 
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filteredBooks, setFilteredBooks] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const handleSearch = (query) => {
-    setSearchQuery(query); // store what user typed
-    if (!query.trim()) {
-      // nothing typed → show all books
-      setFilteredBooks(books);
-      return;
-    }
-    const lower = query.toLowerCase();
-    const results = books.filter(
-      (b) =>
-        b.title.toLowerCase().includes(lower) ||
-        b.author.toLowerCase().includes(lower)
-    );
-    setFilteredBooks(results);
-  };
+
 
   const confirmMarkComplete = async () => {
 
@@ -157,7 +140,8 @@ const handleRemove = async (item) => {
     }).unwrap();
 
 
-    await fetchMyBooks(); // ✅ re-fetch list from server
+    const res = await fetchMyBooks();
+    console.log(res, 'updated books after removal');
 
     Toast.show({
       type: 'success',
@@ -237,9 +221,7 @@ const handleRemove = async (item) => {
 
 
   const renderBookItem = ({ item }) => {
-    console.log(item.status,'my book statusitem');
     const completed =item.status===1;
-    console.log(completed,'is completed??????');
     return (
       <View style={styles.bookRow}>
         {/* Book image */}
@@ -342,30 +324,40 @@ const handleRemove = async (item) => {
             <GoBack />
           </View>
           <BookHeader sectionTitle="My Books" showButton={false} />
-          <SearchComp style={styles.search} 
-            onSearch={handleSearch}
-          />
+          <SearchComp style={styles.search} onSearch={setSearchTerm} />
 
-          {/* Content area - no results or books */}
-          {searchQuery.trim() && filteredBooks.length === 0 ? (
+          {searchTerm.trim() ? (
             <View style={styles.noResultContainer}>
               <Image source={noResult} style={styles.noResult} />
               <Text style={styles.noResultText}>No Result Found</Text>
             </View>
           ) : (
-            <View style={styles.booksContainer}>
-              {(searchQuery.trim() ? filteredBooks : books).map((item, index) => (
-                <View key={item.id.toString()}>
-                  {renderBookItem({ item })}
-                  {index < (searchQuery.trim() ? filteredBooks : books).length - 1 && (
-                    <View style={styles.divider} />
-                  )}
-                </View>
-              ))}
-            </View>
+            // <View style={styles.booksContainer}>
+            //   {(searchTerm.trim() ? filteredBooks : books).map((item, index) => (
+            //     <View key={item.id.toString()}>
+            //       {renderBookItem({ item })}
+            //       {index < (searchTerm.trim() ? filteredBooks : books).length - 1 && (
+            //         <View style={styles.divider} />
+            //       )}
+            //     </View>
+            //   ))}
+
+            // </View>
+
+            <FlatList
+              data={
+                books}
+              renderItem={renderBookItem}
+              keyExtractor={item => item.id.toString()}
+              ItemSeparatorComponent={() => <View style={styles.divider} />}
+              contentContainerStyle={{
+                paddingHorizontal: Metrix.HorizontalSize(15),
+                paddingBottom: Metrix.VerticalSize(20),
+              }}
+              showsVerticalScrollIndicator={false}
+            />
           )}
         </ScrollView>
-        
       )}
 
       <ConfirmationModal
@@ -374,38 +366,42 @@ const handleRemove = async (item) => {
         onConfirm={confirmMarkComplete}
         title="Mark as Completed?"
         message={
-          selectedBook 
-            ? (
-              <Text>Are you sure you want to mark {"\n"}
-              <Text style={{color:COLORS.primary}}>"{selectedBook.title}"</Text> {""}
-                as completed?</Text>
-            ) : ""
+          selectedBook ? (
+            <Text>
+              Are you sure you want to mark {'\n'}
+              <Text style={{ color: COLORS.primary }}>
+                "{selectedBook.title}"
+              </Text>{' '}
+              {''}
+              as completed?
+            </Text>
+          ) : (
+            ''
+          )
         }
         confirmText="Yes"
         loading={updatingStatus}
         disabled={updatingStatus}
       />
 
-<FeedbackModal
-  visible={showFeedback}
-  onClose={closeFeedbackModal}
-  onSubmit={handleFeedbackSubmit}
-  book={selectedBook}
-  loading={loadingReviewBook}
-  disabled={loadingReviewBook}
-  isReadOnly={isSameBook} 
-  existingFeedback={
-    reviewData?.data
-      ? {
-          feedback: reviewData.data.review,
-          isPublic: reviewData.data.isCommunityShared,
+      <FeedbackModal
+        visible={showFeedback}
+        onClose={closeFeedbackModal}
+        onSubmit={handleFeedbackSubmit}
+        book={selectedBook}
+        loading={loadingReviewBook}
+        disabled={loadingReviewBook}
+        isReadOnly={isSameBook}
+        existingFeedback={
+          reviewData?.data
+            ? {
+                feedback: reviewData.data.review,
+                isPublic: reviewData.data.isCommunityShared,
+              }
+            : null
         }
-      : null
-  }
-/>
-
-
-      </>
+      />
+    </>
   );
 };
 
