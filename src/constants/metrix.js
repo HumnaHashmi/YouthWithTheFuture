@@ -6,6 +6,9 @@ Dimensions.addEventListener('change', ({window, screen}) => {
   width = window.width;
 });
 
+const isIphoneX = () =>
+  Platform.OS === 'ios' && !Platform.isPad && (height >= 812 || width >= 812);
+
 height -= Platform.OS == 'ios' ? (isIphoneX() ? 70 : 20) : 24;
 
 const scale = height / 812;

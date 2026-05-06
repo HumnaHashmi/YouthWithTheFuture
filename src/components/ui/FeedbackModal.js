@@ -39,8 +39,8 @@ const FeedbackModal = ({
   
   const handleSubmit = () => {
     onSubmit(feedback, shareAsPublic);
-    setFeedback('');
-    setShareAsPublic(false);
+    // setFeedback('');
+    setShareAsPublic(true);
   };
 
   const handleClose = () => {
@@ -59,31 +59,56 @@ const FeedbackModal = ({
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           {/* Close button */}
-  <View style={{
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-      marginBottom: Metrix.VerticalSize(15),
-
-}}>
-  <Text style={styles.modalTitle}>Loved the Book? Speak Up!</Text>
-  <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-    <Icon name="close" size={25} color={COLORS.closeIcon} />
-  </TouchableOpacity>
-</View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: Metrix.VerticalSize(15),
+            }}
+          >
+            <Text style={styles.modalTitle}>
+              {isReadOnly ? 'Your Review' : 'Loved the Book? Speak Up!'}
+            </Text>
+            <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+              <Icon name="close" size={25} color={COLORS.closeIcon} />
+            </TouchableOpacity>
+          </View>
 
           <View style={styles.divider}></View>
           {/* Book info */}
-          <Text style={styles.bookInfo}>
-            You've completed <Text style={styles.bookTitle}>"{book?.title}"!</Text>
-          </Text>
-          <Text style={styles.subtitle}>
-           Ready to share your thoughts? You can always come back.
-          </Text>
+          {!isReadOnly ? (
+            <Text style={styles.bookInfo}>
+              You've completed{' '}
+              <Text style={styles.bookTitle}>"{book?.title}"!</Text>
+            </Text>
+          ) : (
+            <Text
+              style={[
+                styles.bookInfo,
+                { marginBottom: Metrix.VerticalSize(18) },
+              ]}
+            >
+              You've completed{' '}
+              <Text style={styles.bookTitle}>
+                {' '}
+                Your reviewed "{book?.title}"!
+              </Text>
+            </Text>
+          )}
+
+          {!isReadOnly ? (
+            <Text style={styles.subtitle}>
+              Ready to share your thoughts? You can always come back.
+            </Text>
+          ) : null}
 
           {/* Feedback input */}
           <TextInput
-            style={styles.textInput}
+            style={[
+              styles.textInput,
+              isReadOnly && { backgroundColor: COLORS.lightistGray },
+            ]}
             placeholder="Write here..."
             placeholderTextColor={COLORS.lineColor}
             multiline={true}
@@ -95,39 +120,43 @@ const FeedbackModal = ({
           />
 
           {/* Checkbox for sharing as public */}
-          <TouchableOpacity 
-            style={styles.checkboxContainer}
-            onPress={() => setShareAsPublic(!shareAsPublic)}
-            disabled={isReadOnly}
-          >
-            <View style={[styles.checkbox, shareAsPublic && styles.checkboxChecked]}>
-              {shareAsPublic && (
-                     <Ionicons
-                                 name="checkmark"
-                                 size={15}
-                                 color={COLORS.white}
-                                 style={styles.checkmarkComplete}
-                               />
-              )}
-            </View>
-            <Text style={styles.checkboxLabel}>Share this as community story</Text>
-          </TouchableOpacity>
-
+          {!isReadOnly ? (
+            <TouchableOpacity
+              style={styles.checkboxContainer}
+              onPress={() => setShareAsPublic(!shareAsPublic)}
+              disabled={isReadOnly}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  shareAsPublic && styles.checkboxChecked,
+                ]}
+              >
+                {shareAsPublic && (
+                  <Ionicons
+                    name="checkmark"
+                    size={15}
+                    color={COLORS.white}
+                    style={styles.checkmarkComplete}
+                  />
+                )}
+              </View>
+              <Text style={styles.checkboxLabel}>
+                Share this as community story
+              </Text>
+            </TouchableOpacity>
+          ) : null}
           {/* Submit button */}
-       {!isReadOnly ? (
-  <Button 
-    text="Submit"
-    onPress={handleSubmit}
-    loading={loading}
-    disabled={!feedback.trim() || disabled}
-  />
-) : (
-  <Button 
-    text="Close"
-    onPress={handleClose}
-  />
-)}
-
+          {!isReadOnly ? (
+            <Button
+              text="Submit"
+              onPress={handleSubmit}
+              loading={loading}
+              disabled={!feedback.trim() || disabled}
+            />
+          ) : (
+            <Button text="Close" onPress={handleClose} />
+          )}
         </View>
       </View>
     </Modal>

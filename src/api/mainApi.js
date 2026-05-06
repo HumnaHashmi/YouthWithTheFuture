@@ -1,16 +1,12 @@
 // src/api/mainApi.js
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { buildCreateApi, createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import normalizeImage from '../utils/normalizeImage';
+import { baseQueryWithNetworkHandling } from './baseQueryWithNetwork';
+
 export const mainApi = createApi({
   reducerPath: 'mainApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'http://132.148.165.22:1597/api/',
-    prepareHeaders: (headers, { getState }) => {
-      const token = getState()?.auth?.token;
-      if (token) headers.set('Authorization', ` bearer ${token}`);
-      return headers;
-    },
-  }),
+  baseQuery:baseQueryWithNetworkHandling,
+
   tagTypes: [
     'Book',
     'Event',

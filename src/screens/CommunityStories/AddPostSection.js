@@ -169,13 +169,6 @@ const AddPostSection = ({
     }
   };
 
-  const getProfileImageUrl = profilePicture => {
-    if (profilePicture.startsWith('http')) {
-      return profilePicture;
-    }
-
-    return `${BASE_URL}${profilePicture.replace(/\\/g, '/')}`;
-  };
 
   const removeImage = async () => {
     setSelectedImage(null);
@@ -187,7 +180,7 @@ const AddPostSection = ({
         <Image
           source={
             user?.profilePicture
-              ? { uri: `${BASE_URL}${user.profilePicture}` }
+              ? { uri: user?.profilePicture }
               : require('../../Assets/images/dummy.png')
           }
           style={styles.userAvatar}

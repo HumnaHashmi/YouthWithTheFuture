@@ -23,12 +23,12 @@ const MyBooks = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
   const [showFeedback, setShowFeedback] = useState(false)
-  const [submittedFeedbacks, setSubmittedFeedbacks] = useState(new Map());
 
 const [getMyBooks, { data: myBookData, isLoading: loadingMyBooks, error: myBookError }] =
   useMyBookPageListMutation();
 
- const [updateUserBookStatus, { isLoading: updatingStatus }] = useUpdateUserBookStatusMutation();
+ const [updateUserBookStatus, { isLoading: updatingStatus }] =
+  useUpdateUserBookStatusMutation();
 
   const [addBookReview, { isLoading: loadingReviewBook }] = 
     useAddBookReviewMutation();
@@ -174,50 +174,45 @@ const handleRemove = async (item) => {
     setShowFeedback(false)
   }
 
- const handleFeedbackSubmit = async (feedback, isPublic) => {
-  console.log('Submitting feedback:', feedback, 'Public:', isPublic);
+  const handleFeedbackSubmit = async (feedback, isPublic) => {
     if (!selectedBook) return;
 
     try {
-      // Submit review to API
       const reviewPayload = {
         bookId: selectedBook.id,
-        userId: 0, 
+        userId: 0,
         review: feedback,
-        isCommunityShared: isPublic
+        isCommunityShared: isPublic,
       };
 
-      await addBookReview(reviewPayload).unwrap();
-     await refetchReview();
+      // ✅ MUST await
+      const res = await addBookReview(reviewPayload).unwrap();
+      console.log(res, 'res of add book');
+
+      // ✅ wait for fresh review
+      await refetchReview();
 
       console.log('Book review submitted successfully');
 
-
-      // Store in local state
-      setSubmittedFeedbacks(prev => new Map(prev).set(selectedBook.id, {
-        feedback,
-        isPublic
-      }));
-
       closeFeedbackModal();
-      
+
       Toast.show({
         type: 'success',
         text1: 'Thank you!',
         text2: 'Your feedback has been submitted.',
         position: 'bottom',
       });
-
     } catch (error) {
       console.error('Error submitting book review:', error);
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: 'Failed to submit feedback. Please try again.',
+        text2: 'Failed to submit feedback.',
         position: 'bottom',
       });
     }
   };
+  
 
 
   const renderBookItem = ({ item }) => {
@@ -231,21 +226,31 @@ const handleRemove = async (item) => {
 
         {/* Book details */}
         <View style={styles.bookDetails}>
-        <View style={styles.titleRow}>
-  <Text style={styles.bookTitle} numberOfLines={3} ellipsizeMode="tail">
-    {item.title}
-  </Text>
-  {completed && (
-    <TouchableOpacity style={styles.icon} onPress={() => handleFeedbackPress(item)}>
-      <MaterialCommunityIcons
-        name="comment-question-outline"
-        size={25}
-        color={COLORS.primaryText}
-      />
-    </TouchableOpacity>
-  )}
-</View>
-
+          <View style={styles.titleRow}>
+            <Text
+              style={styles.bookTitle}
+              numberOfLines={3}
+              ellipsizeMode="tail"
+            >
+              {item.title}
+            </Text>
+            {completed && (
+              <TouchableOpacity
+                style={styles.icon}
+                onPress={() => handleFeedbackPress(item)}
+              >
+                <MaterialCommunityIcons
+                  name={
+                    isSameBook
+                      ? 'comment-check-outline'
+                      : 'comment-question-outline'
+                  }
+                  size={25}
+                  color={COLORS.primaryText}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
 
           <Text style={styles.bookAuthor}>{item.author}</Text>
 
@@ -288,11 +293,10 @@ const handleRemove = async (item) => {
                 {/* Remove button only if not completed */}
                 <TouchableOpacity
                   style={styles.removeBtn}
-                 onPress={() => handleRemove(item)}
-
+                  onPress={() => handleRemove(item)}
                 >
                   <Trash
-                    name='trash'
+                    name="trash"
                     size={20}
                     color={COLORS.error}
                     style={styles.trash}

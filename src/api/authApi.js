@@ -1,16 +1,10 @@
 // src/api/authApi.js
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import normalizeImage from '../utils/normalizeImage';
+import { baseQueryWithNetworkHandling } from './baseQueryWithNetwork';
 export const authApi = createApi({
   reducerPath: 'authApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'http://132.148.165.22:1597/api/', // ✅ only base URL (no /api)
-  prepareHeaders: (headers, { getState }) => {
-      const token = getState()?.auth?.token;
-      if (token) headers.set('Authorization', `Bearer ${token}`);
-      return headers;
-    },
-  }),
+  baseQuery:baseQueryWithNetworkHandling,
   tagTypes: ['Auth'],
   endpoints: (builder) => ({
     //  REGISTER USER

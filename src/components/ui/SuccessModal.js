@@ -44,11 +44,8 @@ const SuccessModal = ({ visible, onClose, onContinue, opportunity }) => {
           
           {/* Description */}
           <Text style={styles.successDescription}>
-You’re all set! We’ve received your request and will notify you once everything is confirmed.          </Text>
-
-          
-
-
+          You’re all set! We’ve received your request and will notify you once everything is confirmed. 
+         </Text>
           <Button 
             text="Continue"
             onPress={onContinue}
@@ -70,9 +67,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderRadius: Metrix.Radius,
     padding: Metrix.HorizontalSize(24),
-    marginHorizontal: Metrix.HorizontalSize(20),
-    width: '85%',
-    maxWidth: Metrix.HorizontalSize(320),
+    marginHorizontal: Metrix.HorizontalSize(28),
+    width: '90%',
+    // maxWidth: Metrix.HorizontalSize(320),
     position: 'relative',
   },
   closeButton: {
@@ -110,15 +107,15 @@ const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: Metrix.FontMedium,
-    fontWeight:'700',
+    fontWeight: '700',
     fontFamily: FONTS.GilroyBold,
     color: COLORS.primaryText,
     textAlign: 'center',
     marginBottom: Metrix.VerticalSize(4),
-  },
+    paddingHorizontal: Metrix.HorizontalSize(6),   },
   successSubtitle: {
     fontSize: Metrix.FontMedium,
-        fontWeight:'700',
+    fontWeight: '700',
     fontFamily: FONTS.GilroyBold,
     color: COLORS.primaryText,
     textAlign: 'center',
@@ -129,8 +126,9 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.GilroyRegular,
     color: COLORS.primaryText,
     textAlign: 'center',
-    lineHeight: Metrix.VerticalSize(20),
+    lineHeight: Metrix.VerticalSize(22),
     marginBottom: Metrix.VerticalSize(20),
+    
   },
   opportunityPreview: {
     flexDirection: 'row',

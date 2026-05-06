@@ -7,8 +7,6 @@ require Pod::Executable.execute_command('node', ['-p',
 
 platform :ios, min_ios_version_supported
 
-use_modular_headers!
-
 prepare_react_native_project!
 
 # ❌ REMOVE use_frameworks completely (Firebase conflict)
@@ -26,9 +24,14 @@ target 'YouthWithTheFuture' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  # 🔥 Explicit Firebase fix (important)
+  # Firebase requires modular headers — only enable for these specific pods
   pod 'FirebaseCoreInternal', :modular_headers => true
   pod 'GoogleUtilities', :modular_headers => true
+  pod 'FirebaseCore', :modular_headers => true
+  pod 'FirebaseInstallations', :modular_headers => true
+  pod 'GoogleDataTransport', :modular_headers => true
+  pod 'nanopb', :modular_headers => true
+  pod 'PromisesObjC', :modular_headers => true
 
   post_install do |installer|
     react_native_post_install(
@@ -41,6 +44,7 @@ target 'YouthWithTheFuture' do
       target.build_configurations.each do |config|
         config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
       end
+
     end
   end
 end

@@ -19,8 +19,7 @@ import {
 import Navigator from './src/Navigation';
 import { Provider } from 'react-redux';
 import { store } from './src/Redux/store';
-
-
+import NetworkProvider from './src/Provider/NetworkProvider';
 const App = () => {
 
   const toastConfig = {
@@ -53,33 +52,36 @@ const App = () => {
 const isIOS = Platform.OS === "ios";
 
   return (
-    <Provider store={store}>
-         <SafeAreaView style={styles.container}>
-      <StatusBar
-        backgroundColor={COLORS.lightBackground}
-        barStyle="light-content"
-      />
-    {isIOS ? (
-  <KeyboardAvoidingView
-    style={{ flex: 1 }}
-    behavior="padding"
-    keyboardVerticalOffset={0} 
-  >
-    <Navigator />
-  </KeyboardAvoidingView>
-) : (
-  // ✅ On Android, don't wrap in KAV — let adjustResize handle it
-  <View style={{ flex: 1 }}>
-    <Navigator />
-  </View>
-)}
+    <NetworkProvider>
+      <Provider store={store}>
+        <SafeAreaView style={styles.container}>
+          <StatusBar
+            backgroundColor={COLORS.lightBackground}
+            barStyle="light-content"
+          />
+          {isIOS ? (
+            <KeyboardAvoidingView
+              style={{ flex: 1 }}
+              behavior="padding"
+              keyboardVerticalOffset={0}
+            >
+              <Navigator />
+            </KeyboardAvoidingView>
+          ) : (
+            // ✅ On Android, don't wrap in KAV — let adjustResize handle it
+            <View style={{ flex: 1 }}>
+              <Navigator />
+            </View>
+          )}
 
-            <Toast config={toastConfig}
+          <Toast
+            config={toastConfig}
             bottomOffset={Platform.Version >= 35 ? 60 : 30}
-            />
-    </SafeAreaView>
+          />
+        </SafeAreaView>
       </Provider>
-  )
+    </NetworkProvider>
+  );
 };
 
 const styles = StyleSheet.create({
